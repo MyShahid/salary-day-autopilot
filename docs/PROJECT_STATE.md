@@ -1,7 +1,7 @@
 # PROJECT_STATE: Spendura
 
 Last updated: 20 Nov 2026
-Current phase: Phase 1: Survey (report saved, review pending)
+Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
 ## What it is
@@ -30,15 +30,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 15 Nov: planning done, plan doc written.
 - 20 Nov: full survey run, saved to docs/reports/000-survey.md. Workflow kit added (CLAUDE.md, skills, auditor agent, settings).
 - 20 Nov: task 001 accepted (CLAUDE.md Commands and Gotchas filled). Audit: looks good.
+- 20 Nov: Survey phase confirmed by Shahid. Phase 2: Design started.
 
 ## Next step
-1. Task 001 approved: docs/tasks/001-fill-claude-md.md. Next: /do 001, /clear, /audit 001.
-   When /next accepts 001, make TWO local commits on branch task/001-fill-claude-md (Shahid, 20 Nov):
-   a. "Add Claude workflow kit": .claude/, docs/PLAN.md, docs/PROJECT_STATE.md, docs/reports/000-*.md, docs/audits/.gitkeep, docs/reports/.gitkeep.
-   b. "Fill CLAUDE.md Commands and Gotchas from the survey (task 001)": CLAUDE.md, docs/tasks/001-fill-claude-md.md, docs/reports/001-*.md, docs/audits/001.md.
-   Stay on this branch. Never push.
-2. Shahid pastes the survey's 15-line summary into the claude.ai Project chat to confirm the Survey phase.
-3. Then Design phase: /next plans the first design task from PLAN.md section 9.
+1. Task 002 approved: docs/tasks/002-core-user-stories.md (Design step 1). Next: /do 002, /clear, /audit 002.
 
 ## Open items for Shahid
 - [ ] App in his own words (2-3 lines)
