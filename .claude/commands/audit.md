@@ -10,7 +10,7 @@ argument-hint: NNN
 
 Audit task $ARGUMENTS. You have no conversation history. Read everything yourself.
 
-1. Read docs/tasks/$ARGUMENTS-*.md, docs/reports/$ARGUMENTS.md and CLAUDE.md.
+1. Read docs/tasks/$ARGUMENTS-*.md, docs/reports/$ARGUMENTS-*.md (same slug as the task file) and CLAUDE.md.
 2. The task's change is the uncommitted work (earlier tasks are already committed). Check it: `git status`, `git diff`, and read every untracked file the report lists. Check each report claim against the real files, not the report.
 3. You may re-run the "Verify with" command only if it is a single test file, typecheck or lint. Never the full suite, a seed, migrate or db push.
 4. Check:

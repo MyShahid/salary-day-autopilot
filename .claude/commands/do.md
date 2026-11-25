@@ -16,7 +16,7 @@ Task file: docs/tasks/$ARGUMENTS-*.md
 6. Engine change: write or update a failing test first, then change the code.
 7. Verify with the exact command in "Done means". Single test files, typecheck, lint only. No full suite, seed, migrate or db push unless the task says so and Shahid approved it.
 8. Do not commit or push.
-9. Write docs/reports/$ARGUMENTS.md:
+9. Write docs/reports/$ARGUMENTS-<slug>.md, using the same slug as the task file name:
    - Summary (max 3 lines)
    - Step 0 result
    - Files changed, one line each
