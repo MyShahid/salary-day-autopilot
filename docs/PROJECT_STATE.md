@@ -33,9 +33,11 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 20 Nov: Survey phase confirmed by Shahid. Phase 2: Design started.
 - 25 Nov: task 002 accepted (5 core user stories, docs/design/user-stories.md). Audit: looks good with quick fixes, applied.
 - 25 Nov: task 003 accepted (competitor review of 4 apps, docs/design/competitor-review.md). Audit: looks good with quick fixes, applied.
+- 25 Nov: task 004 accepted (wireframes part 1: Onboarding, Home, Quick add, docs/design/wireframes.md). Audit: looks good with quick fixes, applied.
 
 ## Next step
-1. Task 003 approved with marketing angle: docs/tasks/003-competitor-review.md (Design step 2). Next: /clear, /do 003, /clear, /audit 003.
+1. Task 004 approved (ASCII): docs/tasks/004-wireframes-part-1.md (Design step 3, part 1: Onboarding, Home, Quick add). Next: /clear, /do 004, /clear, /audit 004.
+2. Before design step 4 (style basics): install and fully read Anthropic frontend-design skill. Plan subtle motion (Reanimated/Moti, no 3D) in the high-fi step.
 
 ## Open items for Shahid
 - [x] App in his own words (20 Nov): "Spendura tells salaried people in India how much they can safely spend today until their next salary. It plans rent, EMIs, bills and goals first, and explains every decision in plain words. I built it because my own salary used to run out before the month ended."
