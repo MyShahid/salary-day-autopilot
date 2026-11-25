@@ -23,10 +23,22 @@ Audit task $ARGUMENTS. You have no conversation history. Read everything yoursel
    - Engine logic change has a test proving it
    - Migrations additive only
    - Claims tagged READ or INFERRED, no "consistent with"
-5. Flag only issues that affect correctness, safety or the task requirements. Style ideas go under "Optional", max 3.
+5. You are the lead reviewer. Decide every finding yourself; never hand Shahid a list to choose from. Each finding gets one decision:
+   - QUICK FIX: wrong or misleading text in docs, or a tiny in-scope slip (few lines, no code logic). /next applies it.
+   - NEW TASK: needs code change, tests or thought. /next plans it as the next task.
+   - IGNORE: give the one-line reason (no impact, out of scope, or a known limit, e.g. file was untracked so no baseline).
+   Report only what affects correctness, safety, the task, or future tasks (a wrong doc misleads later tasks, so it counts).
 6. Write docs/audits/$ARGUMENTS.md:
-   - Verdict: looks good | needs a fix | do not continue
-   - Findings: file:line, what is wrong, why it matters, READ or INFERRED
-   - Optional
-   - Manual check for Shahid: in-app path with arrows (Settings → Bills → Add) or exact command, and what he should see
-7. Return max 10 lines: verdict, one line per finding, then "Reply OK, then /next" (looks good) or "/next will plan the fix".
+   - Verdict: looks good | looks good with quick fixes | needs a fix | do not continue
+   - Findings: file:line, what is wrong, why it matters, READ or INFERRED, decision
+   - Quick fixes: exact edit for each (file, old text, new text)
+   - Manual check for Shahid: in-app path with arrows (Settings → Bills → Add) or exact command, and what he should see. Skip for docs-only tasks.
+7. Return max 10 lines: verdict, one line per finding with its decision, then "Reply OK, then /next".
+
+End every run with this footer, max 4 lines, plain English:
+```
+Done: [what this run did]
+Project: [phase] | tasks accepted [N] | not shipped [N]
+Next: [the exact command Shahid runs next]
+Watch: [one risk or open question, or "none"]
+```

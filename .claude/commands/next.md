@@ -8,8 +8,12 @@ Running /next means Shahid accepted the last task if its audit says "looks good"
 
 A. Close the last task:
 1. Find the newest task with Status done-pending-audit and its docs/audits file.
-2. If the verdict is "looks good": set Status accepted, add one line to "Done log" in docs/PROJECT_STATE.md, then make a LOCAL commit of exactly that task's files plus its task, report and audit files. Message: "[task title] (task NNN)". Never push.
+2. If the verdict is "looks good with quick fixes": apply exactly the listed quick fixes, nothing else, then continue as "looks good".
+   If the verdict is "looks good": set Status accepted, add one line to "Done log" in docs/PROJECT_STATE.md, then make a LOCAL commit of exactly that task's files plus its task, report and audit files. Message: "[task title] (task NNN)". Never push.
 3. If the verdict is "needs a fix" or "do not continue": the next task fixes only those findings. Do not commit.
+4. Any finding marked NEW TASK becomes the next task, before anything from the plan.
+
+Phase gate: ask about phases only when the last task of the current phase is accepted. Then do not plan a task; instead print a phase summary (max 10 lines: what was built, decisions, open risks) for Shahid to take to the claude.ai chat, and stop. Never ask about phase confirmation at any other time.
 
 B. Plan ONE next task. Do not start it.
 1. FIRST, with the Read tool: docs/PROJECT_STATE.md, docs/reports/000-survey.md, and the docs/PLAN.md section for the current phase. Decide the task only after reading them.
@@ -35,3 +39,11 @@ Status: proposed
 ```
 
 Shahid approves by saying "approved"; then set Status: approved.
+
+End every run with this footer, max 4 lines, plain English:
+```
+Done: [what this run did]
+Project: [phase] | tasks accepted [N] | not shipped [N]
+Next: [the exact command Shahid runs next]
+Watch: [one risk or open question, or "none"]
+```

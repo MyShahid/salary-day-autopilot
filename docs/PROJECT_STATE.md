@@ -36,7 +36,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 1. Task 002 approved: docs/tasks/002-core-user-stories.md (Design step 1). Next: /do 002, /clear, /audit 002.
 
 ## Open items for Shahid
-- [ ] App in his own words (2-3 lines)
+- [x] App in his own words (20 Nov): "Spendura tells salaried people in India how much they can safely spend today until their next salary. It plans rent, EMIs, bills and goals first, and explains every decision in plain words. I built it because my own salary used to run out before the month ended."
 - [ ] Hours per week: [X]
 - [ ] iPhone or Mac for iOS testing: [yes / no]
 - [ ] Domain check and buy (spendura.app / .in)

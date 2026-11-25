@@ -27,3 +27,11 @@ Task file: docs/tasks/$ARGUMENTS-*.md
    Tag every claim READ or INFERRED. Never write "consistent with".
 10. Set task Status: done-pending-audit.
 11. Print only the 3-line summary and: "/clear, then /audit $ARGUMENTS".
+
+End every run with this footer, max 4 lines, plain English:
+```
+Done: [what this run did]
+Project: [phase] | tasks accepted [N] | not shipped [N]
+Next: [the exact command Shahid runs next]
+Watch: [one risk or open question, or "none"]
+```

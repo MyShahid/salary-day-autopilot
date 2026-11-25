@@ -20,3 +20,11 @@ git pull --rebase origin main && git push -u origin [current branch]
 
    Then the merge step: `gh pr create --fill` and merge after CI passes, or the plain merge commands if CI does not exist yet.
 4. Print the manual checks from the shipped tasks' audit files, combined, max 10 lines.
+
+End every run with this footer, max 4 lines, plain English:
+```
+Done: [what this run did]
+Project: [phase] | tasks accepted [N] | not shipped [N]
+Next: [the exact command Shahid runs next]
+Watch: [one risk or open question, or "none"]
+```
