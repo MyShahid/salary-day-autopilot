@@ -34,9 +34,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 25 Nov: task 002 accepted (5 core user stories, docs/design/user-stories.md). Audit: looks good with quick fixes, applied.
 - 25 Nov: task 003 accepted (competitor review of 4 apps, docs/design/competitor-review.md). Audit: looks good with quick fixes, applied.
 - 25 Nov: task 004 accepted (wireframes part 1: Onboarding, Home, Quick add, docs/design/wireframes.md). Audit: looks good with quick fixes, applied.
+- 25 Nov: task 005 accepted (wireframes part 2: Bills, Incomes, Goals, Next salary plan, Entry history, Settings, Delete account, Late and Unpaid leave sheets). Audit: looks good with quick fixes, applied.
 
 ## Next step
-1. Task 004 approved (ASCII): docs/tasks/004-wireframes-part-1.md (Design step 3, part 1: Onboarding, Home, Quick add). Next: /clear, /do 004, /clear, /audit 004.
+1. Task 005 approved: docs/tasks/005-wireframes-part-2.md (Design step 3, part 2: Bills, Incomes, Goals, Next salary plan, Entry history, Settings, Delete account, Salary late and Unpaid leave sheets). Approved, one run. Next: /clear, /do 005, /clear, /audit 005.
 2. Before design step 4 (style basics): install and fully read Anthropic frontend-design skill. Plan subtle motion (Reanimated/Moti, no 3D) in the high-fi step.
 
 ## Open items for Shahid

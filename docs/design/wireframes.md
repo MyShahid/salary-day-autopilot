@@ -1,6 +1,6 @@
 # Spendura low-fi wireframes
 
-Draft. Shahid approves. Part 1 of 2.
+Draft. Shahid approves. Parts 1 and 2.
 
 Text wireframes at phone width. Layout and words only: no colour, font, icon or logo. All amounts are samples in whole rupees, not engine output. INFERRED (design judgment) unless tagged READ.
 
@@ -192,6 +192,320 @@ Notes:
 - Error: if AI cannot read the text, fields stay empty with "Could not read that. Fill in the amount and type."
 - Undo stays on the bar for a few seconds and reverses the entry. Offline: Save is disabled with "Adding needs a connection."
 
+## Bills
+
+```text
++----------------------------------+
+| Bills                    [+ Add] |
+| Kept aside before any spending.  |
+|                                  |
+| RENT AND EMIS                    |
+| Rent       ₹12,000  5th  Monthly |
+| Bike loan  ₹4,200   10th Monthly |
+|                                  |
+| OTHER BILLS                      |
+| Electricity ₹1,200  15th Monthly |
+| Phone       ₹399    20th Monthly |
+| Internet    ₹699    7th  Monthly |
+| Insurance   ₹9,600  3 Mar Yearly |
+|                                  |
+| -- Add or edit bill ------------ |
+| Name    [ Electricity          ] |
+| Amount  [ ₹ 1,200 ]              |
+| Due day [ 15 ]                   |
+| [Monthly|Yearly]                 |
+| Due month [ March v ] (Yearly)   |
+|                                  |
+| [ Save ]           [Delete bill] |
++----------------------------------+
+```
+
+Story: 1, 4
+
+Notes:
+- Empty state: "No bills yet. Add rent, EMIs and bills so we keep money for them." and [+ Add].
+- Error: "Add an amount and a due day from 1 to 31." Yearly with no month: "Pick the month it is due."
+- Offline: list shows, Add, Save and Delete are disabled. READ (PLAN section 6, viewing offline)
+- Delete asks "Delete Electricity? Past entries stay." Entries link to bills only by note text. READ (CLAUDE.md Gotchas)
+
+## Incomes
+
+```text
++----------------------------------+
+| Incomes                  [+ Add] |
+|                                  |
+| SALARY                           |
+| Take-home  ₹45,000  on 1st       |
+| Change it in Settings.           |
+|                                  |
+| OTHER INCOME                     |
+| Freelance  ₹5,000   12th Monthly |
+|   Sure to come: counted in plan. |
+| Roommate   ₹3,000   15th Monthly |
+|   Not sure: not counted until it |
+|   arrives.                       |
+|                                  |
+| -- Add or edit income ---------- |
+| Name    [ Roommate share       ] |
+| Amount  [ ₹ 3,000 ]              |
+| Expected day [ 15 ]              |
+| [Monthly|Yearly|One-off]         |
+| Sure to come?  [Yes|No]          |
+|                                  |
+| [ Save ]         [Delete income] |
++----------------------------------+
+```
+
+Story: 1, 2
+
+Notes:
+- Not sure means not counted until it arrives: engine skips unreliable incomes with that sentence. READ (src/lib/engine/plan.ts:306-318)
+- Yearly and One-off show "Counted when you log it as Extra income." Engine plans only monthly incomes. READ (src/lib/engine/plan.ts:304)
+- Empty state: "Only your salary so far." and [+ Add]. Error: "Add an amount and an expected day."
+- Offline: list shows, Add, Save and Delete are disabled.
+
+## Goals
+
+```text
++----------------------------------+
+| Goals                    [+ Add] |
+| Goals get money only after bills |
+| and your spending floor.         |
+|                                  |
+| Trip to Goa                      |
+| ₹8,000 of ₹20,000 saved          |
+| By 15 Mar 2027                   |
+| This cycle: ₹2,000 set aside     |
+|                                  |
+| New phone                        |
+| ₹1,500 of ₹15,000 saved          |
+| By 30 Jun 2027                   |
+| This cycle: ₹0. Not enough above |
+| your spending floor.             |
+|                                  |
+| -- Add or edit goal ------------ |
+| Name      [ Trip to Goa        ] |
+| Target    [ ₹ 20,000 ]           |
+| Saved now [ ₹ 8,000 ]            |
+| Deadline  [ 15 Mar 2027 ]        |
+| [ Save ]           [Delete goal] |
++----------------------------------+
+```
+
+Story: 4
+
+Notes:
+- Goals are listed by deadline, earliest first, the order the engine funds them. "This cycle" lines are engine output. READ (survey section 3)
+- A yearly cost (for example a festival) can be a goal with a deadline, so it gets a small set-aside each cycle. READ (competitor-review takeaway)
+- Empty state: "No goals yet. Add one to save a little each cycle." Error: "Target must be more than saved now."
+- Offline: list shows, Add, Save and Delete are disabled.
+
+## Next salary plan
+
+```text
++----------------------------------+
+| Next salary: 1 Dec       [Back]  |
+| Expected salary         ₹45,000  |
+| Unpaid leave, 2 days    -₹3,000  |
+| Salary to plan with     ₹42,000  |
+|                                  |
+| SET ASIDE FIRST, IN THIS ORDER   |
+| Carry: short this cycle    ₹800  |
+| Rent                    ₹12,000  |
+| EMI: Bike loan           ₹4,200  |
+| Bills                    ₹2,298  |
+| Yearly: Insurance          ₹800  |
+| Buffer                   ₹2,000  |
+| Goal: Trip               ₹2,000  |
+|                                  |
+| SAFE TO SPEND PER DAY            |
+| ₹577                             |
+| ₹17,902 left over 31 days.       |
+|                                  |
+| WHY                              |
+| - Cut ₹3,000 for 2 days of       |
+|   unpaid leave.                  |
+| - Kept ₹800 first to cover this  |
+|   cycle's shortfall.             |
++----------------------------------+
+```
+
+Story: 5, 4
+
+Notes:
+- Opened from Home [See plan]. All numbers and WHY lines come from the engine, which plans from salary day with balance 0. READ (survey section 3 Next salary plan)
+- A negative carry is the first set-aside, as drawn. A positive carry shows as "Left from this cycle +₹1,500" under the salary lines. READ (survey section 3)
+- No unpaid leave: the cut line is hidden. Unpaid leave cut = min(salary, round(salary x days / 30)). READ (survey section 3 Unpaid leave)
+- Offline: shows the last plan with "Last updated 9:40 am. Offline."
+
+## Entry history
+
+```text
++----------------------------------+
+| Entry history           [Back]   |
+| This cycle: 1 Nov to 30 Nov      |
+|                                  |
+| TODAY, 13 NOV                    |
+| Expense      ₹450   swiggy   [x] |
+| Card spend   ₹1,299 amazon   [x] |
+|                                  |
+| 12 NOV                           |
+| Bill paid ₹1,200 Electricity [x] |
+| Extra income ₹3,000 roommate [x] |
+|                                  |
+| 1 NOV                            |
+| Salary rcvd  ₹45,000         [x] |
+|                                  |
+| -- Tap [x] --------------------- |
+| Delete ₹450 expense?             |
+| [Cancel]               [Delete]  |
+|                                  |
+| -- After delete, bottom bar ---- |
+| Deleted ₹450 expense.    [Undo]  |
+| Safe to spend today: ₹665        |
+|                                  |
+| [      Show older entries      ] |
++----------------------------------+
+```
+
+Story: 3, 2
+
+Notes:
+- Types shown in plain words: Expense, Card spend, Extra income, Bill paid, Salary received. READ (prisma Event.type)
+- Deleting Salary received warns: "Your unpaid leave days and late salary date will not come back." READ (CLAUDE.md Gotchas)
+- Empty state: "No entries this cycle. Tap + Add on Home." Error on delete: "Could not delete. Try again."
+- Offline: list shows, [x] is disabled.
+
+## Settings
+
+```text
++----------------------------------+
+| Settings                         |
+| YOU                              |
+| Name               [ Riya      ] |
+| Take-home salary  [ ₹ 45,000  ]  |
+| Payday             [ 1 ]         |
+| Bank balance now  [ ₹ 18,500  ]  |
+|                                  |
+| PLAN RULES                       |
+| Emergency buffer  [ ₹ 2,000   ]  |
+| Spending floor    [ ₹ 3,000   ]  |
+| Bank holidays        [Edit list] |
+|                                  |
+| APP                              |
+| Dark mode       [Off|On|System]  |
+| Bill due reminders         [On]  |
+| Payday reminder            [On]  |
+| Spending fast alert        [On]  |
+|                                  |
+| Budgeting tool, not financial    |
+| advice.                          |
+| [           Log out            ] |
+| [        Delete account        ] |
++----------------------------------+
+```
+
+Story: 1, 2
+
+Notes:
+- Defaults: buffer ₹2,000, spending floor ₹3,000. READ (src/lib/engine/validate.ts:8-9). Holiday list starts from DEFAULT_HOLIDAYS. READ (src/lib/engine/dates.ts:11)
+- Changing salary, payday, balance, buffer or floor re-runs the engine and adds a decision line on Home.
+- Error: "Enter a whole number of rupees." Payday: "Pick a day from 1 to 31."
+- Offline: values show, edits are disabled. Reminders are local notifications. READ (PLAN section 6)
+
+## Delete account
+
+```text
++----------------------------------+
+| Delete account          [Back]   |
+|                                  |
+| This deletes, for good:          |
+| - Your profile and salary        |
+| - All bills, incomes and goals   |
+| - All entries                    |
+| - Your login                     |
+|                                  |
+| This cannot be undone.           |
+|                                  |
+| Type DELETE to confirm           |
+| [                            ]   |
+|                                  |
+| [     Delete my account      ]   |
+|                                  |
+| You can also delete your account |
+| from the Delete account page on  |
+| our website.                     |
++----------------------------------+
+```
+
+Story: 1
+
+Notes:
+- Play and Apple need in-app deletion plus a web page. DPDP needs easy deletion. READ (PLAN sections 12 and 13)
+- Every child table cascades on user delete. READ (survey section 4). The Clerk login must be deleted too, by a separate call. INFERRED
+- Error: button stays disabled until DELETE is typed. If deletion fails: "Could not delete. Nothing was removed. Try again."
+- Offline: button disabled with "Deleting needs a connection." No undo, so no Undo bar.
+
+## Salary late sheet
+
+```text
++----------------------------------+
+| Salary late?               [x]   |
+|                                  |
+| Usual payday: 1 Dec              |
+| New expected date                |
+| [ 8 Dec ]                        |
+| Pick a date up to 31 Dec.        |
+|                                  |
+| Bills due before 8 Dec:          |
+| Rent       ₹12,000  due 5 Dec    |
+| Internet   ₹699     due 7 Dec    |
+|                                  |
+| We hold ₹12,699 from this        |
+| cycle's spending money, so       |
+| these get paid before salary.    |
+|                                  |
+| [      Update my plan       ]    |
+| [  Salary came on time, clear ]  |
++----------------------------------+
+```
+
+Story: 5
+
+Notes:
+- Bills due before the new date are held from this cycle's spending money (hold bucket). Date capped at the day before the following payday. READ (survey section 3 Late salary)
+- The held amount is engine output. Update re-runs the engine and adds a decision line on Home. READ (wireframes Home notes)
+- Error: date before payday: "Pick a date after 1 Dec." Offline: Update is disabled.
+- Logging Salary received clears the late date. Undo does not bring it back. READ (CLAUDE.md Gotchas)
+
+## Unpaid leave sheet
+
+```text
++----------------------------------+
+| Unpaid leave?              [x]   |
+|                                  |
+| Days of unpaid leave             |
+| [ 2 ]                            |
+|                                  |
+| Your next salary will be lower:  |
+| ₹45,000 minus ₹3,000 = ₹42,000   |
+|                                  |
+| This lowers your Next salary     |
+| plan, not today's safe to spend. |
+|                                  |
+| [      Update my plan       ]    |
+| [     No unpaid leave, clear   ] |
++----------------------------------+
+```
+
+Story: 5
+
+Notes:
+- Cut = min(salary, round(salary x days / 30)), applied only to the next-salary plan. The engine gives the numbers, not AI. READ (survey section 3 Unpaid leave)
+- Error: "Enter whole days from 0 to 31." READ (src/lib/validation.ts:103)
+- Update re-runs the engine, adds a decision line on Home and shows the cut on Next salary plan.
+- Offline: Update is disabled. Logging Salary received clears the days; Undo does not bring them back. READ (CLAUDE.md Gotchas)
+
 ## Open questions
 
 - Payday on a Sunday or holiday: does the plan use the working day before or after? The engine has a holiday list. READ (CLAUDE.md, DEFAULT_HOLIDAYS)
@@ -199,3 +513,8 @@ Notes:
 - Undo of "Salary received" does not restore unpaid leave days or the next salary date. Fix before Quick add ships? READ (CLAUDE.md Gotchas)
 - Should onboarding ask for goals, or leave goals to the Goals screen (task 005)? Story 1 lists no goals. READ
 - Home: show paid bills as one "Paid:" line (as drawn) or hide them?
+- Bills and Incomes forms have no kind field. Save kind on create so a rename cannot change priority? READ (CLAUDE.md Gotchas, inferKind)
+- Yearly and One-off incomes are never planned, only counted when logged. Keep that, or plan them? Income has no month field. READ (src/lib/engine/plan.ts:304)
+- Goal "Saved now": does the app raise it each cycle by what the plan set aside, or does the user update it by hand?
+- Delete account: confirm by typing DELETE (as drawn) or a second tap?
+- Entry history: show only this cycle with "Show older", or all entries?
