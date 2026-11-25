@@ -31,9 +31,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 20 Nov: full survey run, saved to docs/reports/000-survey.md. Workflow kit added (CLAUDE.md, skills, auditor agent, settings).
 - 20 Nov: task 001 accepted (CLAUDE.md Commands and Gotchas filled). Audit: looks good.
 - 20 Nov: Survey phase confirmed by Shahid. Phase 2: Design started.
+- 25 Nov: task 002 accepted (5 core user stories, docs/design/user-stories.md). Audit: looks good with quick fixes, applied.
 
 ## Next step
-1. Task 002 approved: docs/tasks/002-core-user-stories.md (Design step 1). Next: /do 002, /clear, /audit 002.
+1. Task 002 accepted. Next: /next to plan task 003 (Design step 2).
 
 ## Open items for Shahid
 - [x] App in his own words (20 Nov): "Spendura tells salaried people in India how much they can safely spend today until their next salary. It plans rent, EMIs, bills and goals first, and explains every decision in plain words. I built it because my own salary used to run out before the month ended."
