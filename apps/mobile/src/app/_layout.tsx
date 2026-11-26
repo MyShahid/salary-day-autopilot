@@ -44,7 +44,9 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
         }}
       >
-        <Stack.Screen name="index" options={{ title: 'Style check' }} />
+        {/* Home has no header. It pads by the safe area top inset instead. */}
+        <Stack.Screen name="index" options={{ headerShown: false, title: 'Home' }} />
+        <Stack.Screen name="style-check" options={{ title: 'Style check' }} />
       </Stack>
     </>
   );

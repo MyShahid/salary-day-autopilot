@@ -1,157 +1,231 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { ReactNode } from 'react';
+import { Link } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AddButton, addButtonClearance } from '@/components/AddButton';
+import { Button } from '@/components/Button';
+import { ListGroup, ListRow } from '@/components/ListRow';
 import { StatusChip, type Status } from '@/components/StatusChip';
-import {
-  moneyNumbers,
-  radius,
-  spacing,
-  typeScale,
-  type ColorTokens,
-  type TypeName,
-} from '@/theme/tokens';
+import { fakeHome } from '@/data/fakeHome';
+import { formatRupees, phraseLabel, phraseText, rupeesLabel, type Phrase } from '@/lib/money';
+import { moneyNumbers, radius, spacing, touchTarget, typeScale } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-const statuses: Status[] = ['okay', 'tight', 'short'];
-const typeNames = Object.keys(typeScale) as TypeName[];
+// Buttons are not wired yet (task 011). They only show the pressed state.
+const notWired = () => {};
 
-function tryIntl(run: () => string): string {
-  try {
-    return run();
-  } catch (e) {
-    return `Error: ${e instanceof Error ? e.message : String(e)}`;
-  }
-}
+const previewStates: { status: Status; title: string }[] = [
+  { status: 'okay', title: 'Okay' },
+  { status: 'tight', title: 'Tight' },
+  { status: 'short', title: 'Short' },
+];
 
-export default function StyleCheck() {
-  const { scheme, colors } = useTheme();
+export default function Home() {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [status, setStatus] = useState<Status>('okay');
+  const data = fakeHome[status];
+
   const text = { color: colors.text };
   const secondary = { color: colors.textSecondary };
 
-  const numberResult = tryIntl(() => new Intl.NumberFormat('en-IN').format(125000));
-  const dateResult = tryIntl(() =>
-    new Intl.DateTimeFormat('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date()),
-  );
-
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.content}
-    >
-      <Section title="Status chips" colors={colors}>
-        <View style={styles.chipRow}>
-          {statuses.map((s) => (
-            <StatusChip key={s} status={s} />
-          ))}
-        </View>
-      </Section>
-
-      <Section title="Type scale" colors={colors}>
-        {typeNames.map((name) => (
-          <Text key={name} style={[typeScale[name], text]}>
-            {name}
-          </Text>
-        ))}
-      </Section>
-
-      <Section title={`Colours (${scheme})`} colors={colors}>
-        {(Object.keys(colors) as (keyof ColorTokens)[]).map((token) => (
-          <View key={token} style={styles.swatchRow}>
-            <View
-              style={[
-                styles.swatch,
-                { backgroundColor: colors[token], borderColor: colors.borderStrong },
-              ]}
-            />
-            <Text style={[typeScale.label, text, styles.swatchName]}>{token}</Text>
-            <Text style={[typeScale.label, secondary]}>{colors[token]}</Text>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: insets.top + spacing.md,
+            paddingLeft: Math.max(spacing.md, insets.left),
+            paddingRight: Math.max(spacing.md, insets.right),
+            paddingBottom: insets.bottom + addButtonClearance,
+          },
+        ]}
+      >
+        <View style={styles.section}>
+          <Text style={[typeScale.heading, text]}>{data.daysLine}</Text>
+          <View style={styles.buttonRow}>
+            <Button title="Salary late?" onPress={notWired} />
+            <Button title="Unpaid leave?" onPress={notWired} />
           </View>
-        ))}
-      </Section>
-
-      <Section title="Tabular numbers test" colors={colors}>
-        <Text style={[typeScale.label, secondary]}>Display (48, Inter Bold)</Text>
-        <View style={styles.numberBlock}>
-          <Text style={[typeScale.display, moneyNumbers, text]}>₹1,111</Text>
-          <Text style={[typeScale.display, moneyNumbers, text]}>₹8,888</Text>
         </View>
-        <Text style={[typeScale.label, secondary]}>Body (16, Inter Regular)</Text>
-        <View style={styles.numberBlock}>
-          <Text style={[typeScale.body, moneyNumbers, text]}>₹1,111</Text>
-          <Text style={[typeScale.body, moneyNumbers, text]}>₹8,888</Text>
-        </View>
-        <Text style={[typeScale.body, secondary]}>
-          PASS if the right edges line up. FAIL if ₹1,111 is visibly narrower.
-        </Text>
-      </Section>
 
-      <Section title="Intl on this phone" colors={colors}>
-        <Text style={[typeScale.label, secondary]}>
-          NumberFormat en-IN, 125000 (expect 1,25,000)
-        </Text>
-        <Text style={[typeScale.body, moneyNumbers, text]}>{numberResult}</Text>
-        <Text style={[typeScale.label, secondary]}>
-          DateTimeFormat en-IN, Asia/Kolkata, today
-        </Text>
-        <Text style={[typeScale.body, text]}>{dateResult}</Text>
-      </Section>
-    </ScrollView>
+        {data.shortBanner ? (
+          <View
+            accessible
+            accessibilityRole="text"
+            accessibilityLabel={phraseLabel(data.shortBanner)}
+            style={[styles.banner, { backgroundColor: colors.short }]}
+          >
+            <Text style={[typeScale.body, moneyNumbers, { color: colors.onShort }]}>
+              {phraseText(data.shortBanner)}
+            </Text>
+          </View>
+        ) : null}
+
+        <View style={[styles.section, styles.safeSection]}>
+          <Text style={[typeScale.overline, secondary]}>Safe to spend today</Text>
+          <View style={styles.numberRow}>
+            <Text
+              accessibilityLabel={`Safe to spend today, ${rupeesLabel(data.safeToSpend)}`}
+              style={[typeScale.display, moneyNumbers, text]}
+            >
+              {formatRupees(data.safeToSpend)}
+            </Text>
+            <StatusChip status={data.status} />
+          </View>
+          <MoneyLine phrase={data.sentence} color={colors.text} />
+          {data.note ? <Text style={[typeScale.body, secondary]}>{data.note}</Text> : null}
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[typeScale.overline, secondary]}>Set aside, left after bills</Text>
+          <ListGroup>
+            {data.setAsides.map((row) => (
+              <ListRow
+                key={row.title}
+                title={row.title}
+                subtitle={row.due ? `due ${row.due.short}` : undefined}
+                amount={row.amount}
+                accessibilityLabel={[
+                  row.title,
+                  rupeesLabel(row.amount),
+                  row.due ? `due ${row.due.spoken}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+              />
+            ))}
+          </ListGroup>
+          <Text style={[typeScale.body, secondary]}>Paid: {data.paid.join(', ')}</Text>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[typeScale.overline, secondary]}>What I did and why</Text>
+          {data.decisions.map((d) => (
+            <Bullet key={phraseText(d)} color={colors.text}>
+              <MoneyLine phrase={d} color={colors.text} />
+            </Bullet>
+          ))}
+          <Button title="See all" onPress={notWired} />
+        </View>
+
+        <View style={[styles.section, styles.salaryRow]}>
+          <Text style={[typeScale.body, text, styles.flex]}>{data.salaryLine}</Text>
+          <Button title="See plan" onPress={notWired} />
+        </View>
+
+        {/* Preview only. Removed in the high-fi step. */}
+        <View style={[styles.section, styles.preview, { borderColor: colors.border }]}>
+          <Text style={[typeScale.overline, secondary]}>Preview only</Text>
+          <View style={styles.buttonRow}>
+            {previewStates.map((p) => (
+              <Button
+                key={p.status}
+                title={p.title}
+                accessibilityLabel={`Show ${p.title.toLowerCase()} state`}
+                onPress={() => setStatus(p.status)}
+              />
+            ))}
+          </View>
+          <Link href="/style-check" asChild>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="Open Style check"
+              android_ripple={{ color: colors.surfacePressed }}
+              style={({ pressed }) => [
+                styles.link,
+                pressed ? { backgroundColor: colors.surfacePressed } : null,
+              ]}
+            >
+              <Text style={[typeScale.label, { color: colors.brand }]}>Open Style check</Text>
+            </Pressable>
+          </Link>
+        </View>
+      </ScrollView>
+
+      <AddButton onPress={notWired} />
+    </View>
   );
 }
 
-function Section({
-  title,
-  colors,
-  children,
-}: {
-  title: string;
-  colors: ColorTokens;
-  children: ReactNode;
-}) {
+function MoneyLine({ phrase, color }: { phrase: Phrase; color: string }) {
   return (
-    <View style={[styles.section, { backgroundColor: colors.surface }]}>
-      <Text style={[typeScale.overline, { color: colors.textSecondary }]}>{title}</Text>
-      {children}
+    <Text
+      accessibilityLabel={phraseLabel(phrase)}
+      style={[typeScale.body, moneyNumbers, { color }]}
+    >
+      {phraseText(phrase)}
+    </Text>
+  );
+}
+
+function Bullet({ color, children }: { color: string; children: ReactNode }) {
+  return (
+    <View style={styles.bulletRow}>
+      <Text
+        style={[typeScale.body, { color }]}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      >
+        {'•'}
+      </Text>
+      <View style={styles.flex}>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
   content: {
-    padding: spacing.md,
-    gap: spacing.md,
+    gap: spacing.lg,
   },
   section: {
-    padding: spacing.md,
     gap: spacing.sm,
-    borderRadius: radius.md,
   },
-  chipRow: {
+  // lg gap + sm = xl 32 above the big number.
+  safeSection: {
+    marginTop: spacing.sm,
+  },
+  buttonRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  swatchRow: {
+  banner: {
+    padding: spacing.md,
+    borderRadius: radius.md,
+  },
+  numberRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+  },
+  bulletRow: {
+    flexDirection: 'row',
     gap: spacing.sm,
-    minHeight: 32,
   },
-  swatch: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
+  salaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
-  swatchName: {
+  flex: {
     flex: 1,
   },
-  numberBlock: {
-    alignItems: 'flex-start',
+  preview: {
+    borderTopWidth: 1,
+    paddingTop: spacing.lg,
+  },
+  link: {
+    minHeight: touchTarget,
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.sm,
   },
 });
