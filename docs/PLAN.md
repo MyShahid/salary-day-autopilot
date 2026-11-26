@@ -79,6 +79,11 @@ Working name Spendura. Before locking: Play Store and App Store search, domain, 
 - Quick add: expense, card spend, extra income, bill paid, salary received, with undo
 - Bills, incomes and goals screens (yearly and one-off incomes are planned in the cycle they fall in)
 - Late salary and unpaid leave
+- Leftover money (added 26 Nov 2026). Today the engine already rolls unspent money forward: safe today = spending left ÷ days left (`plan.ts:607-608`). This feature lets the user choose where leftovers go:
+  - Salary day summary (build first): "This cycle you had ₹X left". Save all, save part (5/10/15/20/custom %), or add to next cycle's spending.
+  - Next-morning card (build second): "Yesterday you spent ₹X less than planned". Keep it (default, spread over days left) or Move to savings. Shown only above a minimum (e.g. ₹100). Ignoring it = Keep it.
+  - Setting: Leftovers: Ask me / Always keep / Always save.
+  - Engine: one new event (e.g. `moved_to_savings`) used by both, with tests first and working undo. AI and app never calculate the amount. Build together with goal savings (ask first, auto opt-in).
 - Next salary plan
 - Reminders: bill due, payday, "you are spending fast" (local notifications)
 - AI quick add from plain text ("450 swiggy", "paid 1200 electricity")
