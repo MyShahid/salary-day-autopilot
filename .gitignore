@@ -19,3 +19,8 @@ next-env.d.ts
 # misc
 .DS_Store
 npm-debug.log*
+
+# local Claude settings and all env files (only .env.example is committed)
+.claude/settings.local.json
+.env*
+!.env.example
