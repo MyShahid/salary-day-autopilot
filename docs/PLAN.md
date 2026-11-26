@@ -74,7 +74,7 @@ Working name Spendura. Before locking: Play Store and App Store search, domain, 
 **v1 (store launch)**
 
 - Sign up / log in (email + Google; Apple when iOS ships), forgot password, delete account
-- Onboarding: salary, payday, current balance, bills, EMIs, rent
+- Onboarding: salary, payday, current balance, rent, EMIs (also ones already running), ready-made bill chips, side income question, emergency money, and an optional goal (Open: Claude's proposal in task 012, because the side-income save % needs a goal; Shahid to confirm). Every detail the user does not know can be skipped and filled in later (see 26 Nov decisions)
 - Home: "Safe to spend today", days to salary, buckets, "What I did and why" decisions
 - Quick add: expense, card spend, extra income, bill paid, salary received, with undo
 - Bills, incomes and goals screens (yearly and one-off incomes are planned in the cycle they fall in)
@@ -85,6 +85,40 @@ Working name Spendura. Before locking: Play Store and App Store search, domain, 
   - Setting: Leftovers: Ask me / Always keep / Always save.
   - Engine: one new event (e.g. `moved_to_savings`) used by both, with tests first and working undo. AI and app never calculate the amount. Build together with goal savings (ask first, auto opt-in).
 - Next salary plan
+- 25 Nov decisions (wireframes updated in task 006; DB and engine work still to do):
+  - Bills: Type picker (Rent / EMI / Bill / Card / Yearly / Living). The name guess only pre-fills it ("home loan" picks EMI); the user can change it. Saved type (`kind`) always wins, so renaming a bill never changes its priority.
+  - Bills: drag to reorder inside a type (uses `Bill.priority`). No order across types: rent, EMI, bill, card, yearly, living stays the safety rule. Bills screen shows "If money is short, we pay in this order".
+  - Better name guesses: PG, maintenance, home loan, gold loan, Bajaj, credit card names, school fees. Not "kiraya". Put this guess in shared UI code, not engine `inferKind`, unless a test-backed engine task is made. Engine priority logic stays unchanged.
+  - Yearly and one-off incomes in v1, both ways: (B) log a bonus with + Add when it arrives, and (C) save it ahead: Yearly asks the month, One-off asks the date, and the engine plans it in that cycle. "Sure to come?" defaults to No (shown as expected, not counted); Yes counts it. Engine change with a failing test first (`plan.ts:304` skips non-monthly today). Quick add "Extra income" lets the user pick the income from a list, so it is not counted twice (engine matches by note text, `plan.ts:303`).
+  - Goal money on salary day: ask first. On Salary received: "Last cycle we kept ₹X for <goal>. Did you save it? [Yes, add ₹X] [No]" plus a tick "Always add goal money automatically". When on, Home shows "Added ₹X to <goal>. [Not saved? Undo]". Settings switch "Add goal money automatically", default Off. ₹X comes from the engine. Undo of Salary received must also remove goal money it added.
+  - Delete account: popup "Delete everything? This cannot be undone. [Cancel] [Delete]" (second tap, no typed DELETE).
+  - Entry history: this cycle open at the top; older cycles below as closed headings ("Oct cycle, 1 Oct to 31 Oct, 42 entries"), each loads its entries only when tapped.
+- 26 Nov decisions (not yet in wireframes; design task and engine task to follow):
+  - Salaried people only. No gig worker mode.
+  - Side income: setup asks "Do you earn anything besides salary?" [No] [Yes, fixed] [Yes, it changes]. New income type "Irregular", counted only when logged. One-tap Quick add chips and a side-income line on Home.
+  - Save part of side income to a goal: 5 / 10 / 15 / 20 % or Custom, each showing the rupee amount. Engine change, test first.
+  - Bill frequency: Monthly / Every 28 / 56 / 84 days / Yearly. Dates optional ("When does it run out?" + Don't know = keep the money this cycle). App learns the date from the logged Bill paid. Reminders.
+  - EMI already running: amount, day, EMIs left (optional). Engine stops after the last EMI.
+  - Payday on a weekend or holiday: plan for after (today's engine), learn from the logged salary date and ask once.
+  - Buffer shown as "Emergency money". The user chooses the amount in setup (see "Emergency money in setup" below). Shahid's own choice is ₹1,000.
+  - Onboarding ready-made bill chips: Mobile recharge, Electricity, Water, WiFi / AirFiber, plus Gas cylinder, DTH, OTT. Tap one, enter amount (and day if known). Electricity and water vary each month (`isVariable` exists in the schema). Mobile recharge chip picks "Every 28 days" by default (common Airtel / Jio plan).
+  - 28-day bills, more detail: ask "When does it run out?" (the Airtel / Jio app shows "Valid till"), not "When did you last pay?". Confirm line, e.g. "Next recharge 24 Dec. ₹351 every 28 days." Reminder one day before: "Recharge due tomorrow, ₹351". Once a year two 28-day recharges fall in one salary cycle; the engine keeps money for both (test this case).
+  - EMI already running, more detail: ask only amount, day of month, EMIs left (or "Last EMI month", app counts). Confirm line: "Ends 3 Dec 2027. 13 EMIs left." Do not ask "last EMI paid" (app knows past due days; asks "Paid this month?" only when unsure). Start date and total tenure optional, only for a "10 of 23 paid" progress line. Total loan amount not needed.
+  - Emergency money in setup: "How much do you want to keep for emergencies?" [₹1,000] [₹2,000] [₹5,000] [Custom], nothing preselected, the user must tap one. Custom takes any amount, including ₹0. Line under it: "Kept safe for surprises, like a doctor visit or a repair." Changeable in Settings. The engine default today is ₹2,000 (`validate.ts:8`); with this screen every user sets their own (Shahid, 26 Nov).
+  - Unpaid leave: entry point is the [Unpaid leave?] button on Home, which opens the Unpaid leave sheet with a small calendar to tap the leave dates. No new tab: leave happens a few times a year, tabs are for daily use. When leave is logged, Home shows it next to the days line and that line opens the calendar too. History also lists the leave days. The engine uses the count and already cuts salary × days ÷ 30 (`plan.ts:141`). Shahid asked for it on Home or a tab and left the choice to Claude (26 Nov).
+  - Expected salary on Home after leave: next to the days line, only when there is leave, e.g. "4 days to salary (30 Nov). Expected ₹29,000, 1 day unpaid leave." The amount comes from the engine, so the user never works it out (Shahid, 26 Nov).
+  - Unpaid leave "Not sure if paid" choice (for sick leave at a startup), confirmed by Shahid 26 Nov. The Unpaid leave sheet marks each day Unpaid or Not sure. The engine plans Not sure days as unpaid, so the user stays safe. Home shows a range: "Expected ₹29,000 to ₹30,000 (1 sick day, not sure if paid)". The salary amount logged on payday settles it; if the full salary came, the extra goes to spending money.
+  - Payday check-in, the salary safety net (Shahid, 26 Nov). On payday a notification and a Home card ask: "Payday today. Did your salary come?" [Yes, ₹29,000] [Different amount] [Not yet]. The ₹29,000 is the engine's expected amount after any leave cut. Different amount opens the Salary received form with the amount to edit. Not yet offers [Salary late?]. After Yes or Different amount, the existing Salary received goal prompt follows. Engine: a lower amount is supported today ("₹X less than your usual", `plan.ts:295`); a higher amount than expected (Not sure days that were paid) is not checked yet, so it needs a test first.
+  - Salary received with a different amount: the engine already supports it. It counts the logged amount and says "₹X less than your usual" (`plan.ts:295`). Still to design: the Salary received form pre-fills the expected salary and the user edits it.
+  - Money given to family (e.g. to Dad): log as a normal spend from + Add with a note.
+  - Fill in later: any bill detail the user does not know in setup (date, EMIs left) can be skipped and added later from Bills, or learned when they log the payment (Shahid, 26 Nov).
+  - Shahid's salary does not come on weekends. Whether it comes before or after is not known yet (Shahid will check). Default stays "after"; the app learns from the logged salary date.
+  - Every kind of extra income can be logged (freelance, Rapido-style daily rides, other sources), "it's India" (Shahid, 26 Nov).
+  - Side income, more detail: Home line "Side income this cycle: ₹6,400 (Rapido ₹4,800, Freelance ₹1,600)" and a decision line "Counted ₹800 from Rapido that you received today." Save %: asked once in setup only if "Yes, it changes"; options 5 / 10 / 15 / 20 % and Custom (1 to 100 %), each showing the rupee amount; setup examples use ₹1,000 earned, Settings uses real side income. Goal: the app recommends the goal with the nearest deadline and asks to agree: "We suggest adding it to Trip to Goa (nearest deadline). [Yes] [Pick another goal]". Afterwards it says what the user chose: "You chose to save 10% of side income to Trip to Goa." Changeable in Settings. When that goal is full the rest goes to spending. Round down, e.g. 15% of ₹350 = ₹52. Each log shows "Saved ₹800 from Rapido. ₹80 went to <goal>." [Undo]. All confirmed by Shahid 26 Nov.
+  - Payday on the 30th: February uses 28 (29 in a leap year). Engine does this today (`dates.ts:91-100`).
+  - Paise: money becomes exact to the paisa everywhere (₹500.37 petrol, ₹350.90 recharge). Stored and calculated as whole paise (Int, never floats) in DB, API and engine. Shahid's reason: users must trust every rupee the app calculates. Shahid asked Claude to pick the best option; Claude picked this over "save paise, plan in rupees" (26 Nov). Needs before Development: an engine task (all money fields and all 57 tests move to paise, tests first), new paise columns (additive, not a change to existing Int columns), new money display rules (show paise only when not .00, e.g. ₹500.37 and ₹640), and a Hermes check of `Intl.NumberFormat('en-IN')` with 2 decimals. Today's code and docs/design/style-basics.md "Money numbers" rule 3 (no decimals) stay as they are until those tasks.
+  - The big Safe to spend number shows whole rupees rounded down (₹640, not ₹640.25) so it never promises money that is not there; rows and entries show exact paise. Paise move and this rule confirmed by Shahid 26 Nov.
+  - Why: Shahid is the first user and tests with real numbers; many salaried people in India have side work and prepaid plans. People download the app with EMIs and bills already running, so setup must handle "already in the middle".
 - Reminders: bill due, payday, "you are spending fast" (local notifications)
 - AI quick add from plain text ("450 swiggy", "paid 1200 electricity")
 - Settings: buffer, spending floor, holiday list, dark mode
@@ -160,11 +194,17 @@ Free-tier limits not checked; check each pricing page on signup day.
 
 - `Account` and `accountId` on Event
 - `Category` and `categoryId` on Event
-- `UserSettings`: buffer, spending floor, holiday region
+- `UserSettings`: buffer (emergency money), spending floor, holiday region, side-income save % and its goal, payday rule when the day is a weekend or holiday (before / after, learned), leftovers choice (Ask me / Always keep / Always save), "Add goal money automatically" switch
+- Paise: new whole-paise Int columns for every money field (additive), see the 26 Nov paise decision
+- Unpaid leave dates (not only a count), for the calendar and History
 - `Holiday` (per region, plus user custom)
 - `clientId` on Event for offline sync
 - `AiUsage` (user, day, count)
 - `deletedAt` handling for account deletion
+- `kind` on Bill (saved type, overrides the name guess)
+- Bill frequency in days (28 / 56 / 84) and optional due date; `emisLeft` on Bill
+- Income: month (yearly), date (one-off), "sure to come" flag, and the Irregular type
+- Event type for moving money to savings (leftover money and side-income save %)
 
 ## 9. Design phase
 
@@ -174,6 +214,16 @@ Free-tier limits not checked; check each pricing page on signup day.
 4. Style basics: one brand colour, one font, light and dark mode, big numbers for money, colour + text for warnings.
 5. High-fi mockups of Home and Onboarding only.
 6. Clickable prototype, test with 5 friends.
+
+Design decisions so far (details in docs/design/ and docs/PROJECT_STATE.md):
+- The app lives in apps/mobile (Expo Router, TypeScript, latest SDK, Expo Go). Steps 5 and 6 are built in this real app, not in static mockups or a separate prototype folder, so the work carries straight into development (Shahid, 26 Nov).
+- Colour: deep indigo #3730A3 (dark #A5B4FC), slate neutrals. Font: Inter with tabular numbers (checked on Android). Icons: Ionicons.
+- Navigation: 4 bottom tabs Home, Plan, Money, History. Settings from a gear on Home. Floating "+ Add" on Home only. Tab name "Money" still to be confirmed by Shahid.
+- Home fake data uses Shahid's real salary and bills: salary ₹30,000 on the 30th; bike EMI ₹5,688 on the 3rd (started 3 Feb 2026, ends 3 Dec 2027, 23 total, 13 left after 3 Nov 2026, loan ₹1,04,703); Joi AirFiber ₹706.82 on the 16th, monthly; Airtel recharge ₹350.90 every 28 days, date not known yet; goal save ₹5,000 a month; emergency money ₹1,000. Bank balance not given yet. Task file: docs/tasks/013-tab-bar-settings-real-data.md.
+- Next design work (26 Nov): a wireframes task that draws the 26 Nov decisions (section 6) before high-fi Onboarding, like task 006 did for the 25 Nov decisions.
+- Shahid's real numbers will sit in the repo as fake data. Remove them before any public release or public repo.
+- Repo stays private. Before anything goes public, decide what stays out: .claude/ (commands, agents, skills), docs/tasks, docs/reports, docs/audits, docs/design (Shahid asked 26 Nov; not yet decided).
+- Motion: one moment only (safe-to-spend number counts in after a change), no 3D (Shahid asked 25 Nov).
 
 Store assets at the same time: icon 1024x1024, Play feature graphic 1024x500, 4 to 6 screenshots per store, short and long description.
 
@@ -229,6 +279,7 @@ Set a spending alert on every paid service on day one.
 Before launch: landing page with waitlist, build in public on LinkedIn/X, recruit 20+ testers (keep 12+ active with WhatsApp group), short Hinglish reels.
 Launch week: honest Play listing with natural keywords, Reddit personal finance India and Product Hunt (follow rules), ask testers for reviews.
 After: payday reminder for retention, shareable safe-to-spend card (no amounts unless chosen), watch sign-ups / day-7 retention / WAU, talk to 5 users a month.
+Shahid's edge (25 Nov): marketing is the special part. Start with people in his own connections using the app daily.
 Money later: free core forever, optional Pro. Never sell data, never push loans.
 
 ## 16. Risks

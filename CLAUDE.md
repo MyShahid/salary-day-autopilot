@@ -30,7 +30,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 ## Code rules
 - AI never calculates money. The engine does all maths. AI only parses input and explains output.
 - IMPORTANT: never change engine logic without a test that proves the change.
-- Money is whole rupees (Int). No floats for money.
+- Money is whole rupees (Int) in today's code. No floats for money, ever. Decided 26 Nov: money moves to whole paise (Int) in a test-backed engine task before Development (docs/PLAN.md section 6).
 - Every DB query is scoped by the authenticated user.id. Never accept userId from the client.
 - zod validation on every input.
 - Migrations are additive only and ship with the code that needs them.
@@ -53,6 +53,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 - Do only what the task file says. No refactors, no extra fixes. Put anything else under "Found, not fixed".
 - Tag every claim READ (checked) or INFERRED (guess). Never write "consistent with".
 - Output in short English. No em dashes. No long recaps.
+- Every idea, plan or decision Shahid gives in chat goes into docs/PLAN.md in the same turn, dated, before replying. Memory alone is not enough. A Claude suggestion Shahid has not confirmed goes under "Open", not as decided.
 - Only /next and /ship make local commits. Never push. Never suggest shipping.
 
 ## Safety

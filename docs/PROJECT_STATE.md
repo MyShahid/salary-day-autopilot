@@ -17,6 +17,8 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - MedaVida: written permission not needed (Shahid's call). Repo private. Re-read contract Sections 3 and 13 before public launch.
 - Work order: Survey, Design, Shahid approves, Development.
 - 20 Nov 2026: work moves into Claude CLI. Loop: /next, /do, /audit (fresh subagent), /ship. Reports live in docs/, not pasted into chat. All output in short English. Chat Claude only for phase gates and "do not push" audits.
+- 26 Nov 2026: target is salaried people only (side income yes, no gig worker mode). Money becomes exact to the paisa (whole paise Int) before Development. Full list of 26 Nov product decisions: docs/PLAN.md section 6.
+- 26 Nov 2026: every idea or decision from chat goes into docs/PLAN.md the same turn (rule in CLAUDE.md Workflow).
 
 ## Known fixes needed (from planning, READ unless marked)
 - Cookie auth will not work for mobile.
@@ -44,9 +46,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 26 Nov: task 011 accepted (first Home screen with fake okay / tight / short data, Button, ListRow, AddButton, Style check on its own route). Audit: looks good. Not yet seen on a phone.
 
 ## Next step
-1. Task 011 approved by Shahid 26 Nov: docs/tasks/011-home-screen-fake-data.md (Home from the wireframe with fake okay / tight / short data, secondary Button, ListRow, floating Add, Style check moved to its own route). No engine, API, Clerk or DB yet.
-2. Then the tab bar (Home, Plan, Money, History) and the Settings gear, with placeholder screens. Root workspace setup and moving the web app to apps/web wait for the Development phase gate.
-3. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
+1. Task 012 proposed 26 Nov: docs/tasks/012-wireframes-26-nov-decisions.md (draw the 26 Nov decisions in wireframes.md: 6-step onboarding with EMI already running, bill chips, 28-day bills, emergency money, side income and save %; Home expected salary and side-income lines; Payday check-in; leave calendar with Not sure). Docs only.
+2. Then task 013 (was 012, still proposed): docs/tasks/013-tab-bar-settings-real-data.md (4-tab bar, Settings gear, Shahid's real data on Home). No engine, API, Clerk or DB yet. Root workspace setup and moving the web app to apps/web wait for the Development phase gate.
+3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes. Shahid still owes the Expo Go check of task 011 Home.
+4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
 
 ## Open items for Shahid
 - [x] App in his own words (20 Nov): "Spendura tells salaried people in India how much they can safely spend today until their next salary. It plans rent, EMIs, bills and goals first, and explains every decision in plain words. I built it because my own salary used to run out before the month ended."
