@@ -37,10 +37,11 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 25 Nov: task 005 accepted (wireframes part 2: Bills, Incomes, Goals, Next salary plan, Entry history, Settings, Delete account, Late and Unpaid leave sheets). Audit: looks good with quick fixes, applied.
 - 26 Nov: task 006 accepted (Shahid's 25 Nov decisions applied to wireframes and PLAN v1 scope). Audit: looks good with quick fixes, applied.
 - 26 Nov: task 007 accepted (last wireframe gaps closed: Onboarding step 4 type, Home goal line, Salary received goal prompt). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 008 accepted (design research: skill pick, inspiration apps, palette, font, navigation, docs/design/design-research.md). Audit: looks good with quick fixes, applied.
 
 ## Next step
-1. Task 007 approved: docs/tasks/007-wireframes-close-gaps.md (Onboarding step 4 Type picker, Home "Added ₹X" goal line, new Salary received goal prompt sheet). Closes design step 3. Next: /clear, /do 007, /clear, /audit 007.
-2. Before design step 4 (style basics): install and fully read Anthropic frontend-design skill. Plan subtle motion (Reanimated/Moti, no 3D) in the high-fi step.
+1. Task 008 approved: docs/tasks/008-design-research.md (web research: which design skill for React Native, 8 to 10 inspiration apps from any category, colour, font and navigation direction). Design step 3 is done.
+2. Then task 009: style basics (design step 4) from the 008 pick. Shahid installs the picked skill before 009. Plan subtle motion (Reanimated/Moti, no 3D) in the high-fi step.
 
 ## Open items for Shahid
 - [x] App in his own words (20 Nov): "Spendura tells salaried people in India how much they can safely spend today until their next salary. It plans rent, EMIs, bills and goals first, and explains every decision in plain words. I built it because my own salary used to run out before the month ended."
