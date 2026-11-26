@@ -36,9 +36,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 25 Nov: task 004 accepted (wireframes part 1: Onboarding, Home, Quick add, docs/design/wireframes.md). Audit: looks good with quick fixes, applied.
 - 25 Nov: task 005 accepted (wireframes part 2: Bills, Incomes, Goals, Next salary plan, Entry history, Settings, Delete account, Late and Unpaid leave sheets). Audit: looks good with quick fixes, applied.
 - 26 Nov: task 006 accepted (Shahid's 25 Nov decisions applied to wireframes and PLAN v1 scope). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 007 accepted (last wireframe gaps closed: Onboarding step 4 type, Home goal line, Salary received goal prompt). Audit: looks good with quick fixes, applied.
 
 ## Next step
-1. Task 006 approved: docs/tasks/006-wireframes-apply-decisions.md (apply Shahid's 25 Nov answers to Bills, Incomes, Goals, Settings, Quick add, Delete account, Entry history wireframes and PLAN v1 scope). Next: /clear, /do 006, /clear, /audit 006.
+1. Task 007 approved: docs/tasks/007-wireframes-close-gaps.md (Onboarding step 4 Type picker, Home "Added ₹X" goal line, new Salary received goal prompt sheet). Closes design step 3. Next: /clear, /do 007, /clear, /audit 007.
 2. Before design step 4 (style basics): install and fully read Anthropic frontend-design skill. Plan subtle motion (Reanimated/Moti, no 3D) in the high-fi step.
 
 ## Open items for Shahid

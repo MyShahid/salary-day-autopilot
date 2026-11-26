@@ -104,9 +104,12 @@ Notes:
 | [ + Add bill ]                   |
 |                                  |
 | Add bill form:                   |
-| Name   [ Electricity          ]  |
-| Amount [ ₹ 1,200 ]               |
-| Due    [ 15 ]  [Monthly|Yearly]  |
+| Name    [ Electricity          ] |
+| Type    [Rent|EMI|Bill]          |
+|         [Card|Yearly|Living]     |
+| Amount  [ ₹ 1,200 ]              |
+| Due day [ 15 ]                   |
+| Due month [ March v ] (Yearly)   |
 |                                  |
 | [         See my plan          ] |
 +----------------------------------+
@@ -115,7 +118,8 @@ Notes:
 Story: 1, 4
 
 Notes:
-- Yearly also asks the due month (Bill.dueMonth) and maps to the engine's yearly bucket. READ (survey section 3 funding order, prisma/schema.prisma:66)
+- Type: same picker and rule as Bills. The name guess only pre-fills it; the user can change it, and the saved type wins over the name. READ (Shahid decision 1, 25 Nov). With no guess it pre-fills Bill. Rent and EMI stay in the list so the form matches Bills, though step 3 covers them. INFERRED
+- Type Yearly shows Due month (Bill.dueMonth) and maps to the engine's yearly bucket; every other type is monthly. READ (survey section 3 funding order, prisma/schema.prisma:66)
 - See my plan runs the engine and opens Home. No AI in onboarding.
 - Empty state: "No other bills" link skips to Home.
 - Error on a bill row: "Add an amount and a due day."
@@ -126,6 +130,9 @@ Notes:
 +----------------------------------+
 | 18 days to salary (1 Dec)        |
 | [Salary late?] [Unpaid leave?]   |
+|                                  |
+| Added ₹2,000 to Trip to Goa.     |
+| [Not saved? Undo]                |
 |                                  |
 | SAFE TO SPEND TODAY              |
 | ₹640                             |
@@ -157,6 +164,7 @@ Notes:
 - Salary late? asks the new expected date. Unpaid leave? asks the number of days. Both re-run the engine and add a decision line. READ (PLAN section 6 late salary and unpaid leave)
 - Offline: shows the last plan with "Last updated 9:40 am. Offline." Add is disabled. READ (PLAN section 6, viewing offline)
 - Decision lines are engine sentences with no percentages. AI may only reword them. READ (survey section 3, PLAN section 7)
+- "Added ₹2,000 to Trip to Goa. [Not saved? Undo]" shows only on salary day with "Add goal money automatically" on; ₹X is engine output (goal bucket left). READ (decision 3, Claude's default, 25 Nov). Undo takes back only that goal money, one line per goal. INFERRED
 
 ## Quick add sheet
 
@@ -192,6 +200,39 @@ Notes:
 - Tapping a type button skips the AI and opens empty fields for that type. Extra income picks the income from a list, so a planned income is not counted twice. READ (Shahid decision 2, 25 Nov; src/lib/engine/plan.ts:303)
 - Error: if AI cannot read the text, fields stay empty with "Could not read that. Fill in the amount and type."
 - Undo stays on the bar for a few seconds and reverses the entry. Offline: Save is disabled with "Adding needs a connection."
+
+## Salary received goal prompt
+
+```text
++----------------------------------+
+| Salary received            [x]   |
+| Saved ₹45,000 salary.            |
+|                                  |
+| GOAL MONEY FROM LAST CYCLE       |
+| Last cycle we kept ₹2,000 for    |
+| Trip to Goa. Did you save it?    |
+| [Yes, add ₹2,000]         [No]   |
+|                                  |
+| Last cycle we kept ₹500 for New  |
+| phone. Did you save it?          |
+| [Yes, add ₹500]           [No]   |
+|                                  |
+| [ ] Always add goal money        |
+|     automatically                |
+|                                  |
+| [            Done              ] |
++----------------------------------+
+```
+
+Story: 4, 5
+
+Notes:
+- Opens right after Salary received is saved from Quick add. Prompt text, the Yes and No buttons and the "Always add goal money automatically" tick. READ (decision 3, Claude's default, 25 Nov)
+- ₹X is engine output (goal bucket left at the end of last cycle), not AI. READ (decision 3, 25 Nov)
+- Several goals: one row each, in deadline order. Yes adds ₹X to that goal's Saved now; No leaves it unchanged. INFERRED
+- The tick is the same setting as Settings "Add goal money automatically" (default Off). With it on, there is no prompt: ₹X is added each salary day and Home shows "Added ₹X to <goal>. [Not saved? Undo]". READ (decision 3, 25 Nov)
+- Undo of Salary received also removes what was added to goals. READ (decision 3, 25 Nov)
+- Empty state: no goal money kept last cycle means no prompt. INFERRED. Offline: no prompt, Save is already disabled. READ (Quick add sheet notes). Error: "Could not add to the goal. Try again." INFERRED
 
 ## Bills
 
