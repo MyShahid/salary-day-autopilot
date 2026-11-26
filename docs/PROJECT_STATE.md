@@ -38,10 +38,12 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 26 Nov: task 006 accepted (Shahid's 25 Nov decisions applied to wireframes and PLAN v1 scope). Audit: looks good with quick fixes, applied.
 - 26 Nov: task 007 accepted (last wireframe gaps closed: Onboarding step 4 type, Home goal line, Salary received goal prompt). Audit: looks good with quick fixes, applied.
 - 26 Nov: task 008 accepted (design research: skill pick, inspiration apps, palette, font, navigation, docs/design/design-research.md). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 009 accepted (style basics: colour tokens, status chips, Inter type scale, money format, spacing, components, light and dark, docs/design/style-basics.md). Audit: looks good with quick fixes, applied.
 
 ## Next step
-1. Task 008 approved: docs/tasks/008-design-research.md (web research: which design skill for React Native, 8 to 10 inspiration apps from any category, colour, font and navigation direction). Design step 3 is done.
-2. Then task 009: style basics (design step 4) from the 008 pick. Shahid installs the picked skill before 009. Plan subtle motion (Reanimated/Moti, no 3D) in the high-fi step.
+1. Task 009 proposed: docs/tasks/009-style-basics.md (design step 4: colour tokens, status chips, Inter type scale, money format, spacing, components, light and dark). Palette A (Deep indigo #3730A3) picked by Shahid 26 Nov. ui-mobile skill installed at .claude/skills/ui-mobile. Approved by Shahid 26 Nov.
+2. Then task 010: Expo app in apps/mobile (Expo Router, TypeScript, latest SDK so Expo Go works), own package.json for now, so it carries straight into development. Shows the 009 style tokens, the Android tabular-nums test and a first Home screen with fake data, live on Shahid's phone via Expo Go. No engine, API, Clerk or DB yet. Root workspace setup and moving the web app to apps/web wait for the Development phase gate. Shahid decided 26 Nov: "straight into development", location left to Claude.
+3. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
 
 ## Open items for Shahid
 - [x] App in his own words (20 Nov): "Spendura tells salaried people in India how much they can safely spend today until their next salary. It plans rent, EMIs, bills and goals first, and explains every decision in plain words. I built it because my own salary used to run out before the month ended."
