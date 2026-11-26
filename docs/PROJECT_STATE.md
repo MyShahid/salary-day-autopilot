@@ -39,10 +39,12 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 26 Nov: task 007 accepted (last wireframe gaps closed: Onboarding step 4 type, Home goal line, Salary received goal prompt). Audit: looks good with quick fixes, applied.
 - 26 Nov: task 008 accepted (design research: skill pick, inspiration apps, palette, font, navigation, docs/design/design-research.md). Audit: looks good with quick fixes, applied.
 - 26 Nov: task 009 accepted (style basics: colour tokens, status chips, Inter type scale, money format, spacing, components, light and dark, docs/design/style-basics.md). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 010 accepted (Expo app in apps/mobile, SDK 58, Expo Router, style tokens, Inter, StatusChip, Style check screen). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 010 phone check (Expo Go, Android, SDK 58): Inter tabular-nums PASS at 48 Bold and 16 Regular, so Inter stays and Manrope is not needed. Hermes Intl PASS for NumberFormat('en-IN') (1,25,000) and DateTimeFormat('en-IN', timeZone Asia/Kolkata). Other Intl calls the engine uses are still unchecked. Icons: Ionicons via @expo/vector-icons. style-basics.md Open questions 1 to 3 and the CLAUDE.md Hermes gotcha updated to match.
 
 ## Next step
-1. Task 009 proposed: docs/tasks/009-style-basics.md (design step 4: colour tokens, status chips, Inter type scale, money format, spacing, components, light and dark). Palette A (Deep indigo #3730A3) picked by Shahid 26 Nov. ui-mobile skill installed at .claude/skills/ui-mobile. Approved by Shahid 26 Nov.
-2. Then task 010: Expo app in apps/mobile (Expo Router, TypeScript, latest SDK so Expo Go works), own package.json for now, so it carries straight into development. Shows the 009 style tokens, the Android tabular-nums test and a first Home screen with fake data, live on Shahid's phone via Expo Go. No engine, API, Clerk or DB yet. Root workspace setup and moving the web app to apps/web wait for the Development phase gate. Shahid decided 26 Nov: "straight into development", location left to Claude.
+1. Task 010 approved by Shahid 26 Nov: docs/tasks/010-expo-app-style-check.md (apps/mobile with Expo Router, latest SDK, 009 style tokens, Inter, one Style check screen for the Android tabular-nums test, Hermes Intl check and light / dark, live in Expo Go). First part of the old step 2.
+2. Then task 011: first Home screen with fake data in apps/mobile (rest of the old step 2). No engine, API, Clerk or DB yet. Root workspace setup and moving the web app to apps/web wait for the Development phase gate.
 3. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
 
 ## Open items for Shahid

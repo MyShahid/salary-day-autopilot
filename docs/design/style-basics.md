@@ -207,9 +207,9 @@ Every Pressable has a visible pressed state, a 48 dp minimum, accessibilityRole 
 
 ## Open questions
 
-1. Icon set: Ionicons from `@expo/vector-icons` (names above) or Lucide? Ionicons is assumed to ship with Expo, not checked. INFERRED. Decide in task 010.
-2. Money formatting code: `Intl.NumberFormat('en-IN')` gives Indian grouping, but Hermes Intl support is unchecked (CLAUDE.md Gotchas, READ). If it fails, write a small whole-rupee formatter with tests. Check in task 010.
-3. Android tabular-nums: untested, the test above runs in task 010. Manrope is the fallback. READ (design-research.md)
+1. Icon set: DONE in task 010. Ionicons via `@expo/vector-icons` (added as its own dependency). READ (docs/reports/010-expo-app-style-check.md)
+2. Money formatting code: DONE in task 010. Hermes Intl PASS on Android: `Intl.NumberFormat('en-IN')` gives 1,25,000 and `DateTimeFormat('en-IN', timeZone Asia/Kolkata)` works. No custom formatter needed. READ (docs/reports/010-expo-app-style-check.md)
+3. Android tabular-nums: DONE in task 010. Inter tabular-nums PASS at 48 Bold and 16 Regular, so Inter stays and Manrope is not needed. READ (docs/reports/010-expo-app-style-check.md)
 4. Delete account and other destructive actions: should the confirm button use the short colour (fill short, text on-short, 6.47:1 light)? Not specified in this task. INFERRED
 5. Dark mode setting: follow the phone by default with a Light / Dark / System choice in Settings? PLAN only says "dark mode". READ (docs/PLAN.md:85); the three-way choice is INFERRED.
 6. Inferred tokens (surface #1E1E1E, brand-soft, pressed colours, radius values) are picked by this task without a device check. Review them on a real phone in the high-fi step.

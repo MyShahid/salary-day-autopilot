@@ -46,7 +46,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 - Logging `salary_received` clears `unpaidLeaveDays` and `nextSalaryDate`. Undo does not restore them (`plan-service.ts:154-159`).
 - Route handlers do no auth or validation. Services call `getCurrentUser()` and zod. `api/events/*` parse JSON directly, not via `http.ts`.
 - `todayInIndia` lives in `plan-service.ts` and settings code imports it from there.
-- Engine needs `Intl.DateTimeFormat` with `timeZone`. Hermes support is unchecked.
+- Engine needs `Intl.DateTimeFormat` with `timeZone`. Hermes passed NumberFormat('en-IN') and DateTimeFormat with timeZone on Android (task 010). Other Intl calls the engine uses are still unchecked.
 
 ## Workflow
 - One task at a time: /next, then /do NNN, then /clear, then /audit NNN. /ship only when Shahid asks.
