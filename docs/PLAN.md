@@ -77,7 +77,7 @@ Working name Spendura. Before locking: Play Store and App Store search, domain, 
 - Onboarding: salary, payday, current balance, bills, EMIs, rent
 - Home: "Safe to spend today", days to salary, buckets, "What I did and why" decisions
 - Quick add: expense, card spend, extra income, bill paid, salary received, with undo
-- Bills, incomes and goals screens
+- Bills, incomes and goals screens (yearly and one-off incomes are planned in the cycle they fall in)
 - Late salary and unpaid leave
 - Next salary plan
 - Reminders: bill due, payday, "you are spending fast" (local notifications)

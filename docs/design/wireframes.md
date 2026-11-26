@@ -175,6 +175,7 @@ Notes:
 | Type    [ Expense         v]     |
 | Note    [ swiggy           ]     |
 | (Bill paid shows: Bill [ v ])    |
+| (Extra income: Income [ v ])     |
 |                                  |
 | [          Save ₹450           ] |
 |                                  |
@@ -188,7 +189,7 @@ Story: 3, 5
 
 Notes:
 - Flow: type text, AI fills the check box, user edits or confirms, then Save. Nothing is saved without Save. READ (PLAN sections 1 and 7)
-- Tapping a type button skips the AI and opens empty fields for that type.
+- Tapping a type button skips the AI and opens empty fields for that type. Extra income picks the income from a list, so a planned income is not counted twice. READ (Shahid decision 2, 25 Nov; src/lib/engine/plan.ts:303)
 - Error: if AI cannot read the text, fields stay empty with "Could not read that. Fill in the amount and type."
 - Undo stays on the bar for a few seconds and reverses the entry. Offline: Save is disabled with "Adding needs a connection."
 
@@ -197,23 +198,29 @@ Notes:
 ```text
 +----------------------------------+
 | Bills                    [+ Add] |
-| Kept aside before any spending.  |
+| If money is short, we pay in     |
+| this order. Hold a bill and drag |
+| to reorder it inside its type.   |
 |                                  |
-| RENT AND EMIS                    |
+| RENT                             |
 | Rent       ₹12,000  5th  Monthly |
+| EMI                              |
 | Bike loan  ₹4,200   10th Monthly |
-|                                  |
-| OTHER BILLS                      |
+| BILL                             |
 | Electricity ₹1,200  15th Monthly |
 | Phone       ₹399    20th Monthly |
 | Internet    ₹699    7th  Monthly |
+| YEARLY                           |
 | Insurance   ₹9,600  3 Mar Yearly |
 |                                  |
 | -- Add or edit bill ------------ |
 | Name    [ Electricity          ] |
+| Type    [Rent|EMI|Bill]          |
+|         [Card|Yearly|Living]     |
+| Guessed from the name. Change it |
+| if it is wrong.                  |
 | Amount  [ ₹ 1,200 ]              |
 | Due day [ 15 ]                   |
-| [Monthly|Yearly]                 |
 | Due month [ March v ] (Yearly)   |
 |                                  |
 | [ Save ]           [Delete bill] |
@@ -223,8 +230,9 @@ Notes:
 Story: 1, 4
 
 Notes:
-- Empty state: "No bills yet. Add rent, EMIs and bills so we keep money for them." and [+ Add].
-- Error: "Add an amount and a due day from 1 to 31." Yearly with no month: "Pick the month it is due."
+- Type: the name guess only pre-fills it ("home loan" selects EMI); the user can change it. The saved type wins over the name, so a rename never changes priority. Needs an additive `kind` column on Bill (later dev task). Guess keywords add PG, maintenance, home loan, gold loan, Bajaj, credit card names, school fees; not "kiraya". The guess lives in shared UI code, not engine inferKind. READ (Shahid decision 1, 25 Nov)
+- Order: types are always paid rent, EMI, bill, card, yearly, living (safety rule). Drag reorders only inside a type, saved in the existing Bill.priority column. No drag across types. READ (Shahid decision 1, 25 Nov)
+- Empty state: "No bills yet. Add rent, EMIs and bills so we keep money for them." and [+ Add]. Error: "Add an amount and a due day from 1 to 31." Yearly with no month: "Pick the month it is due." Type Yearly shows Due month and saves the bill as yearly; every other type is monthly, so there is no separate Monthly or Yearly toggle. INFERRED
 - Offline: list shows, Add, Save and Delete are disabled. READ (PLAN section 6, viewing offline)
 - Delete asks "Delete Electricity? Past entries stay." Entries link to bills only by note text. READ (CLAUDE.md Gotchas)
 
@@ -244,12 +252,17 @@ Notes:
 | Roommate   ₹3,000   15th Monthly |
 |   Not sure: not counted until it |
 |   arrives.                       |
+| Bonus      ₹20,000  Mar  Yearly  |
+|   Not sure: shown as expected,   |
+|   not counted.                   |
 |                                  |
 | -- Add or edit income ---------- |
 | Name    [ Roommate share       ] |
 | Amount  [ ₹ 3,000 ]              |
-| Expected day [ 15 ]              |
 | [Monthly|Yearly|One-off]         |
+| Expected day [ 15 ]              |
+| Month [ March v ]     (Yearly)   |
+| Date  [ 20 Dec 2026 ] (One-off)  |
 | Sure to come?  [Yes|No]          |
 |                                  |
 | [ Save ]         [Delete income] |
@@ -260,9 +273,10 @@ Story: 1, 2
 
 Notes:
 - Not sure means not counted until it arrives: engine skips unreliable incomes with that sentence. READ (src/lib/engine/plan.ts:306-318)
-- Yearly and One-off show "Counted when you log it as Extra income." Engine plans only monthly incomes. READ (src/lib/engine/plan.ts:304)
-- Empty state: "Only your salary so far." and [+ Add]. Error: "Add an amount and an expected day."
-- Offline: list shows, Add, Save and Delete are disabled.
+- Yearly asks a month and One-off asks a date; each is planned in the cycle it falls in. "Sure to come?" defaults to No for both: shown as expected, not counted. Yes counts it in that cycle. READ (Shahid decision 2, 25 Nov)
+- Needs later dev work: today the engine skips non-monthly incomes (READ, src/lib/engine/plan.ts:304). Planning them needs 2 optional Income columns (additive migration) and an engine change with a failing test first. Not built yet.
+- When it arrives, the user can also log it via + Add as Extra income and pick this income, so it is not counted twice. READ (src/lib/engine/plan.ts:303, note match)
+- Empty state: "Only your salary so far." and [+ Add]. Error: "Add an amount and an expected day." Offline: list shows, Add, Save and Delete are disabled.
 
 ## Goals
 
@@ -297,8 +311,9 @@ Story: 4
 Notes:
 - Goals are listed by deadline, earliest first, the order the engine funds them. "This cycle" lines are engine output. READ (survey section 3)
 - A yearly cost (for example a festival) can be a goal with a deadline, so it gets a small set-aside each cycle. READ (competitor-review takeaway)
-- Empty state: "No goals yet. Add one to save a little each cycle." Error: "Target must be more than saved now."
-- Offline: list shows, Add, Save and Delete are disabled.
+- Empty state: "No goals yet. Add one to save a little each cycle." Error: "Target must be more than saved now." Offline: list shows, Add, Save and Delete are disabled.
+- Saved now: on logging Salary received, a prompt asks "Last cycle we kept ₹X for Trip to Goa. Did you save it? [Yes, add ₹X] [No]" with a tick "Always add goal money automatically". ₹X is engine output (goal bucket left). READ (decision 3, Claude's default, 25 Nov)
+- With the tick (or the Settings switch, default Off), ₹X is added each salary day and Home shows "Added ₹X to Trip to Goa. [Not saved? Undo]". Undo of Salary received also removes what was added to goals. Needs later dev work. READ (decision 3, 25 Nov)
 
 ## Next salary plan
 
@@ -356,6 +371,12 @@ Notes:
 | 1 NOV                            |
 | Salary rcvd  ₹45,000         [x] |
 |                                  |
+| OLDER CYCLES                     |
+| > Oct cycle, 1 Oct to 31 Oct,    |
+|   42 entries                     |
+| > Sep cycle, 1 Sep to 30 Sep,    |
+|   38 entries                     |
+|                                  |
 | -- Tap [x] --------------------- |
 | Delete ₹450 expense?             |
 | [Cancel]               [Delete]  |
@@ -363,8 +384,6 @@ Notes:
 | -- After delete, bottom bar ---- |
 | Deleted ₹450 expense.    [Undo]  |
 | Safe to spend today: ₹665        |
-|                                  |
-| [      Show older entries      ] |
 +----------------------------------+
 ```
 
@@ -372,9 +391,9 @@ Story: 3, 2
 
 Notes:
 - Types shown in plain words: Expense, Card spend, Extra income, Bill paid, Salary received. READ (prisma Event.type)
-- Deleting Salary received warns: "Your unpaid leave days and late salary date will not come back." READ (CLAUDE.md Gotchas)
-- Empty state: "No entries this cycle. Tap + Add on Home." Error on delete: "Could not delete. Try again."
-- Offline: list shows, [x] is disabled.
+- Deleting Salary received warns: "Your unpaid leave days and late salary date will not come back." READ (CLAUDE.md Gotchas). It also removes any goal money added that salary day. READ (decision 3, 25 Nov)
+- Empty state: "No entries this cycle. Tap + Add on Home." Error on delete: "Could not delete. Try again." Offline: list shows, [x] is disabled.
+- This cycle is open at the top. Older cycles are closed headings; each loads its entries only when tapped. READ (Shahid decision 5, 25 Nov)
 
 ## Settings
 
@@ -391,6 +410,8 @@ Notes:
 | Emergency buffer  [ ₹ 2,000   ]  |
 | Spending floor    [ ₹ 3,000   ]  |
 | Bank holidays        [Edit list] |
+| Add goal money                   |
+| automatically             [Off]  |
 |                                  |
 | APP                              |
 | Dark mode       [Off|On|System]  |
@@ -408,7 +429,7 @@ Notes:
 Story: 1, 2
 
 Notes:
-- Defaults: buffer ₹2,000, spending floor ₹3,000. READ (src/lib/engine/validate.ts:8-9). Holiday list starts from DEFAULT_HOLIDAYS. READ (src/lib/engine/dates.ts:11)
+- Defaults: buffer ₹2,000, spending floor ₹3,000. READ (src/lib/engine/validate.ts:8-9). Holiday list starts from DEFAULT_HOLIDAYS. READ (src/lib/engine/dates.ts:11). "Add goal money automatically" defaults Off; same setting as the tick on the Salary received prompt (see Goals). READ (decision 3, 25 Nov)
 - Changing salary, payday, balance, buffer or floor re-runs the engine and adds a decision line on Home.
 - Error: "Enter a whole number of rupees." Payday: "Pick a day from 1 to 31."
 - Offline: values show, edits are disabled. Reminders are local notifications. READ (PLAN section 6)
@@ -427,10 +448,12 @@ Notes:
 |                                  |
 | This cannot be undone.           |
 |                                  |
-| Type DELETE to confirm           |
-| [                            ]   |
-|                                  |
 | [     Delete my account      ]   |
+|                                  |
+| -- Tap Delete my account ------- |
+| Delete everything? This cannot   |
+| be undone.                       |
+| [Cancel]               [Delete]  |
 |                                  |
 | You can also delete your account |
 | from the Delete account page on  |
@@ -443,7 +466,7 @@ Story: 1
 Notes:
 - Play and Apple need in-app deletion plus a web page. DPDP needs easy deletion. READ (PLAN sections 12 and 13)
 - Every child table cascades on user delete. READ (survey section 4). The Clerk login must be deleted too, by a separate call. INFERRED
-- Error: button stays disabled until DELETE is typed. If deletion fails: "Could not delete. Nothing was removed. Try again."
+- Confirm is a second tap: Delete my account opens the popup, and Delete in the popup deletes. Cancel closes it. READ (Shahid decision 4, 25 Nov). If deletion fails: "Could not delete. Nothing was removed. Try again."
 - Offline: button disabled with "Deleting needs a connection." No undo, so no Undo bar.
 
 ## Salary late sheet
@@ -513,8 +536,4 @@ Notes:
 - Undo of "Salary received" does not restore unpaid leave days or the next salary date. Fix before Quick add ships? READ (CLAUDE.md Gotchas)
 - Should onboarding ask for goals, or leave goals to the Goals screen (task 005)? Story 1 lists no goals. READ
 - Home: show paid bills as one "Paid:" line (as drawn) or hide them?
-- Bills and Incomes forms have no kind field. Save kind on create so a rename cannot change priority? READ (CLAUDE.md Gotchas, inferKind)
-- Yearly and One-off incomes are never planned, only counted when logged. Keep that, or plan them? Income has no month field. READ (src/lib/engine/plan.ts:304)
-- Goal "Saved now": does the app raise it each cycle by what the plan set aside, or does the user update it by hand?
-- Delete account: confirm by typing DELETE (as drawn) or a second tap?
-- Entry history: show only this cycle with "Show older", or all entries?
+- The 5 part-2 questions (bill type, yearly and one-off incomes, goal Saved now, delete confirm, entry history) were answered on 25 Nov and applied in task 006. READ (docs/tasks/006-wireframes-apply-decisions.md)
