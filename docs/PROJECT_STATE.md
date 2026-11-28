@@ -48,6 +48,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 28 Nov: task 012 accepted (26 Nov decisions drawn in wireframes.md: 6-step onboarding, bill chips, 28-day bills, emergency money, side income and save %, payday check-in, leave calendar). Audit: looks good.
 - 28 Nov: task 013 accepted (4-tab bar Home, Plan, Budget, History; Settings gear with back arrow; "+ Add" on Home only; Shahid's real data on Home; "Money" tab renamed "Budget"). Audit: looks good. Not yet seen on a phone.
 - 28 Nov: task 014 accepted (engine: How often Yearly always plans a bill as yearly, even with another saved kind; test failed first, plan 24/24, balance 10/10, next 10/10, typecheck clean). Audit: looks good. The API half waits for the Bills dev task.
+- 28 Nov: task 015 accepted (HeroUI Native 1.1.1 + Uniwind in apps/mobile, Spendura colours and Inter in global.css for light and dark, HeroUI section on Style check: Button, Chip, Card, Skeleton; bottom sheet skipped by Shahid, needs true-sheet). Audit: looks good with quick fixes, applied. Not yet seen on a phone.
 
 ## Next step
 1. Task 015 approved (28 Nov): docs/tasks/015-heroui-native-setup.md (HeroUI Native kit with the Spendura theme, shown on Style check, proven in Expo Go). Kit picked by Claude on Shahid's request, 28 Nov.

@@ -1,3 +1,5 @@
+import '../global.css';
+
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
@@ -6,7 +8,9 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { HeroUINativeProvider } from 'heroui-native';
 import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -33,22 +37,25 @@ export default function RootLayout() {
     return null;
   }
 
+  // HeroUI Native needs GestureHandlerRootView outermost, then its provider (task 015).
   return (
-    <>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.text,
-          headerTitleStyle: { fontFamily: fonts.semiBold },
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      >
-        {/* The tab bar holds Home, Plan, Budget and History. Each tab sets its own header. */}
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-        <Stack.Screen name="style-check" options={{ title: 'Style check' }} />
-      </Stack>
-    </>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <HeroUINativeProvider>
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: colors.surface },
+            headerTintColor: colors.text,
+            headerTitleStyle: { fontFamily: fonts.semiBold },
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          {/* The tab bar holds Home, Plan, Budget and History. Each tab sets its own header. */}
+          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
+          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="style-check" options={{ title: 'Style check' }} />
+        </Stack>
+      </HeroUINativeProvider>
+    </GestureHandlerRootView>
   );
 }

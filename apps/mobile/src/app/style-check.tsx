@@ -1,5 +1,6 @@
+import { Button, Card, Chip, Skeleton } from 'heroui-native';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { ReactNode } from 'react';
 
 import { StatusChip, type Status } from '@/components/StatusChip';
 import {
@@ -13,6 +14,13 @@ import {
 import { useTheme } from '@/theme/useTheme';
 
 const statuses: Status[] = ['okay', 'tight', 'short'];
+
+// Spendura status to HeroUI chip colour (theme maps success, warning, danger to okay, tight, short).
+const heroChips: { status: Status; word: string; color: 'success' | 'warning' | 'danger' }[] = [
+  { status: 'okay', word: 'Okay', color: 'success' },
+  { status: 'tight', word: 'Tight', color: 'warning' },
+  { status: 'short', word: 'Short', color: 'danger' },
+];
 const typeNames = Object.keys(typeScale) as TypeName[];
 
 function tryIntl(run: () => string): string {
@@ -43,6 +51,8 @@ export default function StyleCheck() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
     >
+      <HeroUISection colors={colors} />
+
       <Section title="Status chips" colors={colors}>
         <View style={styles.chipRow}>
           {statuses.map((s) => (
@@ -101,6 +111,81 @@ export default function StyleCheck() {
         <Text style={[typeScale.body, text]}>{dateResult}</Text>
       </Section>
     </ScrollView>
+  );
+}
+
+// HeroUI Native kit check (task 015). Colours come from src/global.css, not from here.
+function HeroUISection({ colors }: { colors: ColorTokens }) {
+  const [loading, setLoading] = useState(true);
+  const [round, setRound] = useState(0);
+
+  // Show the skeleton for 1.5 s, then the content. "Load again" repeats it.
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), 1500);
+    return () => clearTimeout(timer);
+  }, [round]);
+
+  return (
+    <Section title="HeroUI" colors={colors}>
+      <Text className="text-muted" style={typeScale.label}>
+        Button (primary, secondary)
+      </Text>
+      <View style={styles.chipRow}>
+        <Button variant="primary">Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+      </View>
+
+      <Text className="text-muted" style={typeScale.label}>
+        Chip (okay, tight, short)
+      </Text>
+      <View style={styles.chipRow}>
+        {heroChips.map((c) => (
+          <Chip
+            key={c.status}
+            variant="primary"
+            color={c.color}
+            accessibilityLabel={`Status: ${c.word.toLowerCase()}`}
+          >
+            {c.word}
+          </Chip>
+        ))}
+      </View>
+
+      <Text className="text-muted" style={typeScale.label}>
+        Card with money (Inter Bold, tabular numbers)
+      </Text>
+      <Card>
+        <Card.Body>
+          <Card.Description>Safe to spend</Card.Description>
+          <Text className="text-foreground" style={[typeScale.display, moneyNumbers]}>
+            ₹2,649
+          </Text>
+          <Text className="text-foreground" style={[typeScale.body, moneyNumbers]}>
+            ₹1,111 and ₹8,888
+          </Text>
+        </Card.Body>
+      </Card>
+
+      <Text className="text-muted" style={typeScale.label}>
+        Skeleton (loading placeholder)
+      </Text>
+      <Skeleton isLoading={loading} className="h-20 w-full rounded-xl">
+        <Card>
+          <Card.Body>
+            <Card.Title>Loaded</Card.Title>
+            <Card.Description>The skeleton shimmered, then this card faded in.</Card.Description>
+          </Card.Body>
+        </Card>
+      </Skeleton>
+      <Button variant="secondary" onPress={() => setRound((r) => r + 1)}>
+        Load again
+      </Button>
+
+      <Text className="text-muted" style={typeScale.label}>
+        Bottom sheet: not in this task. It needs a native module Expo Go cannot load (PLAN, 28 Nov).
+      </Text>
+    </Section>
   );
 }
 

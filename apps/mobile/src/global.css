@@ -1,0 +1,108 @@
+/*
+ * HeroUI Native theme for Spendura (task 015).
+ * Every colour is copied from src/theme/tokens.ts (task 009). Change tokens.ts first, then here.
+ * This file and tokens.ts are the only places hex colours may appear.
+ */
+@import 'tailwindcss';
+@import 'uniwind';
+@import 'heroui-native/styles';
+
+/* Inter, loaded in src/app/_layout.tsx. Each weight is its own fontFamily name. */
+@theme {
+  --font-normal: 'Inter_400Regular';
+  --font-medium: 'Inter_500Medium';
+  --font-semibold: 'Inter_600SemiBold';
+  --font-bold: 'Inter_700Bold';
+}
+
+@layer theme {
+  :root {
+    @variant light {
+      --background: #f8fafc; /* background */
+      --foreground: #0f172a; /* text */
+
+      --surface: #ffffff; /* surface */
+      --surface-foreground: #0f172a; /* text */
+      --surface-secondary: #f1f5f9; /* surfacePressed */
+      --surface-secondary-foreground: #0f172a;
+      --surface-tertiary: #f1f5f9; /* surfacePressed */
+      --surface-tertiary-foreground: #0f172a;
+
+      --overlay: #ffffff; /* surface */
+      --overlay-foreground: #0f172a; /* text */
+      --backdrop: #00000080; /* scrim */
+
+      --muted: #475569; /* textSecondary */
+
+      --default: #e0e7ff; /* brandSoft */
+      --default-foreground: #0f172a; /* text */
+
+      --accent: #3730a3; /* brand */
+      --accent-foreground: #ffffff; /* onBrand */
+
+      --field-background: #ffffff; /* surface */
+      --field-foreground: #0f172a; /* text */
+      --field-placeholder: #475569; /* textSecondary */
+      --field-border: #64748b; /* borderStrong */
+
+      --success: #047857; /* okay */
+      --success-foreground: #ffffff; /* onOkay */
+      --warning: #fbbf24; /* tight */
+      --warning-foreground: #020617; /* onTight */
+      --danger: #b91c1c; /* short */
+      --danger-foreground: #ffffff; /* onShort */
+
+      --segment: #ffffff; /* surface */
+      --segment-foreground: #0f172a; /* text */
+
+      --border: #e2e8f0; /* border */
+      --separator: #e2e8f0; /* border */
+      --focus: #3730a3; /* brand */
+      --link: #3730a3; /* brand */
+    }
+
+    @variant dark {
+      --background: #121212; /* background */
+      --foreground: #e2e8f0; /* text */
+
+      --surface: #1e1e1e; /* surface */
+      --surface-foreground: #e2e8f0; /* text */
+      --surface-secondary: #2a2a2a; /* surfacePressed */
+      --surface-secondary-foreground: #e2e8f0;
+      --surface-tertiary: #2a2a2a; /* surfacePressed */
+      --surface-tertiary-foreground: #e2e8f0;
+
+      --overlay: #1e1e1e; /* surface */
+      --overlay-foreground: #e2e8f0; /* text */
+      --backdrop: #00000099; /* scrim */
+
+      --muted: #94a3b8; /* textSecondary */
+
+      --default: #272547; /* brandSoft */
+      --default-foreground: #e2e8f0; /* text */
+
+      --accent: #a5b4fc; /* brand */
+      --accent-foreground: #1e1b4b; /* onBrand */
+
+      --field-background: #1e1e1e; /* surface */
+      --field-foreground: #e2e8f0; /* text */
+      --field-placeholder: #94a3b8; /* textSecondary */
+      --field-border: #64748b; /* borderStrong */
+
+      --success: #34d399; /* okay */
+      --success-foreground: #020617; /* onOkay */
+      --warning: #fcd34d; /* tight */
+      --warning-foreground: #020617; /* onTight */
+      --danger: #f87171; /* short */
+      --danger-foreground: #020617; /* onShort */
+
+      --segment: #1e1e1e; /* surface */
+      --segment-foreground: #e2e8f0; /* text */
+
+      --border: #334155; /* border */
+      --separator: #334155; /* border */
+      --focus: #a5b4fc; /* brand */
+      --link: #a5b4fc; /* brand */
+    }
+  }
+}
