@@ -30,7 +30,7 @@ export interface EngineBill {
   dueMonth?: number | null;
   priority: number;
   isVariable: boolean;
-  /** Overrides the kind guessed from name, frequency and isVariable. */
+  /** Overrides the kind guessed from name and isVariable. Frequency "yearly" always wins: the bill is planned as yearly. */
   kind?: BillKind;
   /** Yearly bills only: money already put aside towards the next payment, held outside currentBalance. */
   setAsideSoFar?: number;

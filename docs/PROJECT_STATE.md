@@ -1,6 +1,6 @@
 # PROJECT_STATE: Spendura
 
-Last updated: 20 Nov 2026
+Last updated: 28 Nov 2026
 Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
@@ -47,10 +47,11 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 28 Nov: task 011 phone check (Expo Go, Android): PASS, Shahid's word in chat. Screenshots were shared in an earlier chat but not saved in the repo.
 - 28 Nov: task 012 accepted (26 Nov decisions drawn in wireframes.md: 6-step onboarding, bill chips, 28-day bills, emergency money, side income and save %, payday check-in, leave calendar). Audit: looks good.
 - 28 Nov: task 013 accepted (4-tab bar Home, Plan, Budget, History; Settings gear with back arrow; "+ Add" on Home only; Shahid's real data on Home; "Money" tab renamed "Budget"). Audit: looks good. Not yet seen on a phone.
+- 28 Nov: task 014 accepted (engine: How often Yearly always plans a bill as yearly, even with another saved kind; test failed first, plan 24/24, balance 10/10, next 10/10, typecheck clean). Audit: looks good. The API half waits for the Bills dev task.
 
 ## Next step
-1. Task 013 proposed: docs/tasks/013-tab-bar-settings-real-data.md (4-tab bar, Settings gear, Shahid's real data on Home). No engine, API, Clerk or DB yet. Root workspace setup and moving the web app to apps/web wait for the Development phase gate.
-2. Then the engine Yearly fix (Shahid, 28 Nov): How often Yearly always means kind yearly, failing test first (`plan.ts:52-53`). The API half waits for the Bills dev task. See docs/PLAN.md section 6.
+1. Task 015 approved (28 Nov): docs/tasks/015-heroui-native-setup.md (HeroUI Native kit with the Spendura theme, shown on Style check, proven in Expo Go). Kit picked by Claude on Shahid's request, 28 Nov.
+2. Then 016 Home redesign in HeroUI (docs/tasks/016-home-redesign-centre-wording.md, proposed, re-check after 015), 017 engine runs in the app, 018 Salary late and Unpaid leave calendar sheets. See PLAN section 6 "28 Nov Home feedback".
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
 
