@@ -44,10 +44,11 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 26 Nov: task 010 accepted (Expo app in apps/mobile, SDK 58, Expo Router, style tokens, Inter, StatusChip, Style check screen). Audit: looks good with quick fixes, applied.
 - 26 Nov: task 010 phone check (Expo Go, Android, SDK 58): Inter tabular-nums PASS at 48 Bold and 16 Regular, so Inter stays and Manrope is not needed. Hermes Intl PASS for NumberFormat('en-IN') (1,25,000) and DateTimeFormat('en-IN', timeZone Asia/Kolkata). Other Intl calls the engine uses are still unchecked. Icons: Ionicons via @expo/vector-icons. style-basics.md Open questions 1 to 3 and the CLAUDE.md Hermes gotcha updated to match.
 - 26 Nov: task 011 accepted (first Home screen with fake okay / tight / short data, Button, ListRow, AddButton, Style check on its own route). Audit: looks good. Not yet seen on a phone.
+- 28 Nov: task 012 accepted (26 Nov decisions drawn in wireframes.md: 6-step onboarding, bill chips, 28-day bills, emergency money, side income and save %, payday check-in, leave calendar). Audit: looks good.
 
 ## Next step
-1. Task 012 proposed 26 Nov: docs/tasks/012-wireframes-26-nov-decisions.md (draw the 26 Nov decisions in wireframes.md: 6-step onboarding with EMI already running, bill chips, 28-day bills, emergency money, side income and save %; Home expected salary and side-income lines; Payday check-in; leave calendar with Not sure). Docs only.
-2. Then task 013 (was 012, still proposed): docs/tasks/013-tab-bar-settings-real-data.md (4-tab bar, Settings gear, Shahid's real data on Home). No engine, API, Clerk or DB yet. Root workspace setup and moving the web app to apps/web wait for the Development phase gate.
+1. Task 013 proposed: docs/tasks/013-tab-bar-settings-real-data.md (4-tab bar, Settings gear, Shahid's real data on Home). No engine, API, Clerk or DB yet. Root workspace setup and moving the web app to apps/web wait for the Development phase gate.
+2. Then the engine Yearly fix (Shahid, 28 Nov): How often Yearly always means kind yearly, failing test first (`plan.ts:52-53`). The API half waits for the Bills dev task. See docs/PLAN.md section 6.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes. Shahid still owes the Expo Go check of task 011 Home.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
 
