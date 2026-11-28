@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -39,12 +40,34 @@ export default function Home() {
             paddingTop: insets.top + spacing.md,
             paddingLeft: Math.max(spacing.md, insets.left),
             paddingRight: Math.max(spacing.md, insets.right),
-            paddingBottom: insets.bottom + addButtonClearance,
+            // The tab bar sits below this screen and takes the bottom inset.
+            paddingBottom: addButtonClearance,
           },
         ]}
       >
         <View style={styles.section}>
-          <Text style={[typeScale.heading, text]}>{data.daysLine}</Text>
+          <View style={styles.daysRow}>
+            <Text style={[typeScale.heading, text, styles.flex]}>{data.daysLine}</Text>
+            <Link href="/settings" asChild>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Settings"
+                android_ripple={{ color: colors.surfacePressed, borderless: true }}
+                style={({ pressed }) => [
+                  styles.iconButton,
+                  pressed ? { backgroundColor: colors.surfacePressed } : null,
+                ]}
+              >
+                <Ionicons
+                  name="settings-outline"
+                  size={24}
+                  color={colors.text}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                />
+              </Pressable>
+            </Link>
+          </View>
           <View style={styles.buttonRow}>
             <Button title="Salary late?" onPress={notWired} />
             <Button title="Unpaid leave?" onPress={notWired} />
@@ -189,6 +212,18 @@ const styles = StyleSheet.create({
   // lg gap + sm = xl 32 above the big number.
   safeSection: {
     marginTop: spacing.sm,
+  },
+  daysRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  iconButton: {
+    width: touchTarget,
+    height: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
   },
   buttonRow: {
     flexDirection: 'row',

@@ -105,9 +105,9 @@ Facts:
 
 Options for our screens (Home, Bills, Incomes, Goals, Next salary plan, Entry history, Settings):
 1. Bottom tabs, 4 tabs. INFERRED, recommended
-   - Home | Plan (Next salary plan) | Money (Bills, Incomes, Goals as 3 segments on one screen) | History (Entry history).
+   - Home | Plan (Next salary plan) | Budget (Bills, Incomes, Goals as 3 segments on one screen) | History (Entry history).
    - Settings from a gear in the Home header. Delete account inside Settings.
-   - Quick add: the "+ Add" button on Home stays as drawn in wireframes, shown as a floating button above the tab bar on Home only. It opens the Quick add sheet. Money keeps the header [+ Add] for a new bill, income or goal, so one screen never shows two "+ Add" buttons.
+   - Quick add: the "+ Add" button on Home stays as drawn in wireframes, shown as a floating button above the tab bar on Home only. It opens the Quick add sheet. Budget keeps the header [+ Add] for a new bill, income or goal, so one screen never shows two "+ Add" buttons.
 2. Bottom tabs, 5 tabs with a centre "+" tab. More taps visible, but a fake tab that opens a sheet breaks the "equal importance" rule above. INFERRED
 3. Drawer menu. Android docs call it less ideal on compact screens (READ, snippet, same Android URL). Rejected. INFERRED
 
@@ -117,13 +117,13 @@ Options for our screens (Home, Bills, Incomes, Goals, Next salary plan, Entry hi
 2. Palette: Option A, Deep indigo #3730A3 (dark tint #A5B4FC), slate neutrals, #121212 dark background. INFERRED
 3. Status: keep today's okay, tight, short colours, always with a word and an icon. READ (WCAG 1.4.1)
 4. Font: Inter with `fontVariant: ['tabular-nums']` on every money number; Manrope as backup if `tnum` fails on Android. INFERRED
-5. Navigation: 4 bottom tabs (Home, Plan, Money, History), Settings from the Home header, floating "+ Add" on Home only. INFERRED
+5. Navigation: 4 bottom tabs (Home, Plan, Budget, History), Settings from the Home header, floating "+ Add" on Home only. INFERRED
 6. Motion: one moment only, the safe-to-spend number counting in after a change. INFERRED
 
 ## Open questions
 
 1. Shahid: Option A indigo, B blue or C violet? INFERRED
-2. Shahid: is "Money" a clear tab name, or "Bills" with Incomes and Goals inside? INFERRED
+2. Shahid: is "Money" a clear tab name, or "Bills" with Incomes and Goals inside? Answered 28 Nov: the tab is called "Budget" (Shahid). READ
 3. Does `fontVariant: ['tabular-nums']` work on Android with the Expo Inter static files? Test in step 4. INFERRED
 4. ui-mobile licence: repo page says MIT, but the file has no licence header. Fine to copy the one file? INFERRED
 5. Settings from a header gear means 5 screens are off the tab bar. Is that easy enough to find for first users? INFERRED

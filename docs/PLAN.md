@@ -223,7 +223,7 @@ Free-tier limits not checked; check each pricing page on signup day.
 Design decisions so far (details in docs/design/ and docs/PROJECT_STATE.md):
 - The app lives in apps/mobile (Expo Router, TypeScript, latest SDK, Expo Go). Steps 5 and 6 are built in this real app, not in static mockups or a separate prototype folder, so the work carries straight into development (Shahid, 26 Nov).
 - Colour: deep indigo #3730A3 (dark #A5B4FC), slate neutrals. Font: Inter with tabular numbers (checked on Android). Icons: Ionicons.
-- Navigation: 4 bottom tabs Home, Plan, Money, History. Settings from a gear on Home. Floating "+ Add" on Home only. Tab name "Money" still to be confirmed by Shahid.
+- Navigation: 4 bottom tabs Home, Plan, Budget, History. Settings from a gear on Home. Floating "+ Add" on Home only. Tab name "Budget" (Shahid, 28 Nov, replaces "Money": it holds bills going out, income coming in and goals for saving).
 - Home fake data uses Shahid's real salary and bills: salary ₹30,000 on the 30th; bike EMI ₹5,688 on the 3rd (started 3 Feb 2026, ends 3 Dec 2027, 23 total, 13 left after 3 Nov 2026, loan ₹1,04,703); Joi AirFiber ₹706.82 on the 16th, monthly; Airtel recharge ₹350.90 every 28 days, date not known yet; goal save ₹5,000 a month; emergency money ₹1,000. Bank balance not given yet. Task file: docs/tasks/013-tab-bar-settings-real-data.md.
 - Next design work (26 Nov): a wireframes task that draws the 26 Nov decisions (section 6) before high-fi Onboarding, like task 006 did for the 25 Nov decisions.
 - Shahid's real numbers will sit in the repo as fake data. Remove them before any public release or public repo.

@@ -44,8 +44,9 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
         }}
       >
-        {/* Home has no header. It pads by the safe area top inset instead. */}
-        <Stack.Screen name="index" options={{ headerShown: false, title: 'Home' }} />
+        {/* The tab bar holds Home, Plan, Budget and History. Each tab sets its own header. */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="style-check" options={{ title: 'Style check' }} />
       </Stack>
     </>

@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, radius, spacing, typeScale } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-// Floating "+ Add" pill. Sits 16 above the bottom safe area until the tab bar exists.
+// Floating "+ Add" pill, Home only. Sits 16 above the tab bar and 16 from the right edge.
+// The tab bar takes the bottom safe area inset, so no bottom inset is added here.
 export function AddButton({ onPress }: { onPress: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -20,7 +21,7 @@ export function AddButton({ onPress }: { onPress: () => void }) {
         styles.pill,
         {
           right: insets.right + spacing.md,
-          bottom: insets.bottom + spacing.md,
+          bottom: spacing.md,
           backgroundColor: pressed ? colors.brandPressed : colors.brand,
           shadowColor: colors.scrim,
         },

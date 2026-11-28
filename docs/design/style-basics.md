@@ -183,14 +183,14 @@ Every Pressable has a visible pressed state, a 48 dp minimum, accessibilityRole 
 - Used for: Quick add sheet, Salary received goal prompt, Salary late sheet, Unpaid leave sheet. READ (wireframes.md, each has a [x] header)
 
 ### Tab bar
-- 4 tabs: Home, Plan, Money, History. Settings is a gear icon button in the Home header, not a tab. READ (design-research.md "Navigation")
+- 4 tabs: Home, Plan, Budget, History. Settings is a gear icon button in the Home header, not a tab. READ (design-research.md "Navigation")
 - surface fill, top divider in border, height 64 plus the bottom safe area inset.
 - Each tab: icon 24 above the label (overline size 12, Medium 500), at least 48 by 48. Active: brand icon (filled) and brand label. Inactive: text-secondary icon (outline) and text-secondary label. Active is shown by colour and filled icon shape, so it is not colour alone.
 - accessibilityRole "tab", accessibilityState `{ selected: true }` on the active tab, accessibilityLabel is the tab name.
 - Spec INFERRED.
 
 ### Floating "+ Add"
-- Home only. Money keeps a header [+ Add] button (secondary, 48 hit box) for a new bill, income or goal. READ (design-research.md "Navigation" and "Recommendation")
+- Home only. Budget keeps a header [+ Add] button (secondary, 48 hit box) for a new bill, income or goal. READ (design-research.md "Navigation" and "Recommendation")
 - Extended pill: brand fill, on-brand icon (add, 24) and word "Add" in body SemiBold, height 56, padding 0 by 24, radius-full. 16 from the right edge and 16 above the tab bar. Android elevation 6, iOS soft shadow. INFERRED
 - Pressed: fill brand-pressed. Disabled when offline (wireframes.md Home notes, READ).
 - accessibilityRole "button", accessibilityLabel "Add an entry". Opens the Quick add sheet. READ (wireframes.md Quick add title "Add an entry")
