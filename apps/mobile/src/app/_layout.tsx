@@ -4,6 +4,7 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -41,20 +42,23 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <HeroUINativeProvider>
-        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-        <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: colors.surface },
-            headerTintColor: colors.text,
-            headerTitleStyle: { fontFamily: fonts.semiBold },
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        >
-          {/* The tab bar holds Home, Plan, Budget and History. Each tab sets its own header. */}
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
-          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-          <Stack.Screen name="style-check" options={{ title: 'Style check' }} />
-        </Stack>
+        {/* Sheets render above every screen (task 017). */}
+        <BottomSheetModalProvider>
+          <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+          <Stack
+            screenOptions={{
+              headerStyle: { backgroundColor: colors.surface },
+              headerTintColor: colors.text,
+              headerTitleStyle: { fontFamily: fonts.semiBold },
+              contentStyle: { backgroundColor: colors.background },
+            }}
+          >
+            {/* The tab bar holds Home, Plan, Budget and History. Each tab sets its own header. */}
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
+            <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+            <Stack.Screen name="style-check" options={{ title: 'Style check' }} />
+          </Stack>
+        </BottomSheetModalProvider>
       </HeroUINativeProvider>
     </GestureHandlerRootView>
   );

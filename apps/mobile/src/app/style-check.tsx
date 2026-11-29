@@ -2,6 +2,7 @@ import { Button, Card, Chip, Skeleton } from 'heroui-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Sheet } from '@/components/Sheet';
 import { StatusChip, type Status } from '@/components/StatusChip';
 import {
   moneyNumbers,
@@ -118,6 +119,7 @@ export default function StyleCheck() {
 function HeroUISection({ colors }: { colors: ColorTokens }) {
   const [loading, setLoading] = useState(true);
   const [round, setRound] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   // Show the skeleton for 1.5 s, then the content. "Load again" repeats it.
   useEffect(() => {
@@ -183,8 +185,21 @@ function HeroUISection({ colors }: { colors: ColorTokens }) {
       </Button>
 
       <Text className="text-muted" style={typeScale.label}>
-        Bottom sheet: not in this task. It needs a native module Expo Go cannot load (PLAN, 28 Nov).
+        Bottom sheet (@gorhom/bottom-sheet, task 017)
       </Text>
+      <Button variant="primary" onPress={() => setSheetOpen(true)}>
+        Open sheet
+      </Button>
+      <Sheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title="Sample sheet"
+        action={{ label: 'Done', onPress: () => setSheetOpen(false) }}
+      >
+        <Text style={[typeScale.body, { color: colors.text }]}>
+          This is how Quick add and Salary late will open.
+        </Text>
+      </Sheet>
     </Section>
   );
 }
