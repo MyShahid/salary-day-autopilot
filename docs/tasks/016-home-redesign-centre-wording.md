@@ -66,4 +66,4 @@ Out of scope:
 - Bottom sheet, true-sheet, screen transitions, skeleton on Home.
 
 Safety notes: UI and fake data only. No engine, DB, migration, API or secret. No new dependency.
-Status: accepted
+Status: shipped

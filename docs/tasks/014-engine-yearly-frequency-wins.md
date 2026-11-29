@@ -46,4 +46,4 @@ Out of scope:
 - Running the full suite (`npm test`): ask Shahid first.
 
 Safety notes: Engine change, test first (CLAUDE.md rule). No DB, migration, seed or secret. No new dependency.
-Status: accepted
+Status: shipped

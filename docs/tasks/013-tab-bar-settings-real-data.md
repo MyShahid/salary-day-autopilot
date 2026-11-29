@@ -65,4 +65,4 @@ Out of scope:
 - Engine, API, Clerk, DB, root workspace setup, moving the web app.
 
 Safety notes: No DB, no migrations, no secrets, no engine change. No dependency installs. Do not run the root test suite.
-Status: accepted
+Status: shipped

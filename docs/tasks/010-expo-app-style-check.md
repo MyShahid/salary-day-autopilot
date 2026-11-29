@@ -83,4 +83,4 @@ Safety notes:
 - Do not run `expo login`, EAS commands or anything that needs Shahid's Expo account.
 - Do not commit; /next commits after the audit.
 
-Status: accepted
+Status: shipped

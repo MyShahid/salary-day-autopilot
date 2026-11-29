@@ -64,4 +64,4 @@ Out of scope:
 
 Safety notes: docs only. No DB, no migration, no engine, no secrets. Engine changes from decisions 2 and 3 need their own test-first tasks later.
 
-Status: accepted
+Status: shipped

@@ -51,4 +51,4 @@ Out of scope:
 - Running the full test suite.
 
 Safety notes: Investigation only. No engine edits, no DB, no migration, no seed, no secrets. The script lives in the scratchpad and is not committed.
-Status: accepted
+Status: shipped

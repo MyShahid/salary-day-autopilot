@@ -44,4 +44,4 @@ Done means:
 
 Out of scope: any code, apps/mobile setup, installing fonts, packages or skills, the Android tnum test itself, high-fi mockups (step 5), store assets, icon and logo, changes to wireframes.md, design-research.md or PLAN.md.
 Safety notes: docs only. No DB, no migrations, no engine change, no secrets, no install.
-Status: accepted
+Status: shipped

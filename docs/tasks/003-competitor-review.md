@@ -64,4 +64,4 @@ Out of scope:
 
 Safety notes: docs only. No DB, no migrations, no engine change, no secrets. Web search only, no downloads, no personal details in queries.
 
-Status: accepted
+Status: shipped

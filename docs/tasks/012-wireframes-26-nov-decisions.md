@@ -85,4 +85,4 @@ Out of scope:
 
 Safety notes: docs only. No DB, no migration, no engine, no secrets. Engine items (EMIs left, 28-day bills, Irregular income, save %, Not sure leave, higher salary) need their own test-first tasks later.
 
-Status: accepted
+Status: shipped

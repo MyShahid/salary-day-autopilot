@@ -113,4 +113,4 @@ Safety notes:
 - No `expo login` or EAS commands.
 - Do not commit; /next commits after the audit.
 
-Status: accepted
+Status: shipped

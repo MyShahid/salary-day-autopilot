@@ -44,4 +44,4 @@ Out of scope:
 - iOS checks.
 
 Safety notes: New dependencies (Shahid approved a UI kit on 28 Nov). No engine, DB, migration, API or secret. Do not run `npm audit fix` or upgrade Expo.
-Status: accepted
+Status: shipped

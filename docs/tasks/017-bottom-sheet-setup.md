@@ -51,4 +51,4 @@ Out of scope:
 - Removing unused Button.tsx and AddButton.tsx.
 
 Safety notes: UI only. One new dependency (approved by Shahid, 28 Nov). No engine, DB, migration, API or secret.
-Status: accepted
+Status: shipped

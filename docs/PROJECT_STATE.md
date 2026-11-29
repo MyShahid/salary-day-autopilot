@@ -56,6 +56,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 29 Nov: task 017 phone check after the fix (Shahid, Expo Go Android): sheet opens, all 5 close ways work (Done, X, scrim tap, swipe down, Android back). Light and dark both work (Shahid, 29 Nov). Home and tabs not reported.
 - 29 Nov: task 017 accepted (@gorhom/bottom-sheet 5.2.14, Spendura Sheet component, Open sheet demo on Style check; dismiss-before-open bug found from gorhom logs and fixed). Audit: looks good with quick fixes, applied. Home and tabs with the sheet build not reported.
 - 29 Nov: task 018 accepted (engine check on Shahid's 28 Nov data: with floor 0 the engine matches Home's 1,324 / 224 / short 151; with default floor 3,000 it gives 1,500 a day and cuts Savings; 6,800 is "okay" not "tight"; 6 decisions for Shahid in docs/reports/018-engine-check-shahid-data.md). Audit: looks good.
+- 29 Nov: Shipped tasks 001 to 018 (local commit; push and PR commands given to Shahid). /ship renamed /release.
 
 ## Next step
 1. Task 019 approved (29 Nov, Shahid): docs/tasks/019-engine-paise-format.md (paise part 1: `formatPaise` and `floorToRupees` in engine format.ts, tests first, additive). Then paise part 2 (engine money to whole paise, all tests; old web app may break, Shahid 29 Nov), then one engine rules task (no spending floor, tight rule, payday the day before, "Emergency money"), then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers).
