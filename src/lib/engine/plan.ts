@@ -49,8 +49,8 @@ const sum = (events: CleanEvent[]) => events.reduce((total, e) => total + e.amou
 const byTime = (a: CleanEvent, b: CleanEvent) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.order - b.order);
 
 function inferKind(bill: CleanBill): BillKind {
-  if (bill.kind && !(bill.kind === "yearly" && bill.dueMonth === null)) return bill.kind;
   if (bill.frequency === "yearly") return "yearly";
+  if (bill.kind && !(bill.kind === "yearly" && bill.dueMonth === null)) return bill.kind;
   if (/credit\s*card/i.test(bill.name)) return "card";
   if (/\brent\b/i.test(bill.name)) return "rent";
   if (/\bemi\b|\bloan\b/i.test(bill.name)) return "emi";

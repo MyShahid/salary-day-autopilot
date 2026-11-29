@@ -201,6 +201,16 @@ describe("Yearly bike insurance", () => {
     expect(bucket(p, "Bike insurance").planned).toBe(4800);
     expect(p.upcomingBills).toContainEqual(expect.objectContaining({ name: "Bike insurance", amount: 4800, dueDate: "2027-02-15" }));
   });
+
+  it.each(["bill", "rent"] as const)("How often Yearly wins over a saved kind %s", (kind) => {
+    const input = arjun();
+    input.bills = input.bills.map((b) => (b.name === "Bike insurance" ? { ...b, kind } : b));
+    const p = plan(input, NOV_10);
+    expect(bucket(p, "Bike insurance")).toMatchObject({ kind: "yearly", planned: 1200 });
+    expect(p.decisions.find((d) => d.to === "bill:b7")?.sentence).toBe(
+      "Set aside ₹1,200 towards Bike insurance (₹4,800 due 15 Feb 2027, split over 4 paydays).",
+    );
+  });
 });
 
 describe("Laptop goal", () => {

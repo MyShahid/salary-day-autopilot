@@ -1,0 +1,71 @@
+# PROJECT_STATE: Spendura
+
+Last updated: 28 Nov 2026
+Current phase: Phase 2: Design
+Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
+
+## What it is
+Mobile app (Android first, then iOS) for salaried people in India. Tells them what is safe to spend until the next salary and explains every decision in plain words. Started as "Salary Day Autopilot" at the MedaVida AI Hackathon (31 Oct 2026). Shahid is the first user.
+
+## Decisions
+- Name: Spendura (working name). Store, domain and trademark checks pending.
+- Mobile: Expo React Native. Backend: separate TypeScript API (Hono or Fastify) + Prisma.
+- Auth: Clerk. DB: Neon PostgreSQL, AWS Singapore; API host in Singapore too.
+- Money engine: move src/lib/engine to packages/engine, shared by app and API.
+- AI reads input and explains results. The engine does all maths.
+- Business: free at launch, paid later. Core safe-to-spend free forever. Entitlement checks from day one.
+- MedaVida: written permission not needed (Shahid's call). Repo private. Re-read contract Sections 3 and 13 before public launch.
+- Work order: Survey, Design, Shahid approves, Development.
+- 20 Nov 2026: work moves into Claude CLI. Loop: /next, /do, /audit (fresh subagent), /release (was /ship until 29 Nov; renamed because Claude Code has a built-in /ship). Reports live in docs/, not pasted into chat. All output in short English. Chat Claude only for phase gates and "do not push" audits.
+- 26 Nov 2026: target is salaried people only (side income yes, no gig worker mode). Money becomes exact to the paisa (whole paise Int) before Development. Full list of 26 Nov product decisions: docs/PLAN.md section 6.
+- 26 Nov 2026: every idea or decision from chat goes into docs/PLAN.md the same turn (rule in CLAUDE.md Workflow).
+
+## Known fixes needed (from planning, READ unless marked)
+- Cookie auth will not work for mobile.
+- Writes go through Server Actions.
+- Sign-up fills the account with fake sample data.
+- Holidays hardcoded. Buffer and spending floor fixed values.
+- No rate limiting. No CI.
+- No password reset or account deletion (INFERRED from grep).
+
+## Done log
+- 15 Nov: planning done, plan doc written.
+- 20 Nov: full survey run, saved to docs/reports/000-survey.md. Workflow kit added (CLAUDE.md, skills, auditor agent, settings).
+- 20 Nov: task 001 accepted (CLAUDE.md Commands and Gotchas filled). Audit: looks good.
+- 20 Nov: Survey phase confirmed by Shahid. Phase 2: Design started.
+- 25 Nov: task 002 accepted (5 core user stories, docs/design/user-stories.md). Audit: looks good with quick fixes, applied.
+- 25 Nov: task 003 accepted (competitor review of 4 apps, docs/design/competitor-review.md). Audit: looks good with quick fixes, applied.
+- 25 Nov: task 004 accepted (wireframes part 1: Onboarding, Home, Quick add, docs/design/wireframes.md). Audit: looks good with quick fixes, applied.
+- 25 Nov: task 005 accepted (wireframes part 2: Bills, Incomes, Goals, Next salary plan, Entry history, Settings, Delete account, Late and Unpaid leave sheets). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 006 accepted (Shahid's 25 Nov decisions applied to wireframes and PLAN v1 scope). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 007 accepted (last wireframe gaps closed: Onboarding step 4 type, Home goal line, Salary received goal prompt). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 008 accepted (design research: skill pick, inspiration apps, palette, font, navigation, docs/design/design-research.md). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 009 accepted (style basics: colour tokens, status chips, Inter type scale, money format, spacing, components, light and dark, docs/design/style-basics.md). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 010 accepted (Expo app in apps/mobile, SDK 58, Expo Router, style tokens, Inter, StatusChip, Style check screen). Audit: looks good with quick fixes, applied.
+- 26 Nov: task 010 phone check (Expo Go, Android, SDK 58): Inter tabular-nums PASS at 48 Bold and 16 Regular, so Inter stays and Manrope is not needed. Hermes Intl PASS for NumberFormat('en-IN') (1,25,000) and DateTimeFormat('en-IN', timeZone Asia/Kolkata). Other Intl calls the engine uses are still unchecked. Icons: Ionicons via @expo/vector-icons. style-basics.md Open questions 1 to 3 and the CLAUDE.md Hermes gotcha updated to match.
+- 26 Nov: task 011 accepted (first Home screen with fake okay / tight / short data, Button, ListRow, AddButton, Style check on its own route). Audit: looks good. Not yet seen on a phone.
+- 28 Nov: task 011 phone check (Expo Go, Android): PASS, Shahid's word in chat. Screenshots were shared in an earlier chat but not saved in the repo.
+- 28 Nov: task 012 accepted (26 Nov decisions drawn in wireframes.md: 6-step onboarding, bill chips, 28-day bills, emergency money, side income and save %, payday check-in, leave calendar). Audit: looks good.
+- 28 Nov: task 013 accepted (4-tab bar Home, Plan, Budget, History; Settings gear with back arrow; "+ Add" on Home only; Shahid's real data on Home; "Money" tab renamed "Budget"). Audit: looks good. Not yet seen on a phone.
+- 28 Nov: task 014 accepted (engine: How often Yearly always plans a bill as yearly, even with another saved kind; test failed first, plan 24/24, balance 10/10, next 10/10, typecheck clean). Audit: looks good. The API half waits for the Bills dev task.
+- 28 Nov: task 015 accepted (HeroUI Native 1.1.1 + Uniwind in apps/mobile, Spendura colours and Inter in global.css for light and dark, HeroUI section on Style check: Button, Chip, Card, Skeleton; bottom sheet skipped by Shahid, needs true-sheet). Audit: looks good with quick fixes, applied. Not yet seen on a phone.
+- 28 Nov: task 016 phone check (Shahid, Expo Go): first run red screen "Invalid color value: invalid", fixed in global.css (HeroUI Button press colours). After the fix Home opens. Number centred: yes. Chip centred: no (sits left, HeroUI align-self). Wording, padding, colours: Shahid wants changes, see PLAN section 6 "Home phone check after task 016".
+- 28 Nov: task 016 rounds 2 to 12 on Shahid's phone feedback: Home layout with icons, Berry plum colours (light and dark), raised "+" tab, Short banner 16 from the card, 32 above the card, top padding insets.top + 12. Shahid: Home "all looks good now" before the "+" change. "+" tab not yet seen on a phone.
+- 29 Nov: task 016 accepted (Home redesign in HeroUI: centred number and chip, count-up, Paid and Set aside and What I did as icon boxes, In your account balance, Berry plum colours, raised "+" tab, red screen fix in global.css). Audit: looks good with quick fixes, applied. "+" tab and last spacing not yet seen on a phone.
+- 29 Nov: task 017 phone check (Shahid, Expo Go Android): tapping "Open sheet" on Style check does nothing. No sheet appears. Cause not known yet; Metro log and red screen status asked for. Task 017 not accepted. Retried after `npx expo start -c` and reload: still does not open. Debug log showed gorhom stuck in DISMISSING because Sheet called dismiss() before the first open; fixed with a shown guard, phone check again pending.
+- 29 Nov: task 017 phone check after the fix (Shahid, Expo Go Android): sheet opens, all 5 close ways work (Done, X, scrim tap, swipe down, Android back). Light and dark both work (Shahid, 29 Nov). Home and tabs not reported.
+- 29 Nov: task 017 accepted (@gorhom/bottom-sheet 5.2.14, Spendura Sheet component, Open sheet demo on Style check; dismiss-before-open bug found from gorhom logs and fixed). Audit: looks good with quick fixes, applied. Home and tabs with the sheet build not reported.
+- 29 Nov: task 018 accepted (engine check on Shahid's 28 Nov data: with floor 0 the engine matches Home's 1,324 / 224 / short 151; with default floor 3,000 it gives 1,500 a day and cuts Savings; 6,800 is "okay" not "tight"; 6 decisions for Shahid in docs/reports/018-engine-check-shahid-data.md). Audit: looks good.
+- 29 Nov: Shipped tasks 001 to 018 (local commit; push and PR commands given to Shahid). /ship renamed /release.
+
+## Next step
+1. Task 019 approved (29 Nov, Shahid): docs/tasks/019-engine-paise-format.md (paise part 1: `formatPaise` and `floorToRupees` in engine format.ts, tests first, additive). Then paise part 2 (engine money to whole paise, all tests; old web app may break, Shahid 29 Nov), then one engine rules task (no spending floor, tight rule, payday the day before, "Emergency money"), then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers).
+2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
+3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
+4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
+
+## Open items for Shahid
+- [x] App in his own words (20 Nov): "Spendura tells salaried people in India how much they can safely spend today until their next salary. It plans rent, EMIs, bills and goals first, and explains every decision in plain words. I built it because my own salary used to run out before the month ended."
+- [ ] Hours per week: [X]
+- [x] iPhone or Mac for iOS testing: no, Android only (29 Nov)
+- [ ] Domain check and buy (spendura.app / .in)
