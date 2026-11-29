@@ -1,7 +1,7 @@
 import type { Holiday, ISODate } from "./dates";
 
 // Input shapes match the Prisma rows structurally, so DB results can be passed straight in.
-// All money is whole rupees.
+// All money is whole paise (₹1 = 100).
 
 export type BillKind = "rent" | "emi" | "bill" | "card" | "yearly" | "living";
 

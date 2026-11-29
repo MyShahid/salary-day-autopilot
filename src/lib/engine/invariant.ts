@@ -5,21 +5,21 @@ const NEED_KINDS: ReadonlySet<BucketKind> = new Set(["carry", "rent", "emi", "bi
 /**
  * Throws if the plan's numbers don't add up. Checks:
  * - money available = opening balance + salary + income
- * - every bucket: whole rupees, nothing negative, left = planned - spent, planned <= target (except spending)
+ * - every bucket: whole paise, nothing negative, left = planned - spent, planned <= target (except spending)
  * - sum of all bucket allocations = money available
  * - shortfall = (needs not funded) + (expenses no bucket could cover)
- * - every rupee paid out is either spent from a bucket, uncovered, or a bill payment beyond plan
+ * - every paisa paid out is either spent from a bucket, uncovered, or a bill payment beyond plan
  * - safe-to-spend is a whole number between 0 and the spending money left
  * - status is "short" exactly when there is a shortfall
  * - decisions have positive whole amounts and readable sentences
  */
 export function checkInvariant(plan: Plan): void {
   const problems: string[] = [];
-  const rupees = (n: number) => Number.isSafeInteger(n) && n >= 0;
+  const paise = (n: number) => Number.isSafeInteger(n) && n >= 0;
   const { money } = plan;
 
-  if (![money.openingBalance, money.salary, money.income, money.available].every(rupees)) {
-    problems.push("Money-in figures must be whole, non-negative rupees.");
+  if (![money.openingBalance, money.salary, money.income, money.available].every(paise)) {
+    problems.push("Money-in figures must be whole, non-negative paise.");
   }
   if (money.available !== money.openingBalance + money.salary + money.income) {
     problems.push(`Money available (${money.available}) isn't balance + salary + income.`);
@@ -30,7 +30,7 @@ export function checkInvariant(plan: Plan): void {
   let unfunded = 0;
   for (const b of plan.buckets) {
     for (const [field, value] of Object.entries({ target: b.target, planned: b.planned, spent: b.spent, left: b.left })) {
-      if (!rupees(value)) problems.push(`${b.name}: ${field} is ${value}.`);
+      if (!paise(value)) problems.push(`${b.name}: ${field} is ${value}.`);
     }
     if (b.left !== b.planned - b.spent) problems.push(`${b.name}: left isn't planned minus spent.`);
     if (b.kind !== "spending" && b.planned > b.target) problems.push(`${b.name}: planned is more than it needs.`);
@@ -51,7 +51,7 @@ export function checkInvariant(plan: Plan): void {
   }
 
   const spending = plan.buckets.find((b) => b.kind === "spending");
-  if (!rupees(plan.safeToSpendToday) || plan.safeToSpendToday > (spending?.left ?? 0)) {
+  if (!paise(plan.safeToSpendToday) || plan.safeToSpendToday > (spending?.left ?? 0)) {
     problems.push(`Safe to spend today (${plan.safeToSpendToday}) is out of range.`);
   }
   if ((plan.status === "short") !== plan.shortfall > 0) problems.push("Status doesn't match the shortfall.");

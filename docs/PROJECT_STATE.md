@@ -1,6 +1,6 @@
 # PROJECT_STATE: Spendura
 
-Last updated: 28 Nov 2026
+Last updated: 29 Nov 2026
 Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
@@ -58,9 +58,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 29 Nov: task 018 accepted (engine check on Shahid's 28 Nov data: with floor 0 the engine matches Home's 1,324 / 224 / short 151; with default floor 3,000 it gives 1,500 a day and cuts Savings; 6,800 is "okay" not "tight"; 6 decisions for Shahid in docs/reports/018-engine-check-shahid-data.md). Audit: looks good.
 - 29 Nov: Shipped tasks 001 to 018 (local commit; push and PR commands given to Shahid). /ship renamed /release.
 - 29 Nov: task 019 accepted (engine format.ts: formatPaise shows paise only when not .00, floorToRupees rounds down and gives 0 for negative; tests first, format 17/17, dates 11/11, typecheck clean). Audit: looks good.
+- 29 Nov: task 020 accepted (engine money in whole paise: defaults 200000 and 300000 paise, sentences via formatPaise, fixtures and 5 old test files moved, tests first; 79 engine tests pass, typecheck clean). Audit: looks good. Old web app now shows amounts 100x off (accepted).
 
 ## Next step
-1. Task 019 approved (29 Nov, Shahid): docs/tasks/019-engine-paise-format.md (paise part 1: `formatPaise` and `floorToRupees` in engine format.ts, tests first, additive). Then paise part 2 (engine money to whole paise, all tests; old web app may break, Shahid 29 Nov), then one engine rules task (no spending floor, tight rule, payday the day before, "Emergency money"), then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers).
+1. Task 020 proposed (29 Nov): docs/tasks/020-engine-paise-money.md (paise part 2: engine money in whole paise, defaults and sentences via formatPaise, fixtures and 5 old test files moved, tests first). Approved by Shahid 29 Nov. Then a feature list investigation (every web app feature and connection, and where it goes in apps/mobile or apps/api; web app is scrapped, Shahid 29 Nov), then the engine moves to packages/engine, then src/ is deleted in its own task. Then one engine rules task (no spending floor, tight rule, payday the day before, "Emergency money"), then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers).
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).

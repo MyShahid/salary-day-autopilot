@@ -9,7 +9,7 @@ import {
   yearMonthOf,
   type ISODate,
 } from "./dates";
-import { formatDate, formatRupees as rs } from "./format";
+import { formatDate, formatPaise as rs } from "./format";
 import type {
   BillKind,
   Bucket,

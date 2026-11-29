@@ -3,14 +3,23 @@ import { buildPlan } from "../plan";
 import { checkInvariant } from "../invariant";
 import type { Bucket, EngineEvent, EventType, Plan, PlanInput } from "../types";
 
-/** Arjun's sign-up sample data (the same data new accounts get), as engine input. */
+/** Sample data is in whole rupees; the engine takes whole paise. */
+const paise = (rupees: number) => rupees * 100;
+
+/** Arjun's sign-up sample data (the same data new accounts get), as engine input in paise. */
 export function arjun(events: EngineEvent[] = []): PlanInput {
   const s = buildSampleData(new Date("2026-10-31T10:00:00Z"));
+  const p = s.profile.create;
   return {
-    profile: { ...s.profile.create },
-    bills: s.bills.create.map((b, i) => ({ id: `b${i + 1}`, dueMonth: null, ...b })),
-    incomes: s.incomes.create.map((x, i) => ({ id: `i${i + 1}`, ...x })),
-    goals: s.goals.create.map((g, i) => ({ id: `g${i + 1}`, ...g })),
+    profile: { ...p, salaryAmount: paise(p.salaryAmount), currentBalance: paise(p.currentBalance) },
+    bills: s.bills.create.map((b, i) => ({ id: `b${i + 1}`, dueMonth: null, ...b, amount: paise(b.amount) })),
+    incomes: s.incomes.create.map((x, i) => ({ id: `i${i + 1}`, ...x, amount: paise(x.amount) })),
+    goals: s.goals.create.map((g, i) => ({
+      id: `g${i + 1}`,
+      ...g,
+      targetAmount: paise(g.targetAmount),
+      savedAmount: paise(g.savedAmount),
+    })),
     events,
   };
 }

@@ -1,5 +1,5 @@
 import { daysBetween, type ISODate } from "./dates";
-import { formatDate, formatRupees as rs } from "./format";
+import { formatDate, formatPaise as rs } from "./format";
 import { billsBeforeLateSalary, buildPlan, EngineInputError, planCycle, prepareNextCycle } from "./plan";
 import type { Decision, NextSalaryPlan, PlanInput } from "./types";
 

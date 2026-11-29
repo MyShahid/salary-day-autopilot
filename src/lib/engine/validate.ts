@@ -1,12 +1,12 @@
 import { DEFAULT_HOLIDAYS, parseISODate, toIndiaDate, type Holiday, type ISODate } from "./dates";
-import { formatRupees } from "./format";
+import { formatPaise } from "./format";
 import type { BillKind, EventType } from "./types";
 
 // Turns whatever the caller passed into clean values. Nothing here throws:
 // bad values become safe defaults or are skipped, each with a plain-English warning.
 
-export const DEFAULT_EMERGENCY_BUFFER = 2000;
-export const DEFAULT_SPENDING_FLOOR = 3000;
+export const DEFAULT_EMERGENCY_BUFFER = 200000; // ₹2,000 in paise
+export const DEFAULT_SPENDING_FLOOR = 300000; // ₹3,000 in paise
 
 export interface CleanBill {
   id: string;
@@ -74,19 +74,19 @@ const EVENT_TYPES: readonly string[] = ["salary_received", "card_spend", "expens
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null;
 
-/** A whole, non-negative number of rupees, or null (with a warning) if unusable. Fractions are rounded. */
+/** A whole, non-negative number of paise, or null (with a warning) if unusable. Fractions are rounded. */
 function money(value: unknown, label: string, warnings: string[]): number | null {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     warnings.push(`${label} is not a valid amount.`);
     return null;
   }
   if (value < 0) {
-    warnings.push(`${label} can't be negative (got ${formatRupees(value)}).`);
+    warnings.push(`${label} can't be negative (got ${formatPaise(value)}).`);
     return null;
   }
   if (!Number.isInteger(value)) {
     const rounded = Math.round(value);
-    warnings.push(`${label} was rounded to ${formatRupees(rounded)}; amounts are whole rupees.`);
+    warnings.push(`${label} was rounded to ${formatPaise(rounded)}; amounts are whole paise.`);
     return rounded;
   }
   return value;

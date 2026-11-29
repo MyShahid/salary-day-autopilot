@@ -4,6 +4,7 @@ import { checkInvariant } from "../invariant";
 import type { PlanInput } from "../types";
 import { arjun, bucket, ev, plan } from "./fixtures";
 
+// All money is whole paise: ₹45,000 is 4500000.
 // Arjun is paid on the 7th. 7 Nov 2026 is a Saturday, so this cycle runs Mon 9 Nov -> Mon 7 Dec.
 const NOV_10 = "2026-11-10";
 
@@ -12,22 +13,22 @@ describe("Arjun's normal month", () => {
 
   it("all bills reserved, numbers add up, safe-to-spend is a sensible positive number", () => {
     expect(p.cycle).toEqual({ start: "2026-11-09", end: "2026-12-07", daysLeft: 27 });
-    expect(p.money.available).toBe(45000);
+    expect(p.money.available).toBe(4500000);
 
     const planned = Object.fromEntries(p.buckets.map((b) => [b.name, b.planned]));
     expect(planned).toEqual({
-      Rent: 15000,
-      "Bike EMI": 6000,
-      "Money sent home": 5000,
-      "Phone and internet": 1000,
+      Rent: 1500000,
+      "Bike EMI": 600000,
+      "Money sent home": 500000,
+      "Phone and internet": 100000,
       "Credit card": 0,
-      "Bike insurance": 1200,
-      "Groceries and commute": 8000,
-      "Emergency buffer": 2000,
-      Laptop: 3800,
-      "Spending money": 3000,
+      "Bike insurance": 120000,
+      "Groceries and commute": 800000,
+      "Emergency buffer": 200000,
+      Laptop: 380000,
+      "Spending money": 300000,
     });
-    expect(p.buckets.reduce((t, b) => t + b.planned, 0)).toBe(45000);
+    expect(p.buckets.reduce((t, b) => t + b.planned, 0)).toBe(4500000);
 
     // Rent on 1 Dec and EMI on 5 Dec are before the next payday, so this salary covers them.
     expect(bucket(p, "Rent").dueDates).toEqual(["2026-12-01"]);
@@ -39,7 +40,7 @@ describe("Arjun's normal month", () => {
       ["Bike EMI", "2026-12-05", true],
     ]);
 
-    expect(p.safeToSpendToday).toBe(111); // floor(3000 / 27)
+    expect(p.safeToSpendToday).toBe(11111); // floor(300000 / 27) paise = ₹111.11
     expect(p.shortfall).toBe(0);
     expect(p.status).toBe("okay");
     expect(p.headline).toBe("You're okay this month");
@@ -48,23 +49,47 @@ describe("Arjun's normal month", () => {
   });
 });
 
+describe("Money in paise", () => {
+  it("a paise amount shows paise in its decision sentence", () => {
+    const input = arjun();
+    input.bills = input.bills.map((b) => (b.name === "Phone and internet" ? { ...b, amount: 70682 } : b));
+    const p = plan(input, NOV_10);
+    expect(bucket(p, "Phone and internet").planned).toBe(70682);
+    expect(p.decisions.find((d) => d.to === "bill:b4")?.sentence).toBe("Set aside ₹706.82 for Phone and internet, due 10 Nov.");
+  });
+
+  it("the emergency buffer is ₹2,000 (200000 paise) when none is given", () => {
+    const p = plan(arjun(), NOV_10);
+    expect(bucket(p, "Emergency buffer").target).toBe(200000);
+    expect(p.decisions.find((d) => d.to === "buffer")?.sentence).toBe("Kept ₹2,000 as your emergency buffer.");
+  });
+
+  it("a non-integer amount is rounded to the nearest paisa, with the warning in paise", () => {
+    const input = arjun();
+    input.bills = input.bills.map((b) => (b.name === "Phone and internet" ? { ...b, amount: 70682.4 } : b));
+    const p = plan(input, NOV_10);
+    expect(bucket(p, "Phone and internet").target).toBe(70682);
+    expect(p.warnings).toContain('The amount for "Phone and internet" was rounded to ₹706.82; amounts are whole paise.');
+  });
+});
+
 describe("Salary ₹8,000 short", () => {
-  const p = plan(arjun([ev("salary_received", 37000, "2026-11-09")]), NOV_10);
+  const p = plan(arjun([ev("salary_received", 3700000, "2026-11-09")]), NOV_10);
 
   it("spending cut first, rent and EMI untouched, decision sentence mentions ₹8,000", () => {
-    expect(p.money.available).toBe(37000);
+    expect(p.money.available).toBe(3700000);
     expect(bucket(p, "Spending money").planned).toBe(0);
     expect(bucket(p, "Laptop").planned).toBe(0);
-    expect(bucket(p, "Emergency buffer").planned).toBe(800);
-    expect(bucket(p, "Groceries and commute").planned).toBe(8000);
-    expect(bucket(p, "Rent").planned).toBe(15000);
-    expect(bucket(p, "Bike EMI").planned).toBe(6000);
+    expect(bucket(p, "Emergency buffer").planned).toBe(80000);
+    expect(bucket(p, "Groceries and commute").planned).toBe(800000);
+    expect(bucket(p, "Rent").planned).toBe(1500000);
+    expect(bucket(p, "Bike EMI").planned).toBe(600000);
 
     const cuts = p.decisions.filter((d) => d.kind === "cut");
     expect(cuts.map((d) => [d.from, d.amount])).toEqual([
-      ["spending", 3000],
-      ["goal:g1", 3800],
-      ["buffer", 1200],
+      ["spending", 300000],
+      ["goal:g1", 380000],
+      ["buffer", 120000],
     ]);
     expect(cuts[0].sentence).toBe("Moved ₹3,000 from spending money to Rent because your salary was ₹8,000 short.");
     expect(cuts.every((d) => d.sentence.includes("₹8,000"))).toBe(true);
@@ -78,7 +103,7 @@ describe("Salary ₹8,000 short", () => {
 describe("Bill due on the 31st", () => {
   const gym = (today: string) =>
     plan(
-      { ...arjun(), bills: [{ id: "gym", name: "Gym", amount: 1000, dueDay: 31, frequency: "monthly", priority: 1, isVariable: false }] },
+      { ...arjun(), bills: [{ id: "gym", name: "Gym", amount: 100000, dueDay: 31, frequency: "monthly", priority: 1, isVariable: false }] },
       today,
     );
 
@@ -95,28 +120,28 @@ describe("Emergency bigger than spare money", () => {
   // Groceries already bought and the 10th's bills paid, so spare money is spending 3,000 + buffer 2,000 + goal 3,800.
   const p = plan(
     arjun([
-      ev("bill_paid", 8000, "2026-11-09", "Groceries and commute"),
-      ev("bill_paid", 5000, "2026-11-10", "Money sent home"),
-      ev("bill_paid", 1000, "2026-11-10", "Phone and internet"),
-      ev("expense", 12000, "2026-11-12", "Hospital"),
+      ev("bill_paid", 800000, "2026-11-09", "Groceries and commute"),
+      ev("bill_paid", 500000, "2026-11-10", "Money sent home"),
+      ev("bill_paid", 100000, "2026-11-10", "Phone and internet"),
+      ev("expense", 1200000, "2026-11-12", "Hospital"),
     ]),
     "2026-11-13",
   );
 
   it("₹12,000 emergency -> exact shortfall shown, rent/EMI not touched, warning present", () => {
-    expect(p.shortfall).toBe(3200); // 12,000 - 8,800
-    expect(p.shortfallParts).toEqual({ unfundedNeeds: 0, uncoveredSpending: 3200 });
+    expect(p.shortfall).toBe(320000); // 12,000 - 8,800 rupees
+    expect(p.shortfallParts).toEqual({ unfundedNeeds: 0, uncoveredSpending: 320000 });
     expect(p.status).toBe("short");
     expect(p.headline).toBe("Short by ₹3,200");
 
-    expect(bucket(p, "Rent")).toMatchObject({ planned: 15000, spent: 0, left: 15000 });
-    expect(bucket(p, "Bike EMI")).toMatchObject({ planned: 6000, spent: 0, left: 6000 });
+    expect(bucket(p, "Rent")).toMatchObject({ planned: 1500000, spent: 0, left: 1500000 });
+    expect(bucket(p, "Bike EMI")).toMatchObject({ planned: 600000, spent: 0, left: 600000 });
     expect(bucket(p, "Spending money").left).toBe(0);
     expect(bucket(p, "Emergency buffer").left).toBe(0);
     expect(bucket(p, "Laptop").left).toBe(0);
 
     const covers = p.decisions.filter((d) => d.kind === "cover_expense").map((d) => [d.from, d.amount]);
-    expect(covers).toEqual([["spending", 3000], ["buffer", 2000], ["goal:g1", 3800]]);
+    expect(covers).toEqual([["spending", 300000], ["buffer", 200000], ["goal:g1", 380000]]);
 
     const warning = p.warnings.find((w) => w.includes("₹3,200"));
     expect(warning).toContain("Rent and Bike EMI money was not touched.");
@@ -128,19 +153,19 @@ describe("Roommate share (unreliable income)", () => {
   it("not received -> not counted", () => {
     const p = plan(arjun(), NOV_10);
     expect(p.money.income).toBe(0);
-    expect(p.money.available).toBe(45000);
+    expect(p.money.available).toBe(4500000);
     expect(p.expectedNotCounted).toEqual([
-      expect.objectContaining({ name: "Roommate share", amount: 3000, expectedDate: "2026-11-15" }),
+      expect.objectContaining({ name: "Roommate share", amount: 300000, expectedDate: "2026-11-15" }),
     ]);
     expect(p.expectedNotCounted[0].text).toContain("not counted");
   });
 
   it("after income_received -> counted", () => {
-    const p = plan(arjun([ev("income_received", 3000, "2026-11-15", "Roommate share")]), "2026-11-16");
-    expect(p.money.income).toBe(3000);
-    expect(p.money.available).toBe(48000);
+    const p = plan(arjun([ev("income_received", 300000, "2026-11-15", "Roommate share")]), "2026-11-16");
+    expect(p.money.income).toBe(300000);
+    expect(p.money.available).toBe(4800000);
     expect(p.expectedNotCounted).toEqual([]);
-    expect(bucket(p, "Laptop").planned).toBe(6800);
+    expect(bucket(p, "Laptop").planned).toBe(680000);
   });
 });
 
@@ -148,31 +173,31 @@ describe("Credit card", () => {
   it("card spends add up into the card bill bucket", () => {
     const p = plan(
       arjun([
-        ev("card_spend", 1000, "2026-10-20"), // already paid off below
-        ev("bill_paid", 1000, "2026-10-22", "Credit card"),
-        ev("card_spend", 1200, "2026-11-10"),
-        ev("card_spend", 800, "2026-11-11"),
-        ev("card_spend", 2500, "2026-11-12"),
+        ev("card_spend", 100000, "2026-10-20"), // already paid off below
+        ev("bill_paid", 100000, "2026-10-22", "Credit card"),
+        ev("card_spend", 120000, "2026-11-10"),
+        ev("card_spend", 80000, "2026-11-11"),
+        ev("card_spend", 250000, "2026-11-12"),
       ]),
       "2026-11-13",
     );
-    expect(bucket(p, "Credit card")).toMatchObject({ target: 4500, planned: 4500 });
-    expect(p.upcomingBills).toContainEqual(expect.objectContaining({ name: "Credit card", amount: 4500, dueDate: "2026-11-22", reserved: true }));
+    expect(bucket(p, "Credit card")).toMatchObject({ target: 450000, planned: 450000 });
+    expect(p.upcomingBills).toContainEqual(expect.objectContaining({ name: "Credit card", amount: 450000, dueDate: "2026-11-22", reserved: true }));
     // Card money comes ahead of goals and spending.
     expect(bucket(p, "Laptop").planned).toBe(0);
-    expect(bucket(p, "Spending money").planned).toBe(2300);
+    expect(bucket(p, "Spending money").planned).toBe(230000);
   });
 
   it("paying the card this cycle counts as spent; newer spends are still owed", () => {
     const p = plan(
       arjun([
-        ev("card_spend", 4500, "2026-11-12"),
-        ev("bill_paid", 4500, "2026-11-22", "Credit card"),
-        ev("card_spend", 600, "2026-11-23"),
+        ev("card_spend", 450000, "2026-11-12"),
+        ev("bill_paid", 450000, "2026-11-22", "Credit card"),
+        ev("card_spend", 60000, "2026-11-23"),
       ]),
       "2026-11-24",
     );
-    expect(bucket(p, "Credit card")).toMatchObject({ target: 5100, spent: 4500, left: 600 });
+    expect(bucket(p, "Credit card")).toMatchObject({ target: 510000, spent: 450000, left: 60000 });
     expect(p.upcomingBills.find((u) => u.name === "Credit card")).toBeUndefined(); // next statement
   });
 });
@@ -181,32 +206,36 @@ describe("Yearly bike insurance", () => {
   it("insurance set-aside in an off month is amount / months left", () => {
     // From the 9 Nov cycle, paydays before 15 Feb: 9 Nov, 7 Dec, 7 Jan, 8 Feb = 4.
     const nov = plan(arjun(), NOV_10);
-    expect(bucket(nov, "Bike insurance").planned).toBe(1200);
+    expect(bucket(nov, "Bike insurance").planned).toBe(120000);
     expect(nov.decisions.find((d) => d.to === "bill:b7")?.sentence).toBe(
       "Set aside ₹1,200 towards Bike insurance (₹4,800 due 15 Feb 2027, split over 4 paydays).",
     );
 
     // From the 7 Dec cycle: 7 Dec, 7 Jan, 8 Feb = 3.
-    expect(bucket(plan(arjun(), "2026-12-10"), "Bike insurance").planned).toBe(1600);
+    expect(bucket(plan(arjun(), "2026-12-10"), "Bike insurance").planned).toBe(160000);
   });
 
-  it("rounds up so the full amount is ready on time", () => {
+  it("rounds up to the paisa so the full amount is ready on time", () => {
     const input = arjun();
-    input.bills = input.bills.map((b) => (b.name === "Bike insurance" ? { ...b, amount: 5000 } : b));
-    expect(bucket(plan(input, "2026-12-10"), "Bike insurance").planned).toBe(1667); // ceil(5000 / 3)
+    input.bills = input.bills.map((b) => (b.name === "Bike insurance" ? { ...b, amount: 500000 } : b));
+    const p = plan(input, "2026-12-10");
+    expect(bucket(p, "Bike insurance").planned).toBe(166667); // ceil(500000 / 3)
+    expect(p.decisions.find((d) => d.to === "bill:b7")?.sentence).toBe(
+      "Set aside ₹1,666.67 towards Bike insurance (₹5,000 due 15 Feb 2027, split over 3 paydays).",
+    );
   });
 
   it("in the month it's due, the whole amount is reserved", () => {
     const p = plan(arjun(), "2027-02-10");
-    expect(bucket(p, "Bike insurance").planned).toBe(4800);
-    expect(p.upcomingBills).toContainEqual(expect.objectContaining({ name: "Bike insurance", amount: 4800, dueDate: "2027-02-15" }));
+    expect(bucket(p, "Bike insurance").planned).toBe(480000);
+    expect(p.upcomingBills).toContainEqual(expect.objectContaining({ name: "Bike insurance", amount: 480000, dueDate: "2027-02-15" }));
   });
 
   it.each(["bill", "rent"] as const)("How often Yearly wins over a saved kind %s", (kind) => {
     const input = arjun();
     input.bills = input.bills.map((b) => (b.name === "Bike insurance" ? { ...b, kind } : b));
     const p = plan(input, NOV_10);
-    expect(bucket(p, "Bike insurance")).toMatchObject({ kind: "yearly", planned: 1200 });
+    expect(bucket(p, "Bike insurance")).toMatchObject({ kind: "yearly", planned: 120000 });
     expect(p.decisions.find((d) => d.to === "bill:b7")?.sentence).toBe(
       "Set aside ₹1,200 towards Bike insurance (₹4,800 due 15 Feb 2027, split over 4 paydays).",
     );
@@ -217,36 +246,36 @@ describe("Laptop goal", () => {
   it("laptop goal not on track gives the right ₹ per month", () => {
     // ₹48,000 to go; paydays before 1 Apr 2027: 9 Nov, 7 Dec, 7 Jan, 8 Feb, 8 Mar = 5.
     const [laptop] = plan(arjun(), NOV_10).goalStatus;
-    expect(laptop).toMatchObject({ name: "Laptop", remaining: 48000, monthsLeft: 5, neededPerMonth: 9600, canSpare: 3800, onTrack: false });
+    expect(laptop).toMatchObject({ name: "Laptop", remaining: 4800000, monthsLeft: 5, neededPerMonth: 960000, canSpare: 380000, onTrack: false });
     expect(laptop.text).toBe("needs ₹9,600/month, you can spare ₹3,800");
   });
 
   it("a goal that fits is on track", () => {
     const input = arjun();
-    input.goals = input.goals.map((g) => ({ ...g, savedAmount: 55000 }));
+    input.goals = input.goals.map((g) => ({ ...g, savedAmount: 5500000 }));
     const p = plan(input, NOV_10);
-    expect(p.goalStatus[0]).toMatchObject({ neededPerMonth: 1000, canSpare: 1000, onTrack: true, text: "on track" });
-    expect(bucket(p, "Spending money").planned).toBe(5800);
+    expect(p.goalStatus[0]).toMatchObject({ neededPerMonth: 100000, canSpare: 100000, onTrack: true, text: "on track" });
+    expect(bucket(p, "Spending money").planned).toBe(580000);
   });
 });
 
 describe("Bonus income", () => {
   it("bonus income_received increases what's available and goes to buffer/goal before spending", () => {
     const normal = plan(arjun(), "2026-11-13");
-    const bonus = plan(arjun([ev("income_received", 5000, "2026-11-12", "Diwali bonus")]), "2026-11-13");
-    expect(bonus.money.available).toBe(normal.money.available + 5000);
-    expect(bucket(bonus, "Laptop").planned).toBe(bucket(normal, "Laptop").planned + 5000);
+    const bonus = plan(arjun([ev("income_received", 500000, "2026-11-12", "Diwali bonus")]), "2026-11-13");
+    expect(bonus.money.available).toBe(normal.money.available + 500000);
+    expect(bucket(bonus, "Laptop").planned).toBe(bucket(normal, "Laptop").planned + 500000);
     expect(bucket(bonus, "Spending money").planned).toBe(bucket(normal, "Spending money").planned);
   });
 
   it("when salary is short, a bonus refills the buffer and goal, not spending", () => {
-    const short = plan(arjun([ev("salary_received", 37000, "2026-11-09")]), "2026-11-13");
+    const short = plan(arjun([ev("salary_received", 3700000, "2026-11-09")]), "2026-11-13");
     const withBonus = plan(
-      arjun([ev("salary_received", 37000, "2026-11-09"), ev("income_received", 5000, "2026-11-12", "Diwali bonus")]),
+      arjun([ev("salary_received", 3700000, "2026-11-09"), ev("income_received", 500000, "2026-11-12", "Diwali bonus")]),
       "2026-11-13",
     );
-    expect([bucket(short, "Emergency buffer").planned, bucket(short, "Laptop").planned]).toEqual([800, 0]);
-    expect([bucket(withBonus, "Emergency buffer").planned, bucket(withBonus, "Laptop").planned]).toEqual([2000, 3800]);
+    expect([bucket(short, "Emergency buffer").planned, bucket(short, "Laptop").planned]).toEqual([80000, 0]);
+    expect([bucket(withBonus, "Emergency buffer").planned, bucket(withBonus, "Laptop").planned]).toEqual([200000, 380000]);
     expect(bucket(withBonus, "Spending money").planned).toBe(0);
   });
 });
@@ -254,12 +283,12 @@ describe("Bonus income", () => {
 describe("Bills bigger than salary", () => {
   it("cuts from the bottom and never touches rent or EMI first", () => {
     const input = arjun();
-    input.profile = { ...input.profile, salaryAmount: 30000 };
+    input.profile = { ...input.profile, salaryAmount: 3000000 };
     const p = plan(input, NOV_10);
-    expect(bucket(p, "Rent").planned).toBe(15000);
-    expect(bucket(p, "Bike EMI").planned).toBe(6000);
-    expect(bucket(p, "Groceries and commute").planned).toBe(1800);
-    expect(p.shortfall).toBe(6200);
+    expect(bucket(p, "Rent").planned).toBe(1500000);
+    expect(bucket(p, "Bike EMI").planned).toBe(600000);
+    expect(bucket(p, "Groceries and commute").planned).toBe(180000);
+    expect(p.shortfall).toBe(620000);
     expect(p.headline).toBe("Short by ₹6,200");
     expect(p.nextAction).toBe("Find ₹6,200 more before payday on 7 Dec to cover Groceries and commute.");
   });
@@ -270,17 +299,17 @@ describe("Invalid inputs", () => {
 
   it("invalid inputs don't throw unhandled errors", () => {
     const bad = plan(
-      { profile: { salaryAmount: NaN, payDay: 0, currentBalance: -500 }, bills: [], incomes: [], goals: [], events: [] },
+      { profile: { salaryAmount: NaN, payDay: 0, currentBalance: -50000 }, bills: [], incomes: [], goals: [], events: [] },
       NOV_10,
     );
     expect(bad.money.available).toBe(0);
     expect(bad.warnings.join(" ")).toMatch(/salary is not a valid amount/);
     expect(bad.warnings.join(" ")).toMatch(/pay day must be a day between 1 and 31\. Using 1/);
-    expect(bad.warnings.join(" ")).toMatch(/balance can't be negative/);
+    expect(bad.warnings).toContain("Your current balance can't be negative (got -₹500).");
     expect(bad.warnings).toContain("You haven't added any bills yet.");
     expect(bad.safeToSpendToday).toBe(0);
 
-    const day32 = plan({ ...base(), profile: { salaryAmount: 45000, payDay: 32, currentBalance: 0 } }, NOV_10);
+    const day32 = plan({ ...base(), profile: { salaryAmount: 4500000, payDay: 32, currentBalance: 0 } }, NOV_10);
     expect(day32.warnings.join(" ")).toMatch(/Using 31/);
     expect(day32.cycle).toMatchObject({ start: "2026-11-02", end: "2026-11-30" }); // 31 Oct is a Saturday -> Mon 2 Nov
 
@@ -288,30 +317,30 @@ describe("Invalid inputs", () => {
       {
         ...base(),
         bills: [
-          { id: "a", name: "Rent", amount: -100, dueDay: 1, frequency: "monthly", priority: 1, isVariable: false },
-          { id: "b", name: "Phone", amount: 1000, dueDay: 32, frequency: "monthly", priority: 2, isVariable: false },
+          { id: "a", name: "Rent", amount: -10000, dueDay: 1, frequency: "monthly", priority: 1, isVariable: false },
+          { id: "b", name: "Phone", amount: 100000, dueDay: 32, frequency: "monthly", priority: 2, isVariable: false },
           { id: "c", name: "Gym", amount: NaN, dueDay: 0, frequency: "monthly", priority: 3, isVariable: false },
-          { id: "d", name: "Insurance", amount: 1000, dueDay: 15, frequency: "yearly", dueMonth: null, priority: 4, isVariable: false },
-          { id: "e", name: "Weird", amount: 99.6, dueDay: 0, frequency: "weekly", priority: 5, isVariable: false },
+          { id: "d", name: "Insurance", amount: 100000, dueDay: 15, frequency: "yearly", dueMonth: null, priority: 4, isVariable: false },
+          { id: "e", name: "Weird", amount: 9999.6, dueDay: 0, frequency: "weekly", priority: 5, isVariable: false },
           null,
         ] as unknown as PlanInput["bills"],
         events: [
-          { type: "bonus", amount: 100, date: NOV_10 },
+          { type: "bonus", amount: 10000, date: NOV_10 },
           { type: "expense", amount: "abc", date: NOV_10 },
-          { type: "expense", amount: 500, date: "not a date" },
-          { type: "expense", amount: 500, date: NOV_10 },
+          { type: "expense", amount: 50000, date: "not a date" },
+          { type: "expense", amount: 50000, date: NOV_10 },
         ] as unknown as PlanInput["events"],
       },
       NOV_10,
     );
     expect(messy.buckets.filter((b) => b.dueDates.length || b.kind === "card").map((b) => b.name)).toEqual(["Phone", "Weird"]);
     expect(messy.buckets.find((b) => b.name === "Phone")?.dueDates).toEqual(["2026-11-30"]);
-    expect(messy.buckets.find((b) => b.name === "Weird")?.target).toBe(100);
-    expect(messy.outflows.total).toBe(500); // only the one valid expense
+    expect(messy.buckets.find((b) => b.name === "Weird")?.target).toBe(10000); // 9999.6 paise rounds to ₹100
+    expect(messy.outflows.total).toBe(50000); // only the one valid expense
     expect(messy.warnings.length).toBeGreaterThanOrEqual(8);
 
-    const zeroSalary = plan({ ...base(), profile: { salaryAmount: 0, payDay: 7, currentBalance: 10000 } }, NOV_10);
-    expect(zeroSalary.money.available).toBe(10000);
+    const zeroSalary = plan({ ...base(), profile: { salaryAmount: 0, payDay: 7, currentBalance: 1000000 } }, NOV_10);
+    expect(zeroSalary.money.available).toBe(1000000);
     expect(zeroSalary.warnings.join(" ")).toMatch(/salary is ₹0/);
     expect(zeroSalary.status).toBe("short");
 
@@ -338,12 +367,12 @@ describe("checkInvariant", () => {
 
   it("throws when the numbers don't add up", () => {
     const p = buildPlan(arjun(), NOV_10);
-    const broken = { ...p, buckets: p.buckets.map((b) => (b.name === "Rent" ? { ...b, planned: 14000, left: 14000 } : b)) };
-    expect(() => checkInvariant(broken)).toThrow(/Buckets add up to 44000 but money available is 45000/);
+    const broken = { ...p, buckets: p.buckets.map((b) => (b.name === "Rent" ? { ...b, planned: 1400000, left: 1400000 } : b)) };
+    expect(() => checkInvariant(broken)).toThrow(/Buckets add up to 4400000 but money available is 4500000/);
   });
 
   it("every decision is a plain rupee sentence with no percentages", () => {
-    const p = plan(arjun([ev("salary_received", 37000, "2026-11-09"), ev("expense", 2000, "2026-11-11")]), "2026-11-12");
+    const p = plan(arjun([ev("salary_received", 3700000, "2026-11-09"), ev("expense", 200000, "2026-11-11")]), "2026-11-12");
     expect(p.decisions.length).toBeGreaterThan(0);
     for (const d of p.decisions) {
       expect(d.sentence).toMatch(/₹/);
