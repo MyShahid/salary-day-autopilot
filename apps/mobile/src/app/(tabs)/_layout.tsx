@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TabAddButton } from '@/components/TabAddButton';
 import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -44,25 +45,42 @@ export default function TabsLayout() {
         tabBarItemStyle: { minHeight: 48, minWidth: 48 },
       }}
     >
-      {tabs.map((t) => (
-        <Tabs.Screen
-          key={t.name}
-          name={t.name}
-          options={{
-            title: t.title,
-            // Home has no header. It pads by the safe area top inset instead.
-            headerShown: t.name !== 'index',
-            tabBarAccessibilityLabel: t.title,
-            tabBarIcon: ({ focused }) => (
-              <Ionicons
-                name={focused ? t.iconActive : t.icon}
-                size={24}
-                color={focused ? colors.brand : colors.textSecondary}
-              />
-            ),
-          }}
-        />
-      ))}
+      {tabs.slice(0, 2).map(tabScreen)}
+      {/* Raised "+" in the centre (task 016). It never opens the add route. */}
+      <Tabs.Screen
+        name="add"
+        options={{
+          title: 'Add',
+          tabBarAccessibilityLabel: 'Add an entry',
+          tabBarButton: (props) => <TabAddButton style={props.style} onPress={notWired} />,
+        }}
+      />
+      {tabs.slice(2).map(tabScreen)}
     </Tabs>
   );
+
+  function tabScreen(t: (typeof tabs)[number]) {
+    return (
+      <Tabs.Screen
+        key={t.name}
+        name={t.name}
+        options={{
+          title: t.title,
+          // Home has no header. It pads by the safe area top inset instead.
+          headerShown: t.name !== 'index',
+          tabBarAccessibilityLabel: t.title,
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? t.iconActive : t.icon}
+              size={24}
+              color={focused ? colors.brand : colors.textSecondary}
+            />
+          ),
+        }}
+      />
+    );
+  }
 }
+
+// Not wired yet, like the other Home buttons. Quick add comes in a later task.
+const notWired = () => {};

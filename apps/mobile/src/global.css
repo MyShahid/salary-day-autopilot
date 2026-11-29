@@ -15,35 +15,54 @@
   --font-bold: 'Inter_700Bold';
 }
 
+/*
+ * Task 016 fix for the Home red screen "Invalid color value: invalid" (Shahid, 28 Nov).
+ * HeroUI Button reads these 4 press colours in code. HeroUI builds them with color-mix(),
+ * which the app did not resolve, so Button got "invalid". Here they point to plain colours
+ * set per light and dark below. --theme is read by HeroUI in code too, so it is kept static.
+ */
+@theme inline static {
+  --color-default-hover: var(--default-hover);
+  --color-accent-hover: var(--accent-hover);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft-hover: var(--danger-soft-hover);
+}
+
+@theme static {
+  --theme: default;
+}
+
 @layer theme {
   :root {
     @variant light {
-      --background: #f8fafc; /* background */
-      --foreground: #0f172a; /* text */
+      --background: #faf7f9; /* background */
+      --foreground: #1c1519; /* text */
 
       --surface: #ffffff; /* surface */
-      --surface-foreground: #0f172a; /* text */
-      --surface-secondary: #f1f5f9; /* surfacePressed */
-      --surface-secondary-foreground: #0f172a;
-      --surface-tertiary: #f1f5f9; /* surfacePressed */
-      --surface-tertiary-foreground: #0f172a;
+      --surface-foreground: #1c1519; /* text */
+      --surface-secondary: #f3ecf0; /* surfacePressed */
+      --surface-secondary-foreground: #1c1519;
+      --surface-tertiary: #f3ecf0; /* surfacePressed */
+      --surface-tertiary-foreground: #1c1519;
 
       --overlay: #ffffff; /* surface */
-      --overlay-foreground: #0f172a; /* text */
+      --overlay-foreground: #1c1519; /* text */
       --backdrop: #00000080; /* scrim */
 
-      --muted: #475569; /* textSecondary */
+      --muted: #6b5d65; /* textSecondary */
 
-      --default: #e0e7ff; /* brandSoft */
-      --default-foreground: #0f172a; /* text */
+      --default: #f6e7ef; /* brandSoft */
+      --default-foreground: #1c1519; /* text */
+      --default-hover: #ecd0df; /* brandSoftPressed */
 
-      --accent: #3730a3; /* brand */
+      --accent: #8a2b5e; /* brand */
       --accent-foreground: #ffffff; /* onBrand */
+      --accent-hover: #6e1f4a; /* brandPressed */
 
       --field-background: #ffffff; /* surface */
-      --field-foreground: #0f172a; /* text */
-      --field-placeholder: #475569; /* textSecondary */
-      --field-border: #64748b; /* borderStrong */
+      --field-foreground: #1c1519; /* text */
+      --field-placeholder: #6b5d65; /* textSecondary */
+      --field-border: #8a7a83; /* borderStrong */
 
       --success: #047857; /* okay */
       --success-foreground: #ffffff; /* onOkay */
@@ -51,43 +70,47 @@
       --warning-foreground: #020617; /* onTight */
       --danger: #b91c1c; /* short */
       --danger-foreground: #ffffff; /* onShort */
+      --danger-hover: #b91c1c; /* short, no pressed token yet */
+      --danger-soft-hover: #f3ecf0; /* surfacePressed, no token yet */
 
       --segment: #ffffff; /* surface */
-      --segment-foreground: #0f172a; /* text */
+      --segment-foreground: #1c1519; /* text */
 
-      --border: #e2e8f0; /* border */
-      --separator: #e2e8f0; /* border */
-      --focus: #3730a3; /* brand */
-      --link: #3730a3; /* brand */
+      --border: #ecdfe6; /* border */
+      --separator: #ecdfe6; /* border */
+      --focus: #8a2b5e; /* brand */
+      --link: #8a2b5e; /* brand */
     }
 
     @variant dark {
-      --background: #121212; /* background */
-      --foreground: #e2e8f0; /* text */
+      --background: #141012; /* background */
+      --foreground: #f2e9ee; /* text */
 
-      --surface: #1e1e1e; /* surface */
-      --surface-foreground: #e2e8f0; /* text */
-      --surface-secondary: #2a2a2a; /* surfacePressed */
-      --surface-secondary-foreground: #e2e8f0;
-      --surface-tertiary: #2a2a2a; /* surfacePressed */
-      --surface-tertiary-foreground: #e2e8f0;
+      --surface: #1f191c; /* surface */
+      --surface-foreground: #f2e9ee; /* text */
+      --surface-secondary: #2a2226; /* surfacePressed */
+      --surface-secondary-foreground: #f2e9ee;
+      --surface-tertiary: #2a2226; /* surfacePressed */
+      --surface-tertiary-foreground: #f2e9ee;
 
-      --overlay: #1e1e1e; /* surface */
-      --overlay-foreground: #e2e8f0; /* text */
+      --overlay: #1f191c; /* surface */
+      --overlay-foreground: #f2e9ee; /* text */
       --backdrop: #00000099; /* scrim */
 
-      --muted: #94a3b8; /* textSecondary */
+      --muted: #b19fa9; /* textSecondary */
 
-      --default: #272547; /* brandSoft */
-      --default-foreground: #e2e8f0; /* text */
+      --default: #3a1f2e; /* brandSoft */
+      --default-foreground: #f2e9ee; /* text */
+      --default-hover: #4a2839; /* brandSoftPressed */
 
-      --accent: #a5b4fc; /* brand */
-      --accent-foreground: #1e1b4b; /* onBrand */
+      --accent: #f0a6cb; /* brand */
+      --accent-foreground: #2a0d1d; /* onBrand */
+      --accent-hover: #f6c6de; /* brandPressed */
 
-      --field-background: #1e1e1e; /* surface */
-      --field-foreground: #e2e8f0; /* text */
-      --field-placeholder: #94a3b8; /* textSecondary */
-      --field-border: #64748b; /* borderStrong */
+      --field-background: #1f191c; /* surface */
+      --field-foreground: #f2e9ee; /* text */
+      --field-placeholder: #b19fa9; /* textSecondary */
+      --field-border: #7d6c75; /* borderStrong */
 
       --success: #34d399; /* okay */
       --success-foreground: #020617; /* onOkay */
@@ -95,14 +118,16 @@
       --warning-foreground: #020617; /* onTight */
       --danger: #f87171; /* short */
       --danger-foreground: #020617; /* onShort */
+      --danger-hover: #f87171; /* short, no pressed token yet */
+      --danger-soft-hover: #2a2226; /* surfacePressed, no token yet */
 
-      --segment: #1e1e1e; /* surface */
-      --segment-foreground: #e2e8f0; /* text */
+      --segment: #1f191c; /* surface */
+      --segment-foreground: #f2e9ee; /* text */
 
-      --border: #334155; /* border */
-      --separator: #334155; /* border */
-      --focus: #a5b4fc; /* brand */
-      --link: #a5b4fc; /* brand */
+      --border: #33272d; /* border */
+      --separator: #33272d; /* border */
+      --focus: #f0a6cb; /* brand */
+      --link: #f0a6cb; /* brand */
     }
   }
 }

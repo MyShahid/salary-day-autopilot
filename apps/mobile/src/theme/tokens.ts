@@ -1,4 +1,4 @@
-// Style tokens from docs/design/style-basics.md (task 009).
+// Style tokens from docs/design/style-basics.md (task 009; Berry plum colours from task 016, 28 Nov).
 // Values are copied exactly. Change them there first, then here.
 
 export type ColorTokens = {
@@ -25,18 +25,18 @@ export type ColorTokens = {
 
 // scrim uses 8-digit hex: #00000080 is black at 50%, #00000099 is black at 60%.
 export const lightColors: ColorTokens = {
-  brand: '#3730A3',
+  brand: '#8A2B5E',
   onBrand: '#FFFFFF',
-  brandPressed: '#312E81',
-  brandSoft: '#E0E7FF',
-  brandSoftPressed: '#C7D2FE',
-  background: '#F8FAFC',
+  brandPressed: '#6E1F4A',
+  brandSoft: '#F6E7EF',
+  brandSoftPressed: '#ECD0DF',
+  background: '#FAF7F9',
   surface: '#FFFFFF',
-  surfacePressed: '#F1F5F9',
-  text: '#0F172A',
-  textSecondary: '#475569',
-  border: '#E2E8F0',
-  borderStrong: '#64748B',
+  surfacePressed: '#F3ECF0',
+  text: '#1C1519',
+  textSecondary: '#6B5D65',
+  border: '#ECDFE6',
+  borderStrong: '#8A7A83',
   okay: '#047857',
   onOkay: '#FFFFFF',
   tight: '#FBBF24',
@@ -47,18 +47,18 @@ export const lightColors: ColorTokens = {
 };
 
 export const darkColors: ColorTokens = {
-  brand: '#A5B4FC',
-  onBrand: '#1E1B4B',
-  brandPressed: '#C7D2FE',
-  brandSoft: '#272547',
-  brandSoftPressed: '#312E81',
-  background: '#121212',
-  surface: '#1E1E1E',
-  surfacePressed: '#2A2A2A',
-  text: '#E2E8F0',
-  textSecondary: '#94A3B8',
-  border: '#334155',
-  borderStrong: '#64748B',
+  brand: '#F0A6CB',
+  onBrand: '#2A0D1D',
+  brandPressed: '#F6C6DE',
+  brandSoft: '#3A1F2E',
+  brandSoftPressed: '#4A2839',
+  background: '#141012',
+  surface: '#1F191C',
+  surfacePressed: '#2A2226',
+  text: '#F2E9EE',
+  textSecondary: '#B19FA9',
+  border: '#33272D',
+  borderStrong: '#7D6C75',
   okay: '#34D399',
   onOkay: '#020617',
   tight: '#FCD34D',

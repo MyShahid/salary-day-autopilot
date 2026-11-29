@@ -6,22 +6,22 @@ Tags: READ means checked in a named source. INFERRED means a design choice made 
 
 ## Colour tokens
 
-One brand colour (indigo), slate neutrals, three status colours. Light and dark mode, user can pick in Settings. READ (PLAN section 9 step 4; docs/PLAN.md:85)
+One brand colour (Berry plum, picked by Shahid 28 Nov in task 016, replaces indigo), plum-tinted neutrals, three status colours (unchanged). Light and dark mode, user can pick in Settings. READ (PLAN section 9 step 4; docs/PLAN.md:85)
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| brand | #3730A3 | #A5B4FC | Primary button fill, active tab, links, FAB |
-| on-brand | #FFFFFF | #1E1B4B | Text and icons on brand |
-| brand-pressed | #312E81 | #C7D2FE | Primary button pressed fill |
-| brand-soft | #E0E7FF | #272547 | Secondary button fill, selected type button |
-| brand-soft-pressed | #C7D2FE | #312E81 | Secondary button pressed fill |
-| background | #F8FAFC | #121212 | Screen background |
-| surface | #FFFFFF | #1E1E1E | Cards, list groups, sheets, tab bar |
-| surface-pressed | #F1F5F9 | #2A2A2A | List row pressed |
-| text | #0F172A | #E2E8F0 | Main text, money numbers |
-| text-secondary | #475569 | #94A3B8 | Reason lines, due dates, inactive tabs, labels |
-| border | #E2E8F0 | #334155 | Dividers only (decorative, no contrast rule) |
-| border-strong | #64748B | #64748B | Input outlines, sheet grab handle (UI, 3:1) |
+| brand | #8A2B5E | #F0A6CB | Primary button fill, active tab, links, FAB |
+| on-brand | #FFFFFF | #2A0D1D | Text and icons on brand |
+| brand-pressed | #6E1F4A | #F6C6DE | Primary button pressed fill |
+| brand-soft | #F6E7EF | #3A1F2E | Secondary button fill, selected type button |
+| brand-soft-pressed | #ECD0DF | #4A2839 | Secondary button pressed fill |
+| background | #FAF7F9 | #141012 | Screen background |
+| surface | #FFFFFF | #1F191C | Cards, list groups, sheets, tab bar |
+| surface-pressed | #F3ECF0 | #2A2226 | List row pressed |
+| text | #1C1519 | #F2E9EE | Main text, money numbers |
+| text-secondary | #6B5D65 | #B19FA9 | Reason lines, due dates, inactive tabs, labels |
+| border | #ECDFE6 | #33272D | Dividers only (decorative, no contrast rule) |
+| border-strong | #8A7A83 | #7D6C75 | Input outlines, sheet grab handle (UI, 3:1) |
 | okay | #047857 | #34D399 | Okay chip fill |
 | on-okay | #FFFFFF | #020617 | Text and icon on okay |
 | tight | #FBBF24 | #FCD34D | Tight chip fill |
@@ -32,32 +32,32 @@ One brand colour (indigo), slate neutrals, three status colours. Light and dark 
 
 Brand, neutrals and status hex values come from task 008. READ (design-research.md "Colour direction"). on-brand dark, brand-pressed, brand-soft, brand-soft-pressed, surface, surface-pressed, border, border-strong and scrim are picked in this task. INFERRED
 
-Dark rules: background #121212, not pure black. No saturated colours on dark surfaces, so dark mode uses the light tints. READ (design-research.md)
+Dark rules: background #141012 (was #121212), not pure black. No saturated colours on dark surfaces, so dark mode uses the light tints. READ (design-research.md)
 
 ### Contrast ratios
 
-Every ratio below was computed by a local Node script (WCAG 2.1 formula, no install). Text needs 4.5:1, UI parts need 3:1. All pass. READ (script output, see docs/reports/009-style-basics.md)
+Berry plum ratios recomputed 28 Nov (task 016) with the same WCAG 2.1 formula. Every ratio below was computed by a local Node script (WCAG 2.1 formula, no install). Text needs 4.5:1, UI parts need 3:1. All pass. READ (script output, see docs/reports/009-style-basics.md)
 
 | Pair | Light | Dark |
 |---|---|---|
-| text on background | 17.06:1 | 15.20:1 |
-| text on surface | 17.85:1 | 13.52:1 |
-| text on surface-pressed | 16.30:1 | 11.64:1 |
-| text-secondary on background | 7.24:1 | 7.31:1 |
-| text-secondary on surface | 7.58:1 | 6.50:1 |
-| text-secondary on surface-pressed | 6.92:1 | 5.60:1 |
-| text-secondary on brand-soft | 6.15:1 | not used |
-| brand text on background | 9.49:1 | 9.40:1 |
-| brand text on surface | 9.93:1 | 8.36:1 |
-| brand text on brand-soft | 8.06:1 | 7.31:1 |
-| brand text on brand-soft-pressed | 6.66:1 | 5.73:1 |
-| on-brand on brand | 9.93:1 | 8.02:1 |
-| on-brand on brand-pressed | 11.42:1 | 10.72:1 |
+| text on background | 16.86:1 | 15.88:1 |
+| text on surface | 17.94:1 | 14.55:1 |
+| text on surface-pressed | 15.43:1 | 13.03:1 |
+| text-secondary on background | 5.84:1 | 7.55:1 |
+| text-secondary on surface | 6.22:1 | 6.92:1 |
+| text-secondary on surface-pressed | 5.35:1 | 6.20:1 |
+| text-secondary on brand-soft | 5.21:1 | 5.94:1 |
+| brand text on background | 7.63:1 | 9.91:1 |
+| brand text on surface | 8.11:1 | 9.08:1 |
+| brand text on brand-soft | 6.80:1 | 7.79:1 |
+| brand text on brand-soft-pressed | 5.66:1 | 6.66:1 |
+| on-brand on brand | 8.11:1 | 9.39:1 |
+| on-brand on brand-pressed | 10.73:1 | 11.97:1 |
 | on-okay on okay | 5.48:1 | 10.49:1 |
 | on-tight on tight | 12.08:1 | 13.99:1 |
 | on-short on short | 6.47:1 | 7.29:1 |
-| short text on surface (errors) | 6.47:1 | 6.03:1 |
-| border-strong on surface (UI) | 4.76:1 | 3.50:1 |
+| short text on surface (errors) | 6.47:1 | 6.25:1 |
+| border-strong on surface (UI) | 4.04:1 | 3.52:1 |
 | border-strong on background (UI) | 4.55:1 | 3.94:1 |
 
 The border token is for dividers only (1.23:1 light, 1.61:1 dark). Never use it for an input outline or a button edge. INFERRED
