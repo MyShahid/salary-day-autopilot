@@ -55,10 +55,11 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 29 Nov: task 017 phone check (Shahid, Expo Go Android): tapping "Open sheet" on Style check does nothing. No sheet appears. Cause not known yet; Metro log and red screen status asked for. Task 017 not accepted. Retried after `npx expo start -c` and reload: still does not open. Debug log showed gorhom stuck in DISMISSING because Sheet called dismiss() before the first open; fixed with a shown guard, phone check again pending.
 - 29 Nov: task 017 phone check after the fix (Shahid, Expo Go Android): sheet opens, all 5 close ways work (Done, X, scrim tap, swipe down, Android back). Light and dark both work (Shahid, 29 Nov). Home and tabs not reported.
 - 29 Nov: task 017 accepted (@gorhom/bottom-sheet 5.2.14, Spendura Sheet component, Open sheet demo on Style check; dismiss-before-open bug found from gorhom logs and fixed). Audit: looks good with quick fixes, applied. Home and tabs with the sheet build not reported.
+- 29 Nov: task 018 accepted (engine check on Shahid's 28 Nov data: with floor 0 the engine matches Home's 1,324 / 224 / short 151; with default floor 3,000 it gives 1,500 a day and cuts Savings; 6,800 is "okay" not "tight"; 6 decisions for Shahid in docs/reports/018-engine-check-shahid-data.md). Audit: looks good.
 
 ## Next step
-1. Task 017 approved (29 Nov, Shahid): docs/tasks/017-bottom-sheet-setup.md (@gorhom/bottom-sheet, one Sheet component, proven on Style check in Expo Go). Order decided by Shahid 29 Nov: after 017, the engine check investigation, paise in the engine, paise on screen, then 018 and 019 (PLAN section 6).
-2. After the engine work: 018 engine runs in the app, 019 Salary late and Unpaid leave calendar sheets, then 014 API half with the Bills dev task.
+1. Task 018 approved (29 Nov): docs/tasks/018-engine-check-shahid-data.md (investigation: run today's engine on Shahid's 28 Nov data with balances 9,000 / 6,800 / 200 and compare with Home). Approved by Shahid 29 Nov (check only, not merged with fixes). Then paise in the engine (tests first), paise on screen (Shahid's order, 29 Nov, PLAN section 6).
+2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
 
