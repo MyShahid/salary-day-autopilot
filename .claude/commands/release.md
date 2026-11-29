@@ -1,10 +1,10 @@
 ---
-name: ship
-description: Push a batch of accepted Spendura work, only when Shahid asks. Run as /ship.
+name: release
+description: Push a batch of accepted Spendura work, only when Shahid asks. Run as /release.
 disable-model-invocation: true
 ---
 
-Only runs when Shahid types /ship. Never suggest shipping yourself.
+Only runs when Shahid types /release. Never suggest shipping yourself.
 
 1. List what is not pushed yet: `git fetch origin`, `git log origin/main..HEAD --oneline` (or against the branch's upstream). Every commit must belong to an accepted task. If a task is done-pending-audit or there are uncommitted changes, stop and report.
 2. Set those tasks' Status: shipped. Add one "Shipped" line to docs/PROJECT_STATE.md (date + task numbers). Commit locally: "Ship tasks NNN to NNN". Never push.

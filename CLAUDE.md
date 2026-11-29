@@ -49,12 +49,12 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 - Engine needs `Intl.DateTimeFormat` with `timeZone`. Hermes passed NumberFormat('en-IN') and DateTimeFormat with timeZone on Android (task 010). Other Intl calls the engine uses are still unchecked.
 
 ## Workflow
-- One task at a time: /next, then /do NNN, then /clear, then /audit NNN. /ship only when Shahid asks.
+- One task at a time: /next, then /do NNN, then /clear, then /audit NNN. /release only when Shahid asks.
 - Do only what the task file says. No refactors, no extra fixes. Put anything else under "Found, not fixed".
 - Tag every claim READ (checked) or INFERRED (guess). Never write "consistent with".
 - Output in short English. No em dashes. No long recaps.
 - Every idea, plan or decision Shahid gives in chat goes into docs/PLAN.md in the same turn, dated, before replying. Memory alone is not enough. A Claude suggestion Shahid has not confirmed goes under "Open", not as decided.
-- Only /next and /ship make local commits. Never push. Never suggest shipping.
+- Only /next and /release make local commits. Never push. Never suggest shipping.
 
 ## Safety
 - Never run the full test suite, a seed, prisma migrate reset/dev or db push without asking. Run single test files.

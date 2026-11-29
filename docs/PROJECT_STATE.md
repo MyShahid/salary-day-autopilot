@@ -16,7 +16,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - Business: free at launch, paid later. Core safe-to-spend free forever. Entitlement checks from day one.
 - MedaVida: written permission not needed (Shahid's call). Repo private. Re-read contract Sections 3 and 13 before public launch.
 - Work order: Survey, Design, Shahid approves, Development.
-- 20 Nov 2026: work moves into Claude CLI. Loop: /next, /do, /audit (fresh subagent), /ship. Reports live in docs/, not pasted into chat. All output in short English. Chat Claude only for phase gates and "do not push" audits.
+- 20 Nov 2026: work moves into Claude CLI. Loop: /next, /do, /audit (fresh subagent), /release (was /ship until 29 Nov; renamed because Claude Code has a built-in /ship). Reports live in docs/, not pasted into chat. All output in short English. Chat Claude only for phase gates and "do not push" audits.
 - 26 Nov 2026: target is salaried people only (side income yes, no gig worker mode). Money becomes exact to the paisa (whole paise Int) before Development. Full list of 26 Nov product decisions: docs/PLAN.md section 6.
 - 26 Nov 2026: every idea or decision from chat goes into docs/PLAN.md the same turn (rule in CLAUDE.md Workflow).
 
@@ -58,7 +58,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 29 Nov: task 018 accepted (engine check on Shahid's 28 Nov data: with floor 0 the engine matches Home's 1,324 / 224 / short 151; with default floor 3,000 it gives 1,500 a day and cuts Savings; 6,800 is "okay" not "tight"; 6 decisions for Shahid in docs/reports/018-engine-check-shahid-data.md). Audit: looks good.
 
 ## Next step
-1. Task 018 approved (29 Nov): docs/tasks/018-engine-check-shahid-data.md (investigation: run today's engine on Shahid's 28 Nov data with balances 9,000 / 6,800 / 200 and compare with Home). Approved by Shahid 29 Nov (check only, not merged with fixes). Then paise in the engine (tests first), paise on screen (Shahid's order, 29 Nov, PLAN section 6).
+1. Task 019 approved (29 Nov, Shahid): docs/tasks/019-engine-paise-format.md (paise part 1: `formatPaise` and `floorToRupees` in engine format.ts, tests first, additive). Then paise part 2 (engine money to whole paise, all tests; old web app may break, Shahid 29 Nov), then one engine rules task (no spending floor, tight rule, payday the day before, "Emergency money"), then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers).
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
@@ -66,5 +66,5 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 ## Open items for Shahid
 - [x] App in his own words (20 Nov): "Spendura tells salaried people in India how much they can safely spend today until their next salary. It plans rent, EMIs, bills and goals first, and explains every decision in plain words. I built it because my own salary used to run out before the month ended."
 - [ ] Hours per week: [X]
-- [ ] iPhone or Mac for iOS testing: [yes / no]
+- [x] iPhone or Mac for iOS testing: no, Android only (29 Nov)
 - [ ] Domain check and buy (spendura.app / .in)
