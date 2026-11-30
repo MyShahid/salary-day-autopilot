@@ -1,4 +1,4 @@
-import { buildSampleData } from "../../sample-data";
+import { buildSampleData } from "./sample-data";
 import { buildPlan } from "../plan";
 import { checkInvariant } from "../invariant";
 import type { Bucket, EngineEvent, EventType, Plan, PlanInput } from "../types";

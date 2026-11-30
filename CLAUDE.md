@@ -14,7 +14,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 - Auth: Clerk. DB: Neon PostgreSQL, AWS Singapore. API host must be in Singapore too.
 
 ## Commands
-- `npx vitest run <path>`: run one test file (the default way to test). Tests live in src/lib/engine/__tests__/.
+- `npx vitest run <path>`: run one test file (the default way to test). Tests live in packages/engine/src/__tests__/.
 - `npm run typecheck`: `tsc --noEmit`.
 - `npm run dev`: `next dev`.
 - `npm run build`: `prisma generate && next build`.
@@ -37,8 +37,8 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 - Build entitlement checks from day one (everything free at launch).
 
 ## Gotchas
-- Engine test fixtures.ts imports `../../sample-data`, which imports a Prisma type. Engine tests cannot move to packages/engine until fixed.
-- `engine/index.ts` is never imported. The app imports engine files directly.
+- Engine lives in packages/engine/src (task 022). Its test fixtures use their own Prisma-free copy of the sample rows (`__tests__/sample-data.ts`); src/lib/sample-data.ts is still used by web sign-up and scripts/create-demo.ts. The web app reaches the engine through the tsconfig path `@/lib/engine/*`.
+- `packages/engine/src/index.ts` is the package entry (`@spendura/engine`), but nothing imports it yet. The app imports engine files directly.
 - `checkInvariant` runs only in tests (via `fixtures.plan()`), never in production.
 - `DEFAULT_HOLIDAYS` is an exported mutable array.
 - Bill kind (rent, emi, card...) is guessed from the bill name by `inferKind` (`plan.ts:51`), but only when kind is unset. Renaming such a bill can change its priority.
