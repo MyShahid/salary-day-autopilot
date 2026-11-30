@@ -9,23 +9,19 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 - Tasks: docs/tasks/ | Reports: docs/reports/ | Audits: docs/audits/
 
 ## Stack
-- Today: Next.js 15.5 web app, React 19, TypeScript, Tailwind 4, Prisma 6.19, PostgreSQL, zod 4, Vitest.
+- Today: packages/engine (TypeScript money engine, Vitest tests), prisma/ schema and migrations (Prisma 6.19, PostgreSQL) kept for apps/api, apps/mobile (Expo). Root deps: @prisma/client, zod 4. Old Next.js web app deleted in task 023.
 - Target monorepo: apps/mobile (Expo), apps/api (Hono or Fastify + Prisma), apps/web (landing, privacy, delete-account), packages/engine (money engine), packages/shared (zod schemas, types).
 - Auth: Clerk. DB: Neon PostgreSQL, AWS Singapore. API host must be in Singapore too.
 
 ## Commands
 - `npx vitest run <path>`: run one test file (the default way to test). Tests live in packages/engine/src/__tests__/.
 - `npm run typecheck`: `tsc --noEmit`.
-- `npm run dev`: `next dev`.
-- `npm run build`: `prisma generate && next build`.
-- `npm run start`: `next start`.
-- `npm test`: `vitest run`, full suite (57 tests). Ask first.
+- `npm test`: `vitest run`, full suite (79 tests). Ask first.
 - `npm run db:migrate`: `prisma migrate dev`. Ask first.
 - `npm run db:deploy`: `prisma migrate deploy`. Ask first.
-- `npm run demo:create`: `tsx scripts/create-demo.ts`, writes a demo user to the DB. Ask first.
 - `postinstall` runs `prisma generate` on every install.
 - No lint script, no ESLint. No vitest config (defaults).
-- Env var names: `DATABASE_URL`, `SESSION_SECRET` (min 32 chars), `NODE_ENV`. See .env.example.
+- Env var names: `DATABASE_URL`, `NODE_ENV`. See .env.example. `SESSION_SECRET` there was for the deleted web login; auth is Clerk.
 
 ## Code rules
 - AI never calculates money. The engine does all maths. AI only parses input and explains output.
@@ -37,15 +33,15 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 - Build entitlement checks from day one (everything free at launch).
 
 ## Gotchas
-- Engine lives in packages/engine/src (task 022). Its test fixtures use their own Prisma-free copy of the sample rows (`__tests__/sample-data.ts`); src/lib/sample-data.ts is still used by web sign-up and scripts/create-demo.ts. The web app reaches the engine through the tsconfig path `@/lib/engine/*`.
-- `packages/engine/src/index.ts` is the package entry (`@spendura/engine`), but nothing imports it yet. The app imports engine files directly.
+- Engine lives in packages/engine/src (task 022). Its test fixtures use their own Prisma-free copy of the sample rows (`__tests__/sample-data.ts`), the only copy left.
+- `packages/engine/src/index.ts` is the package entry (`@spendura/engine`), but nothing imports the engine yet.
 - `checkInvariant` runs only in tests (via `fixtures.plan()`), never in production.
 - `DEFAULT_HOLIDAYS` is an exported mutable array.
 - Bill kind (rent, emi, card...) is guessed from the bill name by `inferKind` (`plan.ts:51`), but only when kind is unset. Renaming such a bill can change its priority.
 - Events link to bills and incomes only by `Event.note` text. No foreign key.
-- Logging `salary_received` clears `unpaidLeaveDays` and `nextSalaryDate`. Undo does not restore them (`plan-service.ts:154-159`).
-- Route handlers do no auth or validation. Services call `getCurrentUser()` and zod. `api/events/*` parse JSON directly, not via `http.ts`.
-- `todayInIndia` lives in `plan-service.ts` and settings code imports it from there.
+- Web app (deleted in task 023) cleared `unpaidLeaveDays` and `nextSalaryDate` on `salary_received`, and undo did not restore them. Decide undo behaviour when rebuilding in apps/api.
+- Web app route handlers did no auth or validation (services did). In apps/api, every route checks auth and zod itself.
+- `todayInIndia` was a web one-liner over the engine's `toIndiaDate` (`dates.ts`). Rebuild it in apps/api.
 - Engine needs `Intl.DateTimeFormat` with `timeZone`. Hermes passed NumberFormat('en-IN') and DateTimeFormat with timeZone on Android (task 010). Other Intl calls the engine uses are still unchecked.
 
 ## Workflow
