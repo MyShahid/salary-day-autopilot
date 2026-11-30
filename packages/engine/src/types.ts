@@ -19,6 +19,11 @@ export interface EngineProfile {
   unpaidLeaveDays?: number;
   /** When the next salary will actually arrive, if later than the normal pay date. */
   nextSalaryDate?: Date | ISODate | null;
+  /**
+   * For this late salary only: true keeps this cycle's goal money out of the hold for bills due
+   * before the salary ("Keep goal money"). Default false: the hold takes goal money after spending money.
+   */
+  lateSalaryKeepGoals?: boolean;
 }
 
 export interface EngineBill {

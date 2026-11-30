@@ -77,18 +77,18 @@ describe("Next salary plan", () => {
   });
 
   describe("Salary late: 6 Nov -> 12 Nov with bills due 10 Nov", () => {
-    it("partly paid from this month's spare money, with the exact gap warned", () => {
-      // 31 Oct, no balance date: this cycle has no spending money left (the Laptop goal took it) and ₹2,000 Emergency money.
+    it("fully paid from the goal money held this month, then Emergency money", () => {
+      // 31 Oct, no balance date: no spending money (the Laptop goal took it), so ₹4,000 of the Laptop goal is held, plus ₹2,000 Emergency money.
       const n = next(withProfile({ nextSalaryDate: "2026-11-12" }), "2026-10-31");
       expect(n).toMatchObject({ payDate: "2026-11-06", salaryDate: "2026-11-12", late: true, carryIn: 0 });
       expect(n.plan.decisions.filter((d) => d.from === "this_cycle").map((d) => d.sentence)).toEqual([
-        "Pay ₹2,000 of Money sent home (₹5,000, due 10 Nov) from this month's Emergency money, because your salary comes on 12 Nov.",
-        "₹6,000 due on 10 Nov but salary comes 12 Nov. You'll be ₹4,000 short for 2 days.",
+        "Pay Money sent home (₹5,000, due 10 Nov) from this month's spending money and Emergency money, because your salary comes on 12 Nov.",
+        "Pay Phone and internet (₹1,000, due 10 Nov) from this month's Emergency money, because your salary comes on 12 Nov.",
       ]);
-      expect(n.plan.warnings[0]).toBe("₹6,000 due on 10 Nov but salary comes 12 Nov. You'll be ₹4,000 short for 2 days.");
-      // ₹2,000 of Money sent home is already paid; the rest and the phone bill wait for the salary.
-      expect(bucket(n.plan, "Money sent home")).toMatchObject({ target: 300000, planned: 300000 });
-      expect(bucket(n.plan, "Phone and internet")).toMatchObject({ target: 100000, planned: 100000 });
+      expect(n.plan.warnings.some((w) => w.includes("short for"))).toBe(false);
+      // Both bills are paid from this month's money; nothing waits for the salary.
+      expect(bucket(n.plan, "Money sent home")).toMatchObject({ target: 0, planned: 0 });
+      expect(bucket(n.plan, "Phone and internet")).toMatchObject({ target: 0, planned: 0 });
       expect(n.plan.cycle.daysLeft).toBe(25); // spending starts when the salary lands on 12 Nov
     });
 

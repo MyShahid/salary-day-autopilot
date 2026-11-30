@@ -56,6 +56,7 @@ export interface CleanInput {
     balanceAsOf: { date: ISODate; at: number | null } | null;
     unpaidLeaveDays: number;
     nextSalaryDate: ISODate | null;
+    lateSalaryKeepGoals: boolean;
   };
   bills: CleanBill[];
   incomes: CleanIncome[];
@@ -159,6 +160,8 @@ export function cleanInput(raw: unknown): CleanInput {
     nextSalaryDate = date(p.nextSalaryDate);
     if (!nextSalaryDate) nextSalaryWarnings.push("The date your next salary arrives isn't valid, so the normal pay date is used.");
   }
+  // Anything but true means the default: the late-salary hold may take goal money.
+  const lateSalaryKeepGoals = p.lateSalaryKeepGoals === true;
 
   const bills: CleanBill[] = [];
   list(input.bills, "Bills", warnings).forEach((b, i) => {
@@ -261,7 +264,7 @@ export function cleanInput(raw: unknown): CleanInput {
     : DEFAULT_HOLIDAYS;
 
   return {
-    profile: { salaryAmount, payDay, currentBalance, balanceAsOf, unpaidLeaveDays, nextSalaryDate },
+    profile: { salaryAmount, payDay, currentBalance, balanceAsOf, unpaidLeaveDays, nextSalaryDate, lateSalaryKeepGoals },
     bills,
     incomes,
     goals,

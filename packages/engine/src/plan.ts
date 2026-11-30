@@ -503,17 +503,31 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     }
   }
 
-  // ---- Late next salary: keep spending money back for bills due before it lands -----------
+  // ---- Late next salary: keep money back for bills due before it lands -----------
+  // Spending money first. Emergency money stays where it is and pays next (next.ts). Goal money
+  // gives only what those two can't cover, latest deadline first, unless the user kept it.
   // Taken before expenses are drawn, so a logged expense can't use money promised to those bills.
+  const fromSpending = hold ? Math.min(spending.planned, hold.amount) : 0;
+  const goalTakes = new Map<Work, number>();
   if (hold) {
-    const take = Math.min(spending.planned, hold.amount);
-    if (take > 0) {
+    let need = profile.lateSalaryKeepGoals ? 0 : hold.amount - fromSpending - buffer.planned;
+    for (const g of [...goalBuckets].reverse()) {
+      const take = Math.min(g.planned, need);
+      if (take > 0) {
+        g.planned -= take;
+        need -= take;
+        goalTakes.set(g, take);
+      }
+    }
+    const fromGoals = [...goalTakes.values()].reduce((t, n) => t + n, 0);
+    if (fromSpending + fromGoals > 0) {
       const held = newBucket("hold", "Kept for bills before late salary", "hold", hold.amount);
-      held.planned = take;
-      spending.planned -= take;
+      held.planned = fromSpending + fromGoals;
+      spending.planned -= fromSpending;
       order.splice(order.indexOf(spending), 0, held);
     }
   }
+  const lateDate = hold ? fmt(hold.salaryDate) : "";
 
   // ---- What was set aside ----------------------------------------------------------
   for (const b of order) {
@@ -522,14 +536,38 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     else if (b.kind === "hold" && hold) {
       const names = joinWords([...new Set(hold.bills.map((x) => x.name))]);
       const dates = joinWords([...new Set(hold.bills.map((x) => fmt(x.dueDate)))]);
-      sentence =
-        b.planned >= b.target
-          ? `Kept ${rs(b.planned)} of this month's spending money for ${names} (due ${dates}), because your salary comes on ${fmt(hold.salaryDate)}.`
-          : `Kept ${rs(b.planned)} of this month's spending money towards the ${rs(b.target)} for ${names} (due ${dates}), because your salary comes on ${fmt(hold.salaryDate)}.`;
+      const fromGoals = b.planned - fromSpending;
+      if (fromGoals === 0) {
+        sentence =
+          b.planned >= b.target
+            ? `Kept ${rs(b.planned)} of this month's spending money for ${names} (due ${dates}), because your salary comes on ${lateDate}.`
+            : `Kept ${rs(b.planned)} of this month's spending money towards the ${rs(b.target)} for ${names} (due ${dates}), because your salary comes on ${lateDate}.`;
+      } else {
+        const goalNames = [...goalTakes.keys()].map((g) => g.name);
+        const parts = `${fromSpending > 0 ? `${rs(fromSpending)} of this month's spending money and ` : ""}${rs(fromGoals)} from your ${joinWords(goalNames)} goal${goalNames.length > 1 ? "s" : ""}`;
+        // Emergency money isn't moved, but it pays next (next.ts), so say what it covers.
+        const fromBuffer = Math.min(buffer.planned, b.target - b.planned);
+        const covered = b.planned + fromBuffer >= b.target;
+        const bufferWords = fromBuffer > 0 ? ` Your Emergency money pays ${covered ? `the other ${rs(fromBuffer)}` : `${rs(fromBuffer)} more`}.` : "";
+        sentence = covered
+          ? `Kept ${rs(b.planned)} for ${names} (due ${dates}), because your salary comes on ${lateDate}: ${parts}.${bufferWords}`
+          : `Kept ${rs(b.planned)} towards the ${rs(b.target)} for ${names} (due ${dates}), because your salary comes on ${lateDate}: ${parts}.${bufferWords}`;
+      }
     }
     else if (b.kind === "spending") sentence = `Left ${rs(b.planned)} as spending money until payday on ${fmt(cycle.end)}.`;
     else if (b.kind === "buffer") sentence = `Kept ${rs(b.planned)} as your Emergency money.`;
-    else if (b.kind === "goal") sentence = `Put ${rs(b.planned)} towards your ${b.name} goal.`;
+    else if (b.kind === "goal") {
+      const given = goalTakes.get(b) ?? 0;
+      sentence = `Put ${rs(b.planned)} towards your ${b.name} goal.`;
+      if (given > 0) {
+        sentence += ` ${rs(given)} less than planned, kept for bills before your late salary on ${lateDate}.`;
+        // Decisions need a positive amount, so a goal left with nothing is explained by the amount it gave.
+        if (b.planned === 0) {
+          reserveDecisions.push({ kind: "cut", amount: given, from: b.id, to: "hold", sentence });
+          continue;
+        }
+      }
+    }
     else if (b.kind === "living") {
       sentence = b.livingDays
         ? `Set aside ${rs(b.planned)} for ${b.name} for the ${b.livingDays} days until payday.`
