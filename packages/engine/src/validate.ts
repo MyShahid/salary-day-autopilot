@@ -6,7 +6,6 @@ import type { BillKind, EventType } from "./types";
 // bad values become safe defaults or are skipped, each with a plain-English warning.
 
 export const DEFAULT_EMERGENCY_BUFFER = 200000; // ₹2,000 in paise
-export const DEFAULT_SPENDING_FLOOR = 300000; // ₹3,000 in paise
 
 export interface CleanBill {
   id: string;
@@ -62,7 +61,7 @@ export interface CleanInput {
   incomes: CleanIncome[];
   goals: CleanGoal[];
   events: CleanEvent[];
-  settings: { emergencyBuffer: number; spendingFloor: number; holidays: Holiday[] };
+  settings: { emergencyBuffer: number; holidays: Holiday[] };
   warnings: string[];
   /** Problems with the next-salary fields; shown with the next salary plan only. */
   nextSalaryWarnings: string[];
@@ -252,9 +251,7 @@ export function cleanInput(raw: unknown): CleanInput {
 
   const s: Obj = isObj(input.settings) ? input.settings : {};
   const emergencyBuffer =
-    s.emergencyBuffer === undefined ? DEFAULT_EMERGENCY_BUFFER : money(s.emergencyBuffer, "The emergency buffer", warnings) ?? DEFAULT_EMERGENCY_BUFFER;
-  const spendingFloor =
-    s.spendingFloor === undefined ? DEFAULT_SPENDING_FLOOR : money(s.spendingFloor, "The spending floor", warnings) ?? DEFAULT_SPENDING_FLOOR;
+    s.emergencyBuffer === undefined ? DEFAULT_EMERGENCY_BUFFER : money(s.emergencyBuffer, "Emergency money", warnings) ?? DEFAULT_EMERGENCY_BUFFER;
   const holidays = Array.isArray(s.holidays)
     ? (s.holidays as unknown[]).filter(
         (h): h is Holiday =>
@@ -269,7 +266,7 @@ export function cleanInput(raw: unknown): CleanInput {
     incomes,
     goals,
     events,
-    settings: { emergencyBuffer, spendingFloor, holidays },
+    settings: { emergencyBuffer, holidays },
     warnings,
     nextSalaryWarnings,
   };

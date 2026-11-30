@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { EngineEvent, PlanInput } from "../types";
 import { arjun, bucket, ev, plan } from "./fixtures";
 
-// Arjun signs up on Sat 31 Oct 2026. October's salary came on Wed 7 Oct; the next is Mon 9 Nov.
+// Arjun signs up on Sat 31 Oct 2026. October's salary came on Wed 7 Oct; the next is Fri 6 Nov.
 const OCT_31 = "2026-10-31";
 
 function startingAt(currentBalance: number, balanceAsOf: string | Date, events: EngineEvent[] = []): PlanInput {
@@ -14,7 +14,7 @@ describe("Starting mid-cycle from today's balance", () => {
   it("sign-up on 31 Oct with ₹20,000: no overdue Oct bills, salary not double counted, rent and EMI reserved, exact shortfall + warning", () => {
     const p = plan(startingAt(2000000, OCT_31), OCT_31);
 
-    expect(p.cycle).toEqual({ start: "2026-10-07", end: "2026-11-09", daysLeft: 9 });
+    expect(p.cycle).toEqual({ start: "2026-10-07", end: "2026-11-06", daysLeft: 6 });
     expect(p.money).toMatchObject({ openingBalance: 2000000, salary: 0, salaryInBalance: true, available: 2000000 });
 
     // 10 Oct bills were due before the balance, so they're paid: not overdue, not reserved again.
@@ -35,17 +35,17 @@ describe("Starting mid-cycle from today's balance", () => {
     // Rent first, then EMI, from the ₹20,000. Rent + EMI = ₹21,000, so EMI is ₹1,000 short.
     expect(bucket(p, "Rent")).toMatchObject({ target: 1500000, planned: 1500000 });
     expect(bucket(p, "Bike EMI")).toMatchObject({ target: 600000, planned: 500000 });
-    // Groceries only for the 9 days left of a 33-day cycle: ceil(800000 × 9 / 33) = 218182 paise (₹2,181.82).
-    expect(bucket(p, "Groceries and commute")).toMatchObject({ target: 218182, planned: 0 });
+    // Groceries only for the 6 days left of a 30-day cycle: ceil(800000 × 6 / 30) = 160000 paise (₹1,600).
+    expect(bucket(p, "Groceries and commute")).toMatchObject({ target: 160000, planned: 0 });
     expect(bucket(p, "Bike insurance")).toMatchObject({ target: 96000, planned: 0 });
 
-    expect(p.shortfall).toBe(414182); // 100000 + 96000 + 218182
+    expect(p.shortfall).toBe(356000); // 100000 + 96000 + 160000
     expect(p.status).toBe("short");
-    expect(p.headline).toBe("Short by ₹4,141.82");
+    expect(p.headline).toBe("Short by ₹3,560");
     expect(p.warnings).toContain(
-      "You're ₹4,141.82 short before payday on 9 Nov: Bike EMI, Bike insurance and Groceries and commute aren't fully covered.",
+      "You're ₹3,560 short before payday on 6 Nov: Bike EMI, Bike insurance and Groceries and commute aren't fully covered.",
     );
-    expect(p.nextAction).toBe("Find ₹4,141.82 more before 5 Nov so Bike EMI can be paid in full.");
+    expect(p.nextAction).toBe("Find ₹3,560 more before 5 Nov so Bike EMI can be paid in full.");
     expect(p.safeToSpendToday).toBe(0);
   });
 
@@ -59,14 +59,14 @@ describe("Starting mid-cycle from today's balance", () => {
       "Money sent home": 0,
       "Phone and internet": 0,
       "Bike insurance": 96000,
-      "Groceries and commute": 218182,
-      "Emergency buffer": 200000,
+      "Groceries and commute": 160000,
+      "Emergency money": 200000,
       Laptop: 800000,
-      "Spending money": 585818,
+      "Spending money": 644000,
     });
     expect(p.shortfall).toBe(0);
     expect(p.status).toBe("okay");
-    expect(p.safeToSpendToday).toBe(65090); // floor(585818 / 9)
+    expect(p.safeToSpendToday).toBe(107333); // floor(644000 / 6)
   });
 
   it("roommate share due before the balance isn't listed as expected", () => {
@@ -112,7 +112,7 @@ describe("Starting mid-cycle from today's balance", () => {
   });
 
   it("a yearly bill due before the balance counts as paid and the next one is planned", () => {
-    // Cycle 8 Feb - 8 Mar 2027; insurance was due 15 Feb, before the balance on 20 Feb.
+    // Cycle 5 Feb - 5 Mar 2027; insurance was due 15 Feb, before the balance on 20 Feb.
     const p = plan(startingAt(4000000, "2027-02-20"), "2027-02-20");
     expect(p.upcomingBills.find((u) => u.name === "Bike insurance")).toBeUndefined();
     expect(p.decisions.some((d) => d.kind === "already_paid" && d.sentence.startsWith("Treated Bike insurance"))).toBe(true);
@@ -122,13 +122,13 @@ describe("Starting mid-cycle from today's balance", () => {
 
   it("a balance from before this cycle isn't counted, with a warning", () => {
     const p = plan(startingAt(2000000, OCT_31), "2026-11-15");
-    expect(p.cycle.start).toBe("2026-11-09");
+    expect(p.cycle.start).toBe("2026-11-06");
     expect(p.money).toMatchObject({ openingBalance: 0, salary: 4500000, salaryInBalance: false, available: 4500000 });
     expect(p.warnings.join(" ")).toContain("is from 31 Oct, before this pay cycle, so it wasn't counted");
   });
 
   it("a balance entered on payday plans the whole cycle", () => {
-    const p = plan(startingAt(4500000, "2026-11-09"), "2026-11-10");
+    const p = plan(startingAt(4500000, "2026-11-06"), "2026-11-10");
     expect(p.money.available).toBe(4500000);
     expect(bucket(p, "Groceries and commute").target).toBe(800000);
     expect(p.upcomingBills.map((u) => u.name)).toEqual(["Money sent home", "Phone and internet", "Rent", "Bike EMI"]);

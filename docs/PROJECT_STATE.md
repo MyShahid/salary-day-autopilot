@@ -24,7 +24,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - Cookie auth will not work for mobile.
 - Writes go through Server Actions.
 - Sign-up fills the account with fake sample data.
-- Holidays hardcoded. Buffer and spending floor fixed values.
+- Holidays hardcoded. Emergency money is a fixed value (spending floor removed in task 024).
 - No rate limiting. No CI.
 - No password reset or account deletion (INFERRED from grep).
 
@@ -62,9 +62,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 30 Nov: task 021 accepted (investigation: every web app feature, route, action, service, table and rule mapped to apps/mobile, apps/api, packages or drop; 12 gaps; delete-src checklist; found INTEGER paise cap, decided ₹1 crore cap). Audit: looks good.
 - 30 Nov: task 022 accepted (engine and its 7 test files moved to packages/engine with git mv, test copy of sample rows with no Prisma, @spendura/engine package.json, tsconfig alias keeps the web app compiling; plan 27/27, typecheck clean). Audit: looks good.
 - 30 Nov: task 023 accepted (old web app deleted: src/ 53 files, create-demo.ts, Next.js config and 10 deps; prisma/ and packages/ untouched; typecheck clean). Audit: looks good with quick fixes, applied (SESSION_SECRET line in CLAUDE.md).
+- 30 Nov: task 024 accepted (engine rules: no spending floor, tight = safe to spend below half a normal day, payday moves to the working day before, "Emergency money" wording; failing tests first; 7 files, 86 engine tests pass, typecheck clean). Audit: looks good with quick fixes, applied (CLAUDE.md test count, PROJECT_STATE floor line). Arjun's sample month now shows ₹0 and tight (expected).
 
 ## Next step
-1. Task 023 proposed (30 Nov): docs/tasks/023-delete-web-app-src.md (delete src/, create-demo.ts, Next.js config and deps; prisma/ stays at root; typecheck and 79 engine tests still pass). Then one engine rules task (no spending floor, tight rule, payday the day before, "Emergency money"), then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers). Also planned, order set later (30 Nov decisions): the ₹1 crore zod cap + paise DB columns task (apps/api work); the yearly "Set aside so far" column built together with the goal money prompt; save every salary or only in the due month; 336 / 365-day recharges; one-day-before reminders for every bill.
+1. Task 024 approved (30 Nov): docs/tasks/024-engine-no-floor-tight-rule.md (one engine rules task, Shahid 30 Nov "no split": no spending floor, tight = safe to spend below half a normal day, payday the working day before, "Emergency money" wording; failing tests first). Then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers). Also planned, order set later (30 Nov decisions): the ₹1 crore zod cap + paise DB columns task (apps/api work); the yearly "Set aside so far" column built together with the goal money prompt; save every salary or only in the due month; 336 / 365-day recharges; one-day-before reminders for every bill.
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).

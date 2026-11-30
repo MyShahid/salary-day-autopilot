@@ -87,7 +87,7 @@ export function isWorkingDay(date: ISODate, holidays: readonly Holiday[] = DEFAU
   return weekday !== 0 && weekday !== 6 && !isHoliday(date, holidays);
 }
 
-/** Pay day for the month, moved forward past weekends and holidays to the next working day. */
+/** Pay day for the month, moved back past weekends and holidays to the working day before. It can land in the month before. */
 export function actualPayDate(
   year: number,
   month: number,
@@ -96,7 +96,7 @@ export function actualPayDate(
 ): ISODate {
   let date = clampDueDate(year, month, payDay);
   // Bounded so a holiday list covering every day can't loop forever.
-  for (let i = 0; i < 31 && !isWorkingDay(date, holidays); i++) date = addDays(date, 1);
+  for (let i = 0; i < 31 && !isWorkingDay(date, holidays); i++) date = addDays(date, -1);
   return date;
 }
 
@@ -134,8 +134,9 @@ export function payCycle(
   holidays: readonly Holiday[] = DEFAULT_HOLIDAYS,
 ): { start: ISODate; end: ISODate; startYear: number; startMonth: number } {
   const { year, month } = yearMonthOf(today);
-  // A pay date pushed past a month end can land in the next month, so look back up to two months.
-  for (let k = 0; k >= -2; k--) {
+  // A pay date moved back can land in the month before, so next month's may already have come:
+  // try next month first, then this month and back.
+  for (let k = 1; k >= -2; k--) {
     const ym = addMonths(year, month, k);
     const start = actualPayDate(ym.year, ym.month, payDay, holidays);
     if (start <= today) {
@@ -143,6 +144,6 @@ export function payCycle(
       return { start, end: actualPayDate(next.year, next.month, payDay, holidays), startYear: ym.year, startMonth: ym.month };
     }
   }
-  // Unreachable: a pay date can only be pushed a few days, never two whole months.
+  // Unreachable: a pay date can only be moved a few days, never two whole months.
   throw new Error(`Could not find the pay cycle for ${today}.`);
 }

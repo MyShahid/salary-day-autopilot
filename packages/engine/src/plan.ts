@@ -59,7 +59,7 @@ function inferKind(bill: CleanBill): BillKind {
 
 function label(b: Bucket): string {
   if (b.kind === "spending") return "spending money";
-  if (b.kind === "buffer") return "your emergency buffer";
+  if (b.kind === "buffer") return "your Emergency money";
   if (b.kind === "goal") return `your ${b.name} goal`;
   return b.name;
 }
@@ -260,7 +260,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   const openingBalance = next ? Math.max(0, next.carryIn) : staleBalance ? 0 : profile.currentBalance;
   if (next) {
     decide(incomeDecisions, "count_income", openingBalance, "balance", "available",
-      `Carried over the ${rs(openingBalance)} left in this month's emergency buffer.`);
+      `Carried over the ${rs(openingBalance)} left in this month's Emergency money.`);
   } else if (staleBalance) {
     warnings.push(
       `Your balance of ${rs(profile.currentBalance)} is from ${fmt(balance!.date)}, before this pay cycle, so it wasn't counted. Update "Money in your account right now" in My details.`,
@@ -416,7 +416,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
 
   billBuckets.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.priority - b.priority);
 
-  const buffer = newBucket("buffer", "Emergency buffer", "buffer", settings.emergencyBuffer);
+  const buffer = newBucket("buffer", "Emergency money", "buffer", settings.emergencyBuffer);
 
   const goalBuckets: Work[] = [...clean.goals]
     .sort((a, b) => (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0))
@@ -429,7 +429,8 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
       return b;
     });
 
-  const spending = newBucket("spending", "Spending money", "spending", settings.spendingFloor);
+  // No spending floor: spending money is whatever is left after bills, Emergency money and goals.
+  const spending = newBucket("spending", "Spending money", "spending", 0);
   // Last month's shortfall is money already owed, so it comes before everything else.
   const carry = next && next.carryIn < 0 ? newBucket("carry", "Last month's shortfall", "carry", -next.carryIn) : null;
   const order: Work[] = [...(carry ? [carry] : []), ...billBuckets, buffer, ...goalBuckets, spending];
@@ -439,8 +440,6 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   let pool = baseline;
   for (const b of order) {
     if (b.kind === "spending") b.planned = pool;
-    // Goals only get money beyond the spending floor.
-    else if (b.kind === "goal") b.planned = Math.min(b.target, Math.max(0, pool - settings.spendingFloor));
     else b.planned = Math.min(b.target, pool);
     pool -= b.planned;
   }
@@ -529,7 +528,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
           : `Kept ${rs(b.planned)} of this month's spending money towards the ${rs(b.target)} for ${names} (due ${dates}), because your salary comes on ${fmt(hold.salaryDate)}.`;
     }
     else if (b.kind === "spending") sentence = `Left ${rs(b.planned)} as spending money until payday on ${fmt(cycle.end)}.`;
-    else if (b.kind === "buffer") sentence = `Kept ${rs(b.planned)} as your emergency buffer.`;
+    else if (b.kind === "buffer") sentence = `Kept ${rs(b.planned)} as your Emergency money.`;
     else if (b.kind === "goal") sentence = `Put ${rs(b.planned)} towards your ${b.name} goal.`;
     else if (b.kind === "living") {
       sentence = b.livingDays
@@ -630,8 +629,15 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   }
   upcomingBills.sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0));
 
+  // A normal day: the full salary minus every bill, goal money and Emergency money, spread over the cycle.
+  // Yearly bills count as one month's share. Tight is below half of that, or nothing to spend.
+  const billsPerMonth = clean.bills.reduce((t, b) => t + (b.frequency === "yearly" ? Math.ceil(b.amount / 12) : b.amount), 0);
+  const goalMoney = goalBuckets.reduce((t, b) => t + b.target, 0);
+  const normalDay = Math.floor(
+    Math.max(0, profile.salaryAmount - billsPerMonth - goalMoney - settings.emergencyBuffer) / daysBetween(cycle.start, cycle.end),
+  );
   const status: Plan["status"] =
-    shortfall > 0 ? "short" : buffer.left < buffer.target || spending.planned < settings.spendingFloor ? "tight" : "okay";
+    shortfall > 0 ? "short" : safeToSpendToday === 0 || safeToSpendToday * 2 < normalDay ? "tight" : "okay";
   const headline =
     status === "short"
       ? `Short by ${rs(shortfall)}`

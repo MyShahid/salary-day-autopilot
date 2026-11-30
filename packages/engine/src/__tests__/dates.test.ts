@@ -18,19 +18,19 @@ describe("clampDueDate", () => {
 });
 
 describe("actualPayDate", () => {
-  it("7th is a Saturday -> pay date is Monday 9th", () => {
-    expect(actualPayDate(2026, 11, 7)).toBe("2026-11-09");
+  it("7th is a Saturday -> pay date is Friday 6th, the working day before", () => {
+    expect(actualPayDate(2026, 11, 7)).toBe("2026-11-06");
   });
 
-  it("7th is a holiday -> next working day", () => {
-    // 7 Dec 2026 is a Monday; mark it as a holiday.
-    expect(actualPayDate(2026, 12, 7, [{ month: 12, day: 7 }])).toBe("2026-12-08");
-    expect(actualPayDate(2026, 12, 7, ["2026-12-07"])).toBe("2026-12-08");
+  it("7th is a holiday -> working day before", () => {
+    // 7 Dec 2026 is a Monday; mark it as a holiday. Sat 5 and Sun 6 are skipped too.
+    expect(actualPayDate(2026, 12, 7, [{ month: 12, day: 7 }])).toBe("2026-12-04");
+    expect(actualPayDate(2026, 12, 7, ["2026-12-07"])).toBe("2026-12-04");
   });
 
-  it("Pongal on a Friday rolls over the weekend to Monday", () => {
+  it("Pongal on a Friday moves back to Thursday", () => {
     // 15 Jan 2027 is a Friday and Pongal is in the default list.
-    expect(actualPayDate(2027, 1, 15)).toBe("2027-01-18");
+    expect(actualPayDate(2027, 1, 15)).toBe("2027-01-14");
   });
 
   it("a working day stays put", () => {
@@ -49,18 +49,18 @@ describe("India timezone", () => {
   });
 
   it("pay cycle starts on payday in India time", () => {
-    // Just after midnight IST on Mon 9 Nov is already payday.
-    const onPayday = payCycle(toIndiaDate(new Date("2026-11-08T19:00:00Z"))!, 7);
-    expect(onPayday).toMatchObject({ start: "2026-11-09", end: "2026-12-07" });
-    // 23:30 IST on Sun 8 Nov is still the previous cycle.
-    const before = payCycle(toIndiaDate(new Date("2026-11-08T18:00:00Z"))!, 7);
-    expect(before).toMatchObject({ start: "2026-10-07", end: "2026-11-09" });
+    // Just after midnight IST on Fri 6 Nov is already payday.
+    const onPayday = payCycle(toIndiaDate(new Date("2026-11-05T19:00:00Z"))!, 7);
+    expect(onPayday).toMatchObject({ start: "2026-11-06", end: "2026-12-07" });
+    // 23:30 IST on Thu 5 Nov is still the previous cycle.
+    const before = payCycle(toIndiaDate(new Date("2026-11-05T18:00:00Z"))!, 7);
+    expect(before).toMatchObject({ start: "2026-10-07", end: "2026-11-06" });
   });
 
-  it("a pay date pushed into next month still finds the right cycle", () => {
-    // Pay day 31: 31 Oct 2026 is a Saturday, so October's salary arrives Mon 2 Nov.
-    expect(payCycle("2026-11-01", 31)).toMatchObject({ start: "2026-09-30", end: "2026-11-02" });
-    expect(payCycle("2026-11-02", 31)).toMatchObject({ start: "2026-11-02", end: "2026-11-30" });
+  it("a month-end pay date on a weekend moves back inside its own month", () => {
+    // Pay day 31: 31 Oct 2026 is a Saturday, so October's salary arrives Fri 30 Oct.
+    expect(payCycle("2026-10-29", 31)).toMatchObject({ start: "2026-09-30", end: "2026-10-30" });
+    expect(payCycle("2026-11-01", 31)).toMatchObject({ start: "2026-10-30", end: "2026-11-30" });
   });
 });
 

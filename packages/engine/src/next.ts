@@ -36,7 +36,7 @@ export function buildNextSalaryPlan(input: PlanInput, today: Date | ISODate): Ne
       uncovered += u.amount - covered;
       if (covered > 0) {
         prepaid.set(u.billId, (prepaid.get(u.billId) ?? 0) + covered);
-        const sources = [fromSpending > 0 ? "spending money" : "", fromBuffer > 0 ? "emergency buffer" : ""].filter(Boolean).join(" and ");
+        const sources = [fromSpending > 0 ? "spending money" : "", fromBuffer > 0 ? "Emergency money" : ""].filter(Boolean).join(" and ");
         leadDecisions.push({
           kind: "cover_expense",
           amount: covered,

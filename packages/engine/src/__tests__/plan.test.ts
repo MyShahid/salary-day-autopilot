@@ -5,14 +5,14 @@ import type { PlanInput } from "../types";
 import { arjun, bucket, ev, plan } from "./fixtures";
 
 // All money is whole paise: ₹45,000 is 4500000.
-// Arjun is paid on the 7th. 7 Nov 2026 is a Saturday, so this cycle runs Mon 9 Nov -> Mon 7 Dec.
+// Arjun is paid on the 7th. 7 Nov 2026 is a Saturday, so this cycle runs Fri 6 Nov -> Mon 7 Dec.
 const NOV_10 = "2026-11-10";
 
 describe("Arjun's normal month", () => {
   const p = plan(arjun(), NOV_10);
 
-  it("all bills reserved, numbers add up, safe-to-spend is a sensible positive number", () => {
-    expect(p.cycle).toEqual({ start: "2026-11-09", end: "2026-12-07", daysLeft: 27 });
+  it("all bills reserved, numbers add up, the Laptop goal takes what is left", () => {
+    expect(p.cycle).toEqual({ start: "2026-11-06", end: "2026-12-07", daysLeft: 27 });
     expect(p.money.available).toBe(4500000);
 
     const planned = Object.fromEntries(p.buckets.map((b) => [b.name, b.planned]));
@@ -24,9 +24,9 @@ describe("Arjun's normal month", () => {
       "Credit card": 0,
       "Bike insurance": 120000,
       "Groceries and commute": 800000,
-      "Emergency buffer": 200000,
-      Laptop: 380000,
-      "Spending money": 300000,
+      "Emergency money": 200000,
+      Laptop: 680000,
+      "Spending money": 0,
     });
     expect(p.buckets.reduce((t, b) => t + b.planned, 0)).toBe(4500000);
 
@@ -40,10 +40,10 @@ describe("Arjun's normal month", () => {
       ["Bike EMI", "2026-12-05", true],
     ]);
 
-    expect(p.safeToSpendToday).toBe(11111); // floor(300000 / 27) paise = ₹111.11
+    expect(p.safeToSpendToday).toBe(0); // no spending floor: the Laptop goal (₹9,600 needed) takes the last ₹6,800
     expect(p.shortfall).toBe(0);
-    expect(p.status).toBe("okay");
-    expect(p.headline).toBe("You're okay this month");
+    expect(p.status).toBe("tight");
+    expect(p.headline).toBe("Tight this month: ₹0 to spend until payday");
     expect(p.nextAction).toBe("Next bill: Money sent home, ₹5,000 on 10 Nov. The money is set aside.");
     expect(p.decisions.find((d) => d.to === "bill:b1")?.sentence).toBe("Set aside ₹15,000 for Rent, due 1 Dec.");
   });
@@ -58,10 +58,10 @@ describe("Money in paise", () => {
     expect(p.decisions.find((d) => d.to === "bill:b4")?.sentence).toBe("Set aside ₹706.82 for Phone and internet, due 10 Nov.");
   });
 
-  it("the emergency buffer is ₹2,000 (200000 paise) when none is given", () => {
+  it("Emergency money is ₹2,000 (200000 paise) when none is given", () => {
     const p = plan(arjun(), NOV_10);
-    expect(bucket(p, "Emergency buffer").target).toBe(200000);
-    expect(p.decisions.find((d) => d.to === "buffer")?.sentence).toBe("Kept ₹2,000 as your emergency buffer.");
+    expect(bucket(p, "Emergency money").target).toBe(200000);
+    expect(p.decisions.find((d) => d.to === "buffer")?.sentence).toBe("Kept ₹2,000 as your Emergency money.");
   });
 
   it("a non-integer amount is rounded to the nearest paisa, with the warning in paise", () => {
@@ -80,18 +80,17 @@ describe("Salary ₹8,000 short", () => {
     expect(p.money.available).toBe(3700000);
     expect(bucket(p, "Spending money").planned).toBe(0);
     expect(bucket(p, "Laptop").planned).toBe(0);
-    expect(bucket(p, "Emergency buffer").planned).toBe(80000);
+    expect(bucket(p, "Emergency money").planned).toBe(80000);
     expect(bucket(p, "Groceries and commute").planned).toBe(800000);
     expect(bucket(p, "Rent").planned).toBe(1500000);
     expect(bucket(p, "Bike EMI").planned).toBe(600000);
 
     const cuts = p.decisions.filter((d) => d.kind === "cut");
     expect(cuts.map((d) => [d.from, d.amount])).toEqual([
-      ["spending", 300000],
-      ["goal:g1", 380000],
+      ["goal:g1", 680000],
       ["buffer", 120000],
     ]);
-    expect(cuts[0].sentence).toBe("Moved ₹3,000 from spending money to Rent because your salary was ₹8,000 short.");
+    expect(cuts[0].sentence).toBe("Moved ₹6,800 from your Laptop goal to Rent because your salary was ₹8,000 short.");
     expect(cuts.every((d) => d.sentence.includes("₹8,000"))).toBe(true);
 
     expect(p.shortfall).toBe(0);
@@ -117,7 +116,7 @@ describe("Bill due on the 31st", () => {
 });
 
 describe("Emergency bigger than spare money", () => {
-  // Groceries already bought and the 10th's bills paid, so spare money is spending 3,000 + buffer 2,000 + goal 3,800.
+  // Groceries already bought and the 10th's bills paid, so spare money is Emergency money 2,000 + goal 6,800.
   const p = plan(
     arjun([
       ev("bill_paid", 800000, "2026-11-09", "Groceries and commute"),
@@ -137,11 +136,11 @@ describe("Emergency bigger than spare money", () => {
     expect(bucket(p, "Rent")).toMatchObject({ planned: 1500000, spent: 0, left: 1500000 });
     expect(bucket(p, "Bike EMI")).toMatchObject({ planned: 600000, spent: 0, left: 600000 });
     expect(bucket(p, "Spending money").left).toBe(0);
-    expect(bucket(p, "Emergency buffer").left).toBe(0);
+    expect(bucket(p, "Emergency money").left).toBe(0);
     expect(bucket(p, "Laptop").left).toBe(0);
 
     const covers = p.decisions.filter((d) => d.kind === "cover_expense").map((d) => [d.from, d.amount]);
-    expect(covers).toEqual([["spending", 300000], ["buffer", 200000], ["goal:g1", 380000]]);
+    expect(covers).toEqual([["buffer", 200000], ["goal:g1", 680000]]);
 
     const warning = p.warnings.find((w) => w.includes("₹3,200"));
     expect(warning).toContain("Rent and Bike EMI money was not touched.");
@@ -165,7 +164,7 @@ describe("Roommate share (unreliable income)", () => {
     expect(p.money.income).toBe(300000);
     expect(p.money.available).toBe(4800000);
     expect(p.expectedNotCounted).toEqual([]);
-    expect(bucket(p, "Laptop").planned).toBe(680000);
+    expect(bucket(p, "Laptop").planned).toBe(960000);
   });
 });
 
@@ -184,8 +183,8 @@ describe("Credit card", () => {
     expect(bucket(p, "Credit card")).toMatchObject({ target: 450000, planned: 450000 });
     expect(p.upcomingBills).toContainEqual(expect.objectContaining({ name: "Credit card", amount: 450000, dueDate: "2026-11-22", reserved: true }));
     // Card money comes ahead of goals and spending.
-    expect(bucket(p, "Laptop").planned).toBe(0);
-    expect(bucket(p, "Spending money").planned).toBe(230000);
+    expect(bucket(p, "Laptop").planned).toBe(230000);
+    expect(bucket(p, "Spending money").planned).toBe(0);
   });
 
   it("paying the card this cycle counts as spent; newer spends are still owed", () => {
@@ -204,14 +203,14 @@ describe("Credit card", () => {
 
 describe("Yearly bike insurance", () => {
   it("insurance set-aside in an off month is amount / months left", () => {
-    // From the 9 Nov cycle, paydays before 15 Feb: 9 Nov, 7 Dec, 7 Jan, 8 Feb = 4.
+    // From the 6 Nov cycle, paydays before 15 Feb: 6 Nov, 7 Dec, 7 Jan, 5 Feb = 4.
     const nov = plan(arjun(), NOV_10);
     expect(bucket(nov, "Bike insurance").planned).toBe(120000);
     expect(nov.decisions.find((d) => d.to === "bill:b7")?.sentence).toBe(
       "Set aside ₹1,200 towards Bike insurance (₹4,800 due 15 Feb 2027, split over 4 paydays).",
     );
 
-    // From the 7 Dec cycle: 7 Dec, 7 Jan, 8 Feb = 3.
+    // From the 7 Dec cycle: 7 Dec, 7 Jan, 5 Feb = 3.
     expect(bucket(plan(arjun(), "2026-12-10"), "Bike insurance").planned).toBe(160000);
   });
 
@@ -244,10 +243,10 @@ describe("Yearly bike insurance", () => {
 
 describe("Laptop goal", () => {
   it("laptop goal not on track gives the right ₹ per month", () => {
-    // ₹48,000 to go; paydays before 1 Apr 2027: 9 Nov, 7 Dec, 7 Jan, 8 Feb, 8 Mar = 5.
+    // ₹48,000 to go; paydays before 1 Apr 2027: 6 Nov, 7 Dec, 7 Jan, 5 Feb, 5 Mar = 5.
     const [laptop] = plan(arjun(), NOV_10).goalStatus;
-    expect(laptop).toMatchObject({ name: "Laptop", remaining: 4800000, monthsLeft: 5, neededPerMonth: 960000, canSpare: 380000, onTrack: false });
-    expect(laptop.text).toBe("needs ₹9,600/month, you can spare ₹3,800");
+    expect(laptop).toMatchObject({ name: "Laptop", remaining: 4800000, monthsLeft: 5, neededPerMonth: 960000, canSpare: 680000, onTrack: false });
+    expect(laptop.text).toBe("needs ₹9,600/month, you can spare ₹6,800");
   });
 
   it("a goal that fits is on track", () => {
@@ -264,8 +263,9 @@ describe("Bonus income", () => {
     const normal = plan(arjun(), "2026-11-13");
     const bonus = plan(arjun([ev("income_received", 500000, "2026-11-12", "Diwali bonus")]), "2026-11-13");
     expect(bonus.money.available).toBe(normal.money.available + 500000);
-    expect(bucket(bonus, "Laptop").planned).toBe(bucket(normal, "Laptop").planned + 500000);
-    expect(bucket(bonus, "Spending money").planned).toBe(bucket(normal, "Spending money").planned);
+    // The Laptop goal fills to its ₹9,600 first (₹2,800 more), then the other ₹2,200 is spending money.
+    expect(bucket(bonus, "Laptop").planned).toBe(bucket(normal, "Laptop").planned + 280000);
+    expect(bucket(bonus, "Spending money").planned).toBe(bucket(normal, "Spending money").planned + 220000);
   });
 
   it("when salary is short, a bonus refills the buffer and goal, not spending", () => {
@@ -274,8 +274,8 @@ describe("Bonus income", () => {
       arjun([ev("salary_received", 3700000, "2026-11-09"), ev("income_received", 500000, "2026-11-12", "Diwali bonus")]),
       "2026-11-13",
     );
-    expect([bucket(short, "Emergency buffer").planned, bucket(short, "Laptop").planned]).toEqual([80000, 0]);
-    expect([bucket(withBonus, "Emergency buffer").planned, bucket(withBonus, "Laptop").planned]).toEqual([200000, 380000]);
+    expect([bucket(short, "Emergency money").planned, bucket(short, "Laptop").planned]).toEqual([80000, 0]);
+    expect([bucket(withBonus, "Emergency money").planned, bucket(withBonus, "Laptop").planned]).toEqual([200000, 380000]);
     expect(bucket(withBonus, "Spending money").planned).toBe(0);
   });
 });
@@ -311,7 +311,7 @@ describe("Invalid inputs", () => {
 
     const day32 = plan({ ...base(), profile: { salaryAmount: 4500000, payDay: 32, currentBalance: 0 } }, NOV_10);
     expect(day32.warnings.join(" ")).toMatch(/Using 31/);
-    expect(day32.cycle).toMatchObject({ start: "2026-11-02", end: "2026-11-30" }); // 31 Oct is a Saturday -> Mon 2 Nov
+    expect(day32.cycle).toMatchObject({ start: "2026-10-30", end: "2026-11-30" }); // 31 Oct is a Saturday -> Fri 30 Oct
 
     const messy = plan(
       {

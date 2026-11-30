@@ -19,7 +19,7 @@ const planned = (n: NextSalaryPlan) => Object.fromEntries(n.plan.buckets.map((b)
 
 describe("Next salary plan", () => {
   it("Arjun's next cycle: all bills funded and it adds up", () => {
-    // Today 10 Nov: this cycle is 9 Nov - 7 Dec, so the next salary is Mon 7 Dec and runs to 7 Jan.
+    // Today 10 Nov: this cycle is 6 Nov - 7 Dec, so the next salary is Mon 7 Dec and runs to 7 Jan.
     const n = next(arjun(), "2026-11-10");
     expect(n).toMatchObject({ payDate: "2026-12-07", salaryDate: "2026-12-07", late: false, expectedSalary: 4500000, carryIn: 200000 });
     expect(n.plan.cycle).toEqual({ start: "2026-12-07", end: "2027-01-07", daysLeft: 31 });
@@ -34,9 +34,9 @@ describe("Next salary plan", () => {
       // This cycle set aside ₹1,200, so ₹3,600 is left over 3 paydays.
       "Bike insurance": 120000,
       "Groceries and commute": 800000, // full cycle, no proration
-      "Emergency buffer": 200000,
-      Laptop: 580000,
-      "Spending money": 300000,
+      "Emergency money": 200000,
+      Laptop: 880000,
+      "Spending money": 0,
     });
     expect(n.plan.upcomingBills.every((u) => u.reserved)).toBe(true);
     expect(n.plan.upcomingBills.map((u) => [u.name, u.dueDate])).toEqual([
@@ -46,13 +46,13 @@ describe("Next salary plan", () => {
       ["Bike EMI", "2027-01-05"],
     ]);
     expect(n.plan.shortfall).toBe(0);
-    expect(n.plan.safeToSpendToday).toBe(9677); // floor(300000 / 31)
-    // Saved 12,000 + this cycle's 3,800 = 15,800; 44,200 to go over 4 paydays.
-    expect(n.plan.goalStatus[0].text).toBe("needs ₹11,050/month, you can spare ₹5,800");
-    expect(n.plan.decisions[0].sentence).toBe("Carried over the ₹2,000 left in this month's emergency buffer.");
+    expect(n.plan.safeToSpendToday).toBe(0); // no spending floor: the Laptop goal takes the last ₹8,800
+    // Saved 12,000 + this cycle's 6,800 = 18,800; 41,200 to go over 4 paydays.
+    expect(n.plan.goalStatus[0].text).toBe("needs ₹10,300/month, you can spare ₹8,800");
+    expect(n.plan.decisions[0].sentence).toBe("Carried over the ₹2,000 left in this month's Emergency money.");
   });
 
-  it("3 unpaid leave days -> ₹4,500 less, spending cut first, rent and EMI untouched", () => {
+  it("3 unpaid leave days -> ₹4,500 less, the Laptop goal cut first, rent and EMI untouched", () => {
     const n = next(withProfile({ unpaidLeaveDays: 3 }), "2026-11-10");
     expect(n).toMatchObject({ leaveCut: 450000, expectedSalary: 4050000 });
     expect(n.plan.money.available).toBe(4250000);
@@ -63,8 +63,7 @@ describe("Next salary plan", () => {
 
     const cuts = n.plan.decisions.filter((d) => d.kind === "cut").map((d) => d.sentence);
     expect(cuts).toEqual([
-      "Your salary will be ₹4,500 less because of 3 unpaid leave days, so I cut ₹3,000 from spending money first.",
-      "Moved ₹1,500 from your Laptop goal to Rent because of 3 unpaid leave days.",
+      "Your salary will be ₹4,500 less because of 3 unpaid leave days, so I cut ₹4,500 from your Laptop goal first.",
     ]);
     // This month's plan isn't touched by leave on the next salary.
     expect(buildPlan(withProfile({ unpaidLeaveDays: 3 }), "2026-11-10").money.available).toBe(4500000);
@@ -77,18 +76,18 @@ describe("Next salary plan", () => {
     expect(n.plan.decisions.find((d) => d.kind === "cut")?.sentence).toContain("Your salary will be ₹1,500.03 less");
   });
 
-  describe("Salary late: 9 Nov -> 12 Nov with bills due 10 Nov", () => {
+  describe("Salary late: 6 Nov -> 12 Nov with bills due 10 Nov", () => {
     it("partly paid from this month's spare money, with the exact gap warned", () => {
-      // 31 Oct, no balance date: this cycle has ₹3,000 spending money and the ₹2,000 buffer left.
+      // 31 Oct, no balance date: this cycle has no spending money left (the Laptop goal took it) and ₹2,000 Emergency money.
       const n = next(withProfile({ nextSalaryDate: "2026-11-12" }), "2026-10-31");
-      expect(n).toMatchObject({ payDate: "2026-11-09", salaryDate: "2026-11-12", late: true, carryIn: 0 });
+      expect(n).toMatchObject({ payDate: "2026-11-06", salaryDate: "2026-11-12", late: true, carryIn: 0 });
       expect(n.plan.decisions.filter((d) => d.from === "this_cycle").map((d) => d.sentence)).toEqual([
-        "Pay Money sent home (₹5,000, due 10 Nov) from this month's spending money and emergency buffer, because your salary comes on 12 Nov.",
-        "₹6,000 due on 10 Nov but salary comes 12 Nov. You'll be ₹1,000 short for 2 days.",
+        "Pay ₹2,000 of Money sent home (₹5,000, due 10 Nov) from this month's Emergency money, because your salary comes on 12 Nov.",
+        "₹6,000 due on 10 Nov but salary comes 12 Nov. You'll be ₹4,000 short for 2 days.",
       ]);
-      expect(n.plan.warnings[0]).toBe("₹6,000 due on 10 Nov but salary comes 12 Nov. You'll be ₹1,000 short for 2 days.");
-      // Money sent home is already paid; the phone bill waits for the salary.
-      expect(bucket(n.plan, "Money sent home")).toMatchObject({ target: 0, planned: 0 });
+      expect(n.plan.warnings[0]).toBe("₹6,000 due on 10 Nov but salary comes 12 Nov. You'll be ₹4,000 short for 2 days.");
+      // ₹2,000 of Money sent home is already paid; the rest and the phone bill wait for the salary.
+      expect(bucket(n.plan, "Money sent home")).toMatchObject({ target: 300000, planned: 300000 });
       expect(bucket(n.plan, "Phone and internet")).toMatchObject({ target: 100000, planned: 100000 });
       expect(n.plan.cycle.daysLeft).toBe(25); // spending starts when the salary lands on 12 Nov
     });
@@ -99,9 +98,9 @@ describe("Next salary plan", () => {
       expect(n.plan.warnings.some((w) => w.includes("short for"))).toBe(false);
       expect(n.plan.decisions.filter((d) => d.from === "this_cycle").map((d) => d.sentence)).toEqual([
         "Pay Money sent home (₹5,000, due 10 Nov) from this month's spending money, because your salary comes on 12 Nov.",
-        "Pay Phone and internet (₹1,000, due 10 Nov) from this month's spending money and emergency buffer, because your salary comes on 12 Nov.",
+        "Pay Phone and internet (₹1,000, due 10 Nov) from this month's spending money, because your salary comes on 12 Nov.",
       ]);
-      expect(n.carryIn).toBe(185818); // 200000 buffer - 14182 used for the phone bill
+      expect(n.carryIn).toBe(200000); // ₹6,440 spending money covers both bills, Emergency money untouched
     });
 
     it("nothing spare this month -> the whole amount is short", () => {
@@ -111,25 +110,25 @@ describe("Next salary plan", () => {
     });
 
     it("a 'late' date on or before the normal pay date changes nothing", () => {
-      const n = next(withProfile({ nextSalaryDate: "2026-11-09" }), "2026-10-31");
+      const n = next(withProfile({ nextSalaryDate: "2026-11-06" }), "2026-10-31");
       expect(n.late).toBe(false);
       expect(n.plan.decisions.some((d) => d.from === "this_cycle")).toBe(false);
     });
   });
 
-  it("this cycle short by ₹4,141.82 -> next plan starts with that deduction", () => {
+  it("this cycle short by ₹3,560 -> next plan starts with that deduction", () => {
     const input = withProfile({ currentBalance: 2000000, balanceAsOf: "2026-10-31" });
-    expect(buildPlan(input, "2026-10-31").shortfall).toBe(414182);
+    expect(buildPlan(input, "2026-10-31").shortfall).toBe(356000);
 
     const n = next(input, "2026-10-31");
-    expect(n.carryIn).toBe(-414182);
-    expect(n.plan.decisions[0]).toMatchObject({ kind: "reserve", amount: 414182, sentence: "₹4,141.82 of this salary covers last month's shortfall." });
-    expect(n.plan.buckets[0]).toMatchObject({ name: "Last month's shortfall", planned: 414182, target: 414182 });
+    expect(n.carryIn).toBe(-356000);
+    expect(n.plan.decisions[0]).toMatchObject({ kind: "reserve", amount: 356000, sentence: "₹3,560 of this salary covers last month's shortfall." });
+    expect(n.plan.buckets[0]).toMatchObject({ name: "Last month's shortfall", planned: 356000, target: 356000 });
     expect(n.plan.money).toMatchObject({ openingBalance: 0, salary: 4500000, available: 4500000 });
     expect(bucket(n.plan, "Rent").planned).toBe(1500000);
     expect(bucket(n.plan, "Bike EMI").planned).toBe(600000);
     expect(bucket(n.plan, "Groceries and commute").planned).toBe(800000);
-    expect(bucket(n.plan, "Spending money").planned).toBe(289818);
+    expect(bucket(n.plan, "Spending money").planned).toBe(0);
     expect(n.plan.shortfall).toBe(0);
   });
 
@@ -138,8 +137,8 @@ describe("Next salary plan", () => {
       ...arjun(),
       bills: [{ id: "gym", name: "Gym", amount: 100000, dueDay: 31, frequency: "monthly", priority: 1, isVariable: false }],
     };
-    const n2027 = next(gym, "2027-01-20"); // next cycle: 8 Feb - 8 Mar 2027
-    expect(n2027.plan.cycle.start).toBe("2027-02-08");
+    const n2027 = next(gym, "2027-01-20"); // next cycle: 5 Feb - 5 Mar 2027
+    expect(n2027.plan.cycle.start).toBe("2027-02-05");
     expect(n2027.plan.upcomingBills).toEqual([expect.objectContaining({ name: "Gym", dueDate: "2027-02-28" })]);
     const n2028 = next(gym, "2028-01-20"); // next cycle: 7 Feb - 7 Mar 2028
     expect(n2028.plan.upcomingBills).toEqual([expect.objectContaining({ name: "Gym", dueDate: "2028-02-29" })]);

@@ -68,8 +68,6 @@ export interface EngineEvent {
 
 export interface EngineSettings {
   emergencyBuffer?: number;
-  /** Spending money kept back before anything goes to goals. */
-  spendingFloor?: number;
   holidays?: Holiday[];
 }
 
