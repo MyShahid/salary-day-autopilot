@@ -82,7 +82,7 @@ describe("Next salary plan", () => {
       const n = next(withProfile({ nextSalaryDate: "2026-11-12" }), "2026-10-31");
       expect(n).toMatchObject({ payDate: "2026-11-06", salaryDate: "2026-11-12", late: true, carryIn: 0 });
       expect(n.plan.decisions.filter((d) => d.from === "this_cycle").map((d) => d.sentence)).toEqual([
-        "Pay Money sent home (₹5,000, due 10 Nov) from this month's spending money and Emergency money, because your salary comes on 12 Nov.",
+        "Pay Money sent home (₹5,000, due 10 Nov) from this month's Laptop goal money and Emergency money, because your salary comes on 12 Nov.",
         "Pay Phone and internet (₹1,000, due 10 Nov) from this month's Emergency money, because your salary comes on 12 Nov.",
       ]);
       expect(n.plan.warnings.some((w) => w.includes("short for"))).toBe(false);

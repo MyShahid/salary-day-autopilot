@@ -102,6 +102,44 @@ describe("Late salary takes this month's money for bills due before it", () => {
     const n = buildNextSalaryPlan(input, OCT_31);
     checkInvariant(n.plan);
     expect(n.plan.warnings.some((w) => w.includes("short for"))).toBe(false);
+    expect(n.plan.decisions.filter((d) => d.from === "this_cycle").map((d) => d.sentence)).toEqual([
+      "Pay Money sent home (₹5,000, due 10 Nov) from this month's spending money, Laptop goal money and Emergency money, because your salary comes on 12 Nov.",
+      "Pay Phone and internet (₹1,000, due 10 Nov) from this month's Emergency money, because your salary comes on 12 Nov.",
+    ]);
+  });
+
+  it("lateHold records where the held money came from, only when the hold takes money", () => {
+    expect(plan(arjun(), OCT_31).lateHold).toBeUndefined();
+    expect(plan(withProfile({ nextSalaryDate: LATE, lateSalaryKeepGoals: true }), OCT_31).lateHold).toBeUndefined();
+    expect(plan(withProfile({ nextSalaryDate: LATE }), OCT_31).lateHold).toEqual({
+      fromSpending: 0,
+      fromGoals: [{ goalId: "g1", name: "Laptop", amount: 400000 }],
+    });
+  });
+
+  it("two goals give money: the split adds up to the hold, and the next plan names both goals", () => {
+    const base = arjun();
+    const bike = { id: "g2", name: "Bike", targetAmount: 1800000, savedAmount: 0, deadline: "2027-01-01" };
+    const input = withProfile({ nextSalaryDate: LATE }, { ...base, goals: [...base.goals, bike] });
+    const p = plan(input, OCT_31);
+    const held = bucket(p, "Kept for bills before late salary");
+    const split = p.lateHold!.fromSpending + p.lateHold!.fromGoals.reduce((t, g) => t + g.amount, 0);
+    expect(split).toBe(held.left);
+    expect(p.lateHold).toEqual({
+      fromSpending: 0,
+      fromGoals: [
+        { goalId: "g1", name: "Laptop", amount: 104000 }, // latest deadline gives first
+        { goalId: "g2", name: "Bike", amount: 296000 },
+      ],
+    });
+
+    const n = buildNextSalaryPlan(input, OCT_31);
+    checkInvariant(n.plan);
+    expect(n.plan.decisions.filter((d) => d.from === "this_cycle").map((d) => d.sentence)).toEqual([
+      // Two "and"s kept on purpose (Shahid, 2 Dec: "Leave as is").
+      "Pay Money sent home (₹5,000, due 10 Nov) from this month's Laptop and Bike goal money and Emergency money, because your salary comes on 12 Nov.",
+      "Pay Phone and internet (₹1,000, due 10 Nov) from this month's Emergency money, because your salary comes on 12 Nov.",
+    ]);
   });
 
   it("holds the full amount when there's enough, and the next plan pays from it", () => {

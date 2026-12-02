@@ -64,7 +64,7 @@ function label(b: Bucket): string {
   return b.name;
 }
 
-function joinWords(items: string[]): string {
+export function joinWords(items: string[]): string {
   return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
@@ -509,6 +509,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   // Taken before expenses are drawn, so a logged expense can't use money promised to those bills.
   const fromSpending = hold ? Math.min(spending.planned, hold.amount) : 0;
   const goalTakes = new Map<Work, number>();
+  let lateHold: Plan["lateHold"];
   if (hold) {
     let need = profile.lateSalaryKeepGoals ? 0 : hold.amount - fromSpending - buffer.planned;
     for (const g of [...goalBuckets].reverse()) {
@@ -525,6 +526,10 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
       held.planned = fromSpending + fromGoals;
       spending.planned -= fromSpending;
       order.splice(order.indexOf(spending), 0, held);
+      lateHold = {
+        fromSpending,
+        fromGoals: [...goalTakes].map(([g, amount]) => ({ goalId: g.id.slice("goal:".length), name: g.name, amount })),
+      };
     }
   }
   const lateDate = hold ? fmt(hold.salaryDate) : "";
@@ -754,6 +759,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     shortfallParts: { unfundedNeeds, uncoveredSpending: uncovered },
     outflows: { total: outflowsTotal, uncovered, paidBeyondPlan },
     warnings,
+    ...(lateHold ? { lateHold } : {}),
   };
 }
 

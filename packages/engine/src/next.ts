@@ -1,6 +1,6 @@
 import { daysBetween, type ISODate } from "./dates";
 import { formatDate, formatPaise as rs } from "./format";
-import { billsBeforeLateSalary, buildPlan, EngineInputError, planCycle, prepareNextCycle } from "./plan";
+import { billsBeforeLateSalary, buildPlan, EngineInputError, joinWords, planCycle, prepareNextCycle } from "./plan";
 import type { Decision, NextSalaryPlan, PlanInput } from "./types";
 
 /**
@@ -15,12 +15,16 @@ export function buildNextSalaryPlan(input: PlanInput, today: Date | ISODate): Ne
   const fmt = (d: ISODate) => formatDate(d, current.today);
   const now = new Map(current.buckets.map((b) => [b.id, b]));
 
-  // ---- Bills due before a late salary: paid from the spending money this cycle kept back
-  // for them (plus any spending money left), then this cycle's buffer.
+  // ---- Bills due before a late salary: paid from the money this cycle kept back for them
+  // (its spending money part plus any spending money left, then its goal money part), then this cycle's buffer.
   const leadDecisions: Decision[] = [];
   const lateWarnings: string[] = [];
   const prepaid = new Map<string, number>();
-  let spendingLeft = (now.get("hold")?.left ?? 0) + (now.get("spending")?.left ?? 0);
+  const held = current.lateHold;
+  const spendingNow = now.get("spending")?.left ?? 0;
+  let spendingLeft = held ? held.fromSpending + spendingNow : (now.get("hold")?.left ?? 0) + spendingNow;
+  let goalLeft = held ? held.fromGoals.reduce((t, g) => t + g.amount, 0) : 0;
+  const goalWords = held ? `${joinWords(held.fromGoals.map((g) => g.name))} goal money` : "";
   let bufferLeft = now.get("buffer")?.left ?? 0;
 
   const early = billsBeforeLateSalary(setup);
@@ -30,13 +34,17 @@ export function buildNextSalaryPlan(input: PlanInput, today: Date | ISODate): Ne
     for (const u of onDate) {
       const fromSpending = Math.min(spendingLeft, u.amount);
       spendingLeft -= fromSpending;
-      const fromBuffer = Math.min(bufferLeft, u.amount - fromSpending);
+      const fromGoals = Math.min(goalLeft, u.amount - fromSpending);
+      goalLeft -= fromGoals;
+      const fromBuffer = Math.min(bufferLeft, u.amount - fromSpending - fromGoals);
       bufferLeft -= fromBuffer;
-      const covered = fromSpending + fromBuffer;
+      const covered = fromSpending + fromGoals + fromBuffer;
       uncovered += u.amount - covered;
       if (covered > 0) {
         prepaid.set(u.billId, (prepaid.get(u.billId) ?? 0) + covered);
-        const sources = [fromSpending > 0 ? "spending money" : "", fromBuffer > 0 ? "Emergency money" : ""].filter(Boolean).join(" and ");
+        const sources = joinWords(
+          [fromSpending > 0 ? "spending money" : "", fromGoals > 0 ? goalWords : "", fromBuffer > 0 ? "Emergency money" : ""].filter(Boolean),
+        );
         leadDecisions.push({
           kind: "cover_expense",
           amount: covered,

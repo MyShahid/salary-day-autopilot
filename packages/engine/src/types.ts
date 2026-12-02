@@ -176,6 +176,8 @@ export interface Plan {
    */
   outflows: { total: number; uncovered: number; paidBeyondPlan: number };
   warnings: string[];
+  /** Set only when money is kept back for bills before a late salary: where that money came from. */
+  lateHold?: { fromSpending: number; fromGoals: { goalId: string; name: string; amount: number }[] };
 }
 
 export interface NextSalaryPlan {

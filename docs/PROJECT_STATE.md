@@ -1,6 +1,6 @@
 # PROJECT_STATE: Spendura
 
-Last updated: 30 Nov 2026 (task 025 planned)
+Last updated: 30 Nov 2026 (task 025 accepted, 026 planned)
 Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
@@ -64,9 +64,11 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 30 Nov: task 023 accepted (old web app deleted: src/ 53 files, create-demo.ts, Next.js config and 10 deps; prisma/ and packages/ untouched; typecheck clean). Audit: looks good with quick fixes, applied (SESSION_SECRET line in CLAUDE.md).
 - 30 Nov: task 024 accepted (engine rules: no spending floor, tight = safe to spend below half a normal day, payday moves to the working day before, "Emergency money" wording; failing tests first; 7 files, 86 engine tests pass, typecheck clean). Audit: looks good with quick fixes, applied (CLAUDE.md test count, PROJECT_STATE floor line). Arjun's sample month now shows ₹0 and tight (expected).
 - 30 Nov: task 025 accepted (engine: late-salary hold takes this cycle's goal money after spending money and Emergency money, `lateSalaryKeepGoals` input for "Keep goal money", partial-hold test; failing tests first; 7 files, 89 engine tests pass, typecheck clean). Audit: looks good with quick fixes, applied (CLAUDE.md test count). Next plan still names the held goal money "spending money" (audit finding 2, next task).
+- 2 Dec: phone check (Shahid, Expo Go, `cd apps/mobile && npx expo start -c`): Home with the Claude subscription ₹2,399 added to Paid "looks good". Started from apps/mobile; running from the main folder fails (no `expo` there).
+- 2 Dec: task 026 accepted (engine: next plan names held goal money, e.g. "Laptop goal money", not "spending money"; amounts unchanged; failing tests first; 7 files, 91 engine tests pass, typecheck clean). Audit: looks good.
 
 ## Next step
-1. Task 025 approved (30 Nov): docs/tasks/025-late-salary-hold-goal-money.md (late-salary hold takes goal money after spending and Emergency money, "Keep goal money" input, partial-hold test; failing tests first). Then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers). Also planned, order set later (30 Nov decisions): the ₹1 crore zod cap + paise DB columns task (apps/api work); the yearly "Set aside so far" column built together with the goal money prompt; save every salary or only in the due month; 336 / 365-day recharges; one-day-before reminders for every bill.
+1. Task 026 approved (30 Nov): docs/tasks/026-next-plan-names-goal-money.md (audit 025 finding 2: next plan names held goal money "Laptop goal money" instead of "spending money"; amounts unchanged; failing tests first). Then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers). Also planned, order set later (30 Nov decisions): the ₹1 crore zod cap + paise DB columns task (apps/api work); the yearly "Set aside so far" column built together with the goal money prompt; save every salary or only in the due month; 336 / 365-day recharges; one-day-before reminders for every bill.
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).

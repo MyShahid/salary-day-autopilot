@@ -47,9 +47,11 @@ export type HomeData = {
 const daysLine = '2 days until your salary · Mon 30 Nov';
 const salaryLine =
   'On salary day (Mon 30 Nov), bills get first priority, then savings, then spending.';
-// Bike EMI (3rd) and AirFiber (16th) are already paid this cycle.
+// Claude subscription (2nd), Bike EMI (3rd) and AirFiber (16th) are already paid this cycle.
+// Paid bills are already out of the balance, so adding Claude (PLAN, 2 Dec) changes no number below.
 // AirFiber is 706.82. Money is whole rupees until the paise tasks, so it shows 707.
 const paid: HomeData['paid'] = [
+  { icon: 'sparkles-outline', title: 'Claude subscription', amount: 2399 },
   { icon: 'cash-outline', title: 'Bike EMI', amount: 5688 },
   { icon: 'wifi-outline', title: 'AirFiber', amount: 707 },
 ];
