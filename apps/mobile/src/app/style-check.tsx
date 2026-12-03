@@ -6,8 +6,9 @@ import { floorToRupees, safeBuildPlan } from '@spendura/engine';
 
 import { Sheet } from '@/components/Sheet';
 import { StatusChip, type Status } from '@/components/StatusChip';
+import { homeFromEngine } from '@/data/homeFromEngine';
 import { engineCheckBalances, engineCheckInput, engineCheckToday } from '@/data/shahidData';
-import { formatMoney, formatRupees } from '@/lib/money';
+import { formatMoney, formatRupees, phraseText } from '@/lib/money';
 import {
   moneyNumbers,
   radius,
@@ -122,7 +123,8 @@ export default function StyleCheck() {
 }
 
 // Engine check (task 027): Shahid's data on 28 Nov with three balances, run through @spendura/engine.
-// Known answers are in report 018 (and report 027 for what changed since).
+// Known answers are in report 018 (and report 027 for what changed since). Under each balance, the
+// kept line and Set aside rows Home would show (task 028: bills show their full amount when short).
 function EngineCheck({ colors }: { colors: ColorTokens }) {
   const text = { color: colors.text };
   const secondary = { color: colors.textSecondary };
@@ -134,9 +136,12 @@ function EngineCheck({ colors }: { colors: ColorTokens }) {
           <View key={balance} style={styles.engineRow}>
             <Text style={[typeScale.heading, moneyNumbers, text]}>Balance {formatMoney(balance)}</Text>
             {result.ok ? (
-              <Text style={[typeScale.body, moneyNumbers, secondary]}>
-                {`${result.plan.status} · safe to spend ${formatRupees(floorToRupees(result.plan.safeToSpendToday))} · ${result.plan.cycle.daysLeft} days left · shortfall ${formatMoney(result.plan.shortfall)}`}
-              </Text>
+              <>
+                <Text style={[typeScale.body, moneyNumbers, secondary]}>
+                  {`${result.plan.status} · safe to spend ${formatRupees(floorToRupees(result.plan.safeToSpendToday))} · ${result.plan.cycle.daysLeft} days left · shortfall ${formatMoney(result.plan.shortfall)}`}
+                </Text>
+                <SetAsideCheck home={homeFromEngine(result.plan)} secondary={secondary} />
+              </>
             ) : (
               <Text style={[typeScale.body, secondary]}>Error: {result.error}</Text>
             )}
@@ -144,6 +149,20 @@ function EngineCheck({ colors }: { colors: ColorTokens }) {
         );
       })}
     </Section>
+  );
+}
+
+function SetAsideCheck({
+  home,
+  secondary,
+}: {
+  home: ReturnType<typeof homeFromEngine>;
+  secondary: { color: string };
+}) {
+  return (
+    <Text style={[typeScale.body, moneyNumbers, secondary]}>
+      {`${phraseText(home.keptLine)}: ${home.setAsides.map((s) => `${s.title} ${formatMoney(s.amount)}`).join(' · ')}`}
+    </Text>
   );
 }
 

@@ -1,8 +1,13 @@
 // Engine Plan -> Home screen data (task 027). No money maths: every amount is an engine number.
-// One display total: the kept line adds up the Set aside rows the engine planned (see keptTotal).
+// Set aside rows show a bill's full need (engine `target`, task 028), so when money is short Airtel
+// shows ₹350.90, not the ₹200 the engine could set aside. Goal and Emergency money show `planned`.
+// One display total: the kept line adds up the Set aside rows (see keptTotal).
 
 import {
   floorToRupees,
+  type BillKind,
+  type Bucket,
+  type BucketKind,
   formatDate,
   parseISODate,
   type DecisionKind,
@@ -28,6 +33,19 @@ const decisionIcons: Record<DecisionKind, IconName> = {
   skip_income: 'remove-circle-outline',
   cover_expense: 'receipt-outline',
 };
+
+const billKinds: Record<BillKind, true> = {
+  rent: true,
+  emi: true,
+  bill: true,
+  card: true,
+  yearly: true,
+  living: true,
+};
+const isBill = (kind: BucketKind): kind is BillKind => kind in billKinds;
+
+// What a Set aside row shows: a bill's full need, any other bucket's real money.
+const rowAmount = (b: Bucket) => (isBill(b.kind) ? b.target : b.planned);
 
 // "Mon 30 Nov"
 function dayAndDate(date: ISODate, today: ISODate): string {
@@ -58,18 +76,19 @@ export function homeFromEngine(plan: Plan): HomeData {
       amount: d.amount,
     }));
 
-  // Set aside: every bucket but spending money that got real money.
-  const kept = plan.buckets.filter((b) => b.kind !== 'spending' && b.planned > 0);
+  // Set aside: every bill still needed this cycle, and every other bucket but spending money
+  // that got real money.
+  const kept = plan.buckets.filter((b) => b.kind !== 'spending' && rowAmount(b) > 0);
   const setAsides: SetAside[] = kept.map((b) => ({
     icon: bucketIcons[b.id] ?? 'receipt-outline',
     title: b.kind === 'goal' ? `Goal: ${b.name}` : b.name,
-    amount: b.planned,
+    amount: rowAmount(b),
     due: b.dueDates[0]
       ? { short: formatDate(b.dueDates[0], today), spoken: spokenDate(b.dueDates[0]) }
       : undefined,
   }));
   // Display total of engine numbers (the rows above), not new money logic.
-  const keptTotal = kept.reduce((sum, b) => sum + b.planned, 0);
+  const keptTotal = kept.reduce((sum, b) => sum + rowAmount(b), 0);
   const onlyBills = kept.every((b) => b.kind !== 'goal' && b.kind !== 'buffer');
 
   const spending = plan.buckets.find((b) => b.kind === 'spending');
