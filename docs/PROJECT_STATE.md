@@ -1,6 +1,6 @@
 # PROJECT_STATE: Spendura
 
-Last updated: 30 Nov 2026 (task 025 accepted, 026 planned)
+Last updated: 3 Dec 2026 (task 027 accepted, 028 planned)
 Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
@@ -66,9 +66,14 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 30 Nov: task 025 accepted (engine: late-salary hold takes this cycle's goal money after spending money and Emergency money, `lateSalaryKeepGoals` input for "Keep goal money", partial-hold test; failing tests first; 7 files, 89 engine tests pass, typecheck clean). Audit: looks good with quick fixes, applied (CLAUDE.md test count). Next plan still names the held goal money "spending money" (audit finding 2, next task).
 - 2 Dec: phone check (Shahid, Expo Go, `cd apps/mobile && npx expo start -c`): Home with the Claude subscription ₹2,399 added to Paid "looks good". Started from apps/mobile; running from the main folder fails (no `expo` there).
 - 2 Dec: task 026 accepted (engine: next plan names held goal money, e.g. "Laptop goal money", not "spending money"; amounts unchanged; failing tests first; 7 files, 91 engine tests pass, typecheck clean). Audit: looks good.
+- 2 Dec: task 027 phone check, first try: Android red screen "Unable to resolve \"@spendura/engine\" from src\lib\money.ts". A fresh `npx expo start -c` started by Claude (port 8099, same code) bundled Android with the engine (2,743 modules, HTTP 200). Likely cause: the Metro on 8081 was started before metro.config.js changed (INFERRED). Waiting on a retry after a full restart.
+- 3 Dec: task 027 phone check, retry after a full Metro restart: app runs, Home shows engine numbers (Shahid: "im liking the app more and more"). Shahid found Airtel shown as ₹351, not ₹350.90; fixed in shahidData.ts (35090), mobile tsc clean. Airtel fix not yet seen on the phone.
+- 3 Dec: Home balance set to ₹12,312 as of 3 Dec (Bike EMI cut the night of 2 Dec, Shahid confirmed). Ideas added to PLAN section 6: due-day "Paid it?" check, tap a Set aside row for a sheet, edit bill / Emergency money / goal money from Set aside. Not planned as a task yet.
+- 3 Dec: paid flow decided in PLAN section 6 (Paid already / Edit bill / Close; usual or different amount with "✓ Save ₹X"; Undo strip; tap a Paid row to change amount or mark not paid). One task after the 027 audit; needs saved data first.
+- 3 Dec: task 027 accepted (apps/mobile imports @spendura/engine; Home gets every number from the engine with today's India date, paise on screen, preview buttons removed; Style check "Engine check" card; mobile tsc clean). Audit: looks good; finding 1 (Short case shows the set-aside part, not the full bill) is the next task. Shahid, 3 Dec: "watch dekh liya maine", taken as Airtel ₹350.90 and the ₹12,312 balance seen on the phone (INFERRED from his words).
 
 ## Next step
-1. Task 026 approved (30 Nov): docs/tasks/026-next-plan-names-goal-money.md (audit 025 finding 2: next plan names held goal money "Laptop goal money" instead of "spending money"; amounts unchanged; failing tests first). Then paise on screen and the engine in the app (PLAN section 6, 29 Nov answers). Also planned, order set later (30 Nov decisions): the ₹1 crore zod cap + paise DB columns task (apps/api work); the yearly "Set aside so far" column built together with the goal money prompt; save every salary or only in the due month; 336 / 365-day recharges; one-day-before reminders for every bill.
+1. Task 027 approved (2 Dec): docs/tasks/027-engine-in-app-home.md (one task, Shahid 2 Dec: apps/mobile imports @spendura/engine; Home reads the engine with today's date, Shahid's real balance as of 2 Dec and paise; balance ₹18,000 on 2 Dec; preview buttons removed; Style check "Engine check" card on 28 Nov data).
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).

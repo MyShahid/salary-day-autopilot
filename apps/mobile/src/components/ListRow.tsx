@@ -1,11 +1,12 @@
 import { Fragment, type ReactElement } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { formatRupees } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 import { moneyNumbers, radius, spacing, typeScale } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 // Display-only row (no chevron, no Pressable). Rows that open an edit screen come later.
+// amount is paise (task 027).
 export function ListRow({
   title,
   subtitle,
@@ -33,7 +34,7 @@ export function ListRow({
         ) : null}
       </View>
       <Text style={[typeScale.heading, moneyNumbers, { color: colors.text }]}>
-        {formatRupees(amount)}
+        {formatMoney(amount)}
       </Text>
     </View>
   );

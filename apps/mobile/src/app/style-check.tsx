@@ -2,8 +2,12 @@ import { Button, Card, Chip, Skeleton } from 'heroui-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { floorToRupees, safeBuildPlan } from '@spendura/engine';
+
 import { Sheet } from '@/components/Sheet';
 import { StatusChip, type Status } from '@/components/StatusChip';
+import { engineCheckBalances, engineCheckInput, engineCheckToday } from '@/data/shahidData';
+import { formatMoney, formatRupees } from '@/lib/money';
 import {
   moneyNumbers,
   radius,
@@ -52,6 +56,8 @@ export default function StyleCheck() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={styles.content}
     >
+      <EngineCheck colors={colors} />
+
       <HeroUISection colors={colors} />
 
       <Section title="Status chips" colors={colors}>
@@ -112,6 +118,32 @@ export default function StyleCheck() {
         <Text style={[typeScale.body, text]}>{dateResult}</Text>
       </Section>
     </ScrollView>
+  );
+}
+
+// Engine check (task 027): Shahid's data on 28 Nov with three balances, run through @spendura/engine.
+// Known answers are in report 018 (and report 027 for what changed since).
+function EngineCheck({ colors }: { colors: ColorTokens }) {
+  const text = { color: colors.text };
+  const secondary = { color: colors.textSecondary };
+  return (
+    <Section title={`Engine check (${engineCheckToday})`} colors={colors}>
+      {engineCheckBalances.map((balance) => {
+        const result = safeBuildPlan(engineCheckInput(balance), engineCheckToday);
+        return (
+          <View key={balance} style={styles.engineRow}>
+            <Text style={[typeScale.heading, moneyNumbers, text]}>Balance {formatMoney(balance)}</Text>
+            {result.ok ? (
+              <Text style={[typeScale.body, moneyNumbers, secondary]}>
+                {`${result.plan.status} · safe to spend ${formatRupees(floorToRupees(result.plan.safeToSpendToday))} · ${result.plan.cycle.daysLeft} days left · shortfall ${formatMoney(result.plan.shortfall)}`}
+              </Text>
+            ) : (
+              <Text style={[typeScale.body, secondary]}>Error: {result.error}</Text>
+            )}
+          </View>
+        );
+      })}
+    </Section>
   );
 }
 
@@ -250,6 +282,9 @@ const styles = StyleSheet.create({
   },
   swatchName: {
     flex: 1,
+  },
+  engineRow: {
+    gap: spacing.xs,
   },
   numberBlock: {
     alignItems: 'flex-start',

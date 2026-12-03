@@ -1,14 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link } from 'expo-router';
 import { Button, Card, Chip } from 'heroui-native';
-import { Fragment, useState, type ReactElement } from 'react';
+import { Fragment, useMemo, type ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CountUpRupees } from '@/components/CountUpRupees';
 import { type Status } from '@/components/StatusChip';
-import { fakeHome, type IconName } from '@/data/fakeHome';
-import { formatRupees, phraseLabel, phraseText, rupeesLabel, type Phrase } from '@/lib/money';
+import { safeBuildPlan, toIndiaDate } from '@spendura/engine';
+
+import { type IconName } from '@/data/fakeHome';
+import { homeFromEngine } from '@/data/homeFromEngine';
+import { homeInput } from '@/data/shahidData';
+import { formatMoney, moneyLabel, phraseLabel, phraseText, rupeesLabel, type Phrase } from '@/lib/money';
 import {
   moneyNumbers,
   radius,
@@ -21,12 +25,6 @@ import { useTheme } from '@/theme/useTheme';
 
 // Buttons are not wired yet (task 011). They only show the pressed state.
 const notWired = () => {};
-
-const previewStates: { status: Status; title: string }[] = [
-  { status: 'okay', title: 'Okay' },
-  { status: 'tight', title: 'Tight' },
-  { status: 'short', title: 'Short' },
-];
 
 // Same icon, word and screen reader label as components/StatusChip.tsx. Colour is never alone.
 // Spendura status to HeroUI chip colour (theme maps success, warning, danger to okay, tight, short).
@@ -62,11 +60,27 @@ const heroChips: Record<
 export default function Home() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const [status, setStatus] = useState<Status>('okay');
-  const data = fakeHome[status];
+  // Every number, date and status on Home comes from the engine (task 027). Today is the India date.
+  const result = useMemo(() => safeBuildPlan(homeInput, toIndiaDate(new Date())), []);
 
   const text = { color: colors.text };
   const secondary = { color: colors.textSecondary };
+
+  if (!result.ok) {
+    return (
+      <View
+        style={[
+          styles.screen,
+          styles.errorScreen,
+          { backgroundColor: colors.background, paddingTop: insets.top + spacing.lg },
+        ]}
+      >
+        <Text style={[typeScale.heading, text]}>Could not work out your plan</Text>
+        <Text style={[typeScale.body, secondary]}>{result.error}</Text>
+      </View>
+    );
+  }
+  const data = homeFromEngine(result.plan);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -89,14 +103,14 @@ export default function Home() {
             <View
               accessible
               accessibilityRole="text"
-              accessibilityLabel={`In your account, ${rupeesLabel(data.balance)}`}
+              accessibilityLabel={`In your account, ${moneyLabel(data.balance)}`}
               style={[styles.flex, styles.balanceRow]}
             >
               <IconCircle icon="wallet-outline" colors={colors} size={44} />
               <View>
                 <Text style={[typeScale.overline, secondary]}>In your account</Text>
                 <Text style={[typeScale.title, moneyNumbers, text]}>
-                  {formatRupees(data.balance)}
+                  {formatMoney(data.balance)}
                 </Text>
               </View>
             </View>
@@ -173,7 +187,7 @@ export default function Home() {
                 icon={row.icon}
                 title={row.title}
                 amount={row.amount}
-                accessibilityLabel={`Paid ${row.title}, ${rupeesLabel(row.amount)}`}
+                accessibilityLabel={`Paid ${row.title}, ${moneyLabel(row.amount)}`}
                 colors={colors}
               />
             ))}
@@ -194,7 +208,7 @@ export default function Home() {
                 colors={colors}
                 accessibilityLabel={[
                   row.title,
-                  rupeesLabel(row.amount),
+                  moneyLabel(row.amount),
                   row.due ? `due ${row.due.spoken}` : null,
                 ]
                   .filter(Boolean)
@@ -216,16 +230,16 @@ export default function Home() {
           <Text style={[typeScale.overline, secondary]}>What I did for you</Text>
           <IconGroup colors={colors}>
             {[
-              ...data.decisions.map((d) => (
+              ...data.decisions.map((d, i) => (
                 <IconRow
-                  key={d.title}
+                  key={`decision-${i}`}
                   icon={d.icon}
                   title={d.title}
                   subtitle={d.reason}
                   amount={d.amount}
                   accessibilityLabel={[
                     d.title,
-                    d.amount !== undefined ? rupeesLabel(d.amount) : null,
+                    d.amount !== undefined ? moneyLabel(d.amount) : null,
                     d.reason,
                   ]
                     .filter(Boolean)
@@ -272,18 +286,6 @@ export default function Home() {
         {/* Preview only. Removed in the high-fi step. */}
         <View style={[styles.section, styles.preview, { borderColor: colors.border }]}>
           <Text style={[typeScale.overline, secondary]}>Preview only</Text>
-          <View style={styles.buttonRow}>
-            {previewStates.map((p) => (
-              <Button
-                key={p.status}
-                variant="secondary"
-                accessibilityLabel={`Show ${p.title.toLowerCase()} state`}
-                onPress={() => setStatus(p.status)}
-              >
-                {p.title}
-              </Button>
-            ))}
-          </View>
           <View style={styles.buttonRow}>
             <Link href="/style-check" asChild>
               <Button
@@ -384,7 +386,7 @@ function IconRow({
       </View>
       {amount !== undefined ? (
         <Text style={[typeScale.heading, moneyNumbers, { color: colors.text }]}>
-          {formatRupees(amount)}
+          {formatMoney(amount)}
         </Text>
       ) : null}
     </View>
@@ -419,6 +421,10 @@ function MoneyLine({ phrase, color }: { phrase: Phrase; color: string }) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  errorScreen: {
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
   // 40: between xl 32 (too tight) and 2xl 48 (too loose), Shahid 28 Nov.
   content: {

@@ -8,6 +8,9 @@
       ],
       "@/assets/*": [
         "./assets/*"
+      ],
+      "@spendura/engine": [
+        "../../packages/engine/src/index.ts"
       ]
     }
   },

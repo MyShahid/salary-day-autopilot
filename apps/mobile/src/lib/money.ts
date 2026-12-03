@@ -1,29 +1,37 @@
-// Money display helpers. Money is whole rupees. No decimals, no minus sign.
-// A negative amount is said in words by the caller ("Short by ₹2,300"), so the sign is dropped here.
+// Money display helpers. Formatting comes from the engine (@spendura/engine), no maths here.
+// Rows and sentences show exact paise ("₹706.82", "₹640"). Only the big Safe to spend number is whole rupees.
+// A negative amount is said in words by the caller ("Short by ₹151"), so the sign is dropped here.
 
-const rupeeFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+import { formatPaise, formatRupees as engineRupees } from '@spendura/engine';
 
-function grouped(amount: number): string {
-  return rupeeFormat.format(Math.abs(amount));
-}
-
-// 125000 -> "₹1,25,000"
-export function formatRupees(amount: number): string {
-  return `₹${grouped(amount)}`;
+// Whole rupees, for the big number only. 125000 -> "₹1,25,000"
+export function formatRupees(rupees: number): string {
+  return engineRupees(Math.abs(rupees));
 }
 
 // 640 -> "640 rupees", for accessibilityLabel.
-export function rupeesLabel(amount: number): string {
-  return `${grouped(amount)} rupees`;
+export function rupeesLabel(rupees: number): string {
+  return `${formatRupees(rupees).slice(1)} rupees`;
 }
 
-// A sentence with money in it: plain text parts and amounts.
-export type Phrase = (string | { rupees: number })[];
+// Paise. 70682 -> "₹706.82", 64000 -> "₹640"
+export function formatMoney(paise: number): string {
+  return formatPaise(Math.abs(paise));
+}
+
+// Paise, for accessibilityLabel. 70682 -> "706 rupees 82 paise", 64000 -> "640 rupees"
+export function moneyLabel(paise: number): string {
+  const [rupees, rest] = formatMoney(paise).slice(1).split('.');
+  return rest ? `${rupees} rupees ${Number(rest)} paise` : `${rupees} rupees`;
+}
+
+// A sentence with money in it: plain text parts and amounts in paise.
+export type Phrase = (string | { paise: number })[];
 
 export function phraseText(phrase: Phrase): string {
-  return phrase.map((p) => (typeof p === 'string' ? p : formatRupees(p.rupees))).join('');
+  return phrase.map((p) => (typeof p === 'string' ? p : formatMoney(p.paise))).join('');
 }
 
 export function phraseLabel(phrase: Phrase): string {
-  return phrase.map((p) => (typeof p === 'string' ? p : rupeesLabel(p.rupees))).join('');
+  return phrase.map((p) => (typeof p === 'string' ? p : moneyLabel(p.paise))).join('');
 }
