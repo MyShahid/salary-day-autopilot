@@ -258,6 +258,81 @@ describe("Laptop goal", () => {
   });
 });
 
+describe("Monthly saving goal", () => {
+  // Arjun with the Laptop goal swapped for "save ₹5,000 a month": no target, no deadline.
+  const savings = { id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 };
+  const withGoals = (goals: PlanInput["goals"], salaryAmount?: number): PlanInput => {
+    const input = arjun();
+    input.goals = goals;
+    if (salaryAmount !== undefined) input.profile = { ...input.profile, salaryAmount };
+    return input;
+  };
+
+  it("a. needs no target or deadline: no warning, sets aside ₹5,000 when money allows", () => {
+    const p = plan(withGoals([savings]), NOV_10);
+    expect(p.warnings).toEqual(plan(arjun(), NOV_10).warnings);
+    expect(p.buckets.find((b) => b.id === "goal:s1")).toMatchObject({ kind: "goal", target: 500000, planned: 500000 });
+    // ₹45,000 - ₹36,200 bills - ₹2,000 Emergency money - ₹5,000 Savings = ₹1,800 spending money.
+    expect(bucket(p, "Spending money").planned).toBe(180000);
+  });
+
+  it("b. money already saved does not lower the ₹5,000", () => {
+    const p = plan(withGoals([{ ...savings, savedAmount: 900000 }]), NOV_10);
+    expect(bucket(p, "Savings")).toMatchObject({ target: 500000, planned: 500000 });
+  });
+
+  it("c. goalStatus: kind monthly, on track when planned in full, needs/spare text when cut", () => {
+    const full = plan(withGoals([savings]), NOV_10);
+    expect(full.goalStatus).toEqual([
+      { goalId: "s1", kind: "monthly", name: "Savings", remaining: 500000, monthsLeft: 1, neededPerMonth: 500000, canSpare: 500000, onTrack: true, text: "on track" },
+    ]);
+    // ₹40,000 salary: after ₹36,200 bills and ₹2,000 Emergency money only ₹1,800 is left for Savings.
+    const cut = plan(withGoals([savings], 4000000), NOV_10);
+    expect(cut.goalStatus[0]).toMatchObject({ kind: "monthly", neededPerMonth: 500000, canSpare: 180000, onTrack: false });
+    expect(cut.goalStatus[0].text).toBe("needs ₹5,000/month, you can spare ₹1,800");
+    // A target goal says so too.
+    expect(plan(arjun(), NOV_10).goalStatus[0].kind).toBe("target");
+  });
+
+  it("d. a dated goal comes first; the monthly goal is cut first when salary is short", () => {
+    const laptop = arjun().goals[0];
+    // Monthly goal listed first on purpose: the dated goal still comes before it.
+    const input = withGoals([savings, laptop], 5000000);
+    const p = plan(input, NOV_10);
+    expect(p.buckets.filter((b) => b.kind === "goal").map((b) => b.name)).toEqual(["Laptop", "Savings"]);
+    // ₹50,000 - ₹38,200 = ₹11,800: Laptop ₹9,600, Savings ₹2,200.
+    expect(bucket(p, "Laptop").planned).toBe(960000);
+    expect(bucket(p, "Savings").planned).toBe(220000);
+
+    // Salary comes in ₹2,000 short: Savings gives it, Laptop is untouched.
+    const short = plan({ ...input, events: [ev("salary_received", 4800000, "2026-11-06")] }, NOV_10);
+    expect(bucket(short, "Laptop").planned).toBe(960000);
+    expect(bucket(short, "Savings").planned).toBe(20000);
+  });
+
+  it("e. a monthly amount that is not more than ₹0 skips the goal with a warning", () => {
+    const why: [number, string][] = [
+      [-1, `The monthly amount for "Savings" can't be negative (got -₹0.01).`],
+      [NaN, `The monthly amount for "Savings" is not a valid amount.`],
+      [0, `The monthly amount for "Savings" must be more than ₹0.`],
+    ];
+    for (const [monthlyAmount, warning] of why) {
+      const p = plan(withGoals([{ ...savings, monthlyAmount }]), NOV_10);
+      expect(p.buckets.some((b) => b.kind === "goal")).toBe(false);
+      expect(p.goalStatus).toEqual([]);
+      expect(p.warnings).toContain(warning);
+      expect(p.warnings).toContain('"Savings" was skipped.');
+    }
+  });
+
+  it("decision sentence says it is a monthly amount", () => {
+    const p = plan(withGoals([savings]), NOV_10);
+    expect(p.decisions.find((d) => d.to === "goal:s1")?.sentence).toBe("Put ₹5,000 towards your Savings goal (₹5,000 a month).");
+    // Target goal sentence unchanged.
+    expect(plan(arjun(), NOV_10).decisions.find((d) => d.to === "goal:g1")?.sentence).toBe("Put ₹6,800 towards your Laptop goal.");
+  });
+});
+
 describe("Bonus income", () => {
   it("bonus income_received increases what's available and goes to buffer/goal before spending", () => {
     const normal = plan(arjun(), "2026-11-13");

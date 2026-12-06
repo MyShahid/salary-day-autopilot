@@ -38,7 +38,7 @@ interface Work extends Bucket {
   unitAmount: number; // one payment of the bill
   paid: number; // bill_paid this cycle
   yearly?: { nextDue: ISODate; monthsLeft: number; remaining: number; dueThisCycle: boolean };
-  goal?: { remaining: number; monthsLeft: number; neededPerMonth: number };
+  goal?: { kind: "monthly" | "target"; remaining: number; monthsLeft: number; neededPerMonth: number };
   livingDays?: number; // set when a budget only covers the days after a mid-cycle balance
   prepaid: number; // paid from the previous cycle before a late salary
 }
@@ -418,16 +418,27 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
 
   const buffer = newBucket("buffer", "Emergency money", "buffer", settings.emergencyBuffer);
 
-  const goalBuckets: Work[] = [...clean.goals]
+  // Dated goals first, nearest deadline first; then monthly saving goals in the order given.
+  // So when money is short a monthly goal is cut first (Shahid, 3 Dec).
+  const datedGoals: Work[] = clean.goals
+    .flatMap((g) => (g.monthlyAmount === null && g.deadline !== null ? [{ ...g, deadline: g.deadline }] : []))
     .sort((a, b) => (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0))
     .map((g) => {
       const remaining = Math.max(0, g.targetAmount - g.savedAmount);
       const monthsLeft = paydaysUntil(g.deadline, false);
       const neededPerMonth = remaining === 0 ? 0 : Math.ceil(remaining / Math.max(1, monthsLeft));
       const b = newBucket(`goal:${g.id}`, g.name, "goal", neededPerMonth);
-      b.goal = { remaining, monthsLeft, neededPerMonth };
+      b.goal = { kind: "target", remaining, monthsLeft, neededPerMonth };
       return b;
     });
+  // A monthly saving goal asks for the same amount every cycle, whatever is already saved.
+  const monthlyGoals: Work[] = clean.goals.flatMap((g) => {
+    if (g.monthlyAmount === null) return [];
+    const b = newBucket(`goal:${g.id}`, g.name, "goal", g.monthlyAmount);
+    b.goal = { kind: "monthly", remaining: g.monthlyAmount, monthsLeft: 1, neededPerMonth: g.monthlyAmount };
+    return [b];
+  });
+  const goalBuckets: Work[] = [...datedGoals, ...monthlyGoals];
 
   // No spending floor: spending money is whatever is left after bills, Emergency money and goals.
   const spending = newBucket("spending", "Spending money", "spending", 0);
@@ -563,7 +574,10 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     else if (b.kind === "buffer") sentence = `Kept ${rs(b.planned)} as your Emergency money.`;
     else if (b.kind === "goal") {
       const given = goalTakes.get(b) ?? 0;
-      sentence = `Put ${rs(b.planned)} towards your ${b.name} goal.`;
+      sentence =
+        b.goal?.kind === "monthly"
+          ? `Put ${rs(b.planned)} towards your ${b.name} goal (${rs(b.goal.neededPerMonth)} a month).`
+          : `Put ${rs(b.planned)} towards your ${b.name} goal.`;
       if (given > 0) {
         sentence += ` ${rs(given)} less than planned, kept for bills before your late salary on ${lateDate}.`;
         // Decisions need a positive amount, so a goal left with nothing is explained by the amount it gave.
@@ -713,6 +727,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     const onTrack = g.remaining === 0 || canSpare >= g.neededPerMonth;
     return {
       goalId: b.id.slice("goal:".length),
+      kind: g.kind,
       name: b.name,
       remaining: g.remaining,
       monthsLeft: g.monthsLeft,

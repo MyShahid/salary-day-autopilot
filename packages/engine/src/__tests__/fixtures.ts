@@ -17,7 +17,7 @@ export function arjun(events: EngineEvent[] = []): PlanInput {
     goals: s.goals.create.map((g, i) => ({
       id: `g${i + 1}`,
       ...g,
-      targetAmount: paise(g.targetAmount),
+      targetAmount: paise(g.targetAmount ?? 0), // sample Laptop goal always has a target
       savedAmount: paise(g.savedAmount),
     })),
     events,

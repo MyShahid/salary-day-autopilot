@@ -1,6 +1,6 @@
 # PROJECT_STATE: Spendura
 
-Last updated: 3 Dec 2026 (task 027 accepted, 028 planned)
+Last updated: 3 Dec 2026 (task 028 accepted, 029 planned)
 Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
@@ -72,9 +72,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 3 Dec: paid flow decided in PLAN section 6 (Paid already / Edit bill / Close; usual or different amount with "✓ Save ₹X"; Undo strip; tap a Paid row to change amount or mark not paid). One task after the 027 audit; needs saved data first.
 - 3 Dec: task 027 accepted (apps/mobile imports @spendura/engine; Home gets every number from the engine with today's India date, paise on screen, preview buttons removed; Style check "Engine check" card; mobile tsc clean). Audit: looks good; finding 1 (Short case shows the set-aside part, not the full bill) is the next task. Shahid, 3 Dec: "watch dekh liya maine", taken as Airtel ₹350.90 and the ₹12,312 balance seen on the phone (INFERRED from his words).
 - 3 Dec: task 028 accepted (Short case: Set aside rows and kept line show a bill's full amount, engine `target`, so Airtel ₹350.90 not ₹200; Engine check card shows kept line and rows from homeFromEngine; mobile tsc clean; engine untouched). Audit: looks good with quick fixes, applied (PLAN.md order line marked Decided). Phone check of the ₹200 row not done yet.
+- 6 Dec: task 029 accepted (engine: monthly saving goal "₹X a month" with no target or deadline, set aside every cycle after dated goals, sentence "(₹X a month)", goalStatus `kind`; failing tests first; 98 engine tests pass, typecheck clean). Audit: looks good. No test yet for a monthly goal in the late-salary hold.
 
 ## Next step
-1. Task 028 approved (3 Dec): docs/tasks/028-short-case-full-bill.md (audit 027 finding 1: Short case Set aside rows and kept line show the bill's full amount, engine `target`, so Airtel ₹350.90 not ₹200; Engine check card shows kept line and rows). After it (Shahid, 3 Dec): engine "goal as ₹X a month" task (failing tests first), then saved data task (two tasks, Shahid 3 Dec: "theek h"), then paid flow.
+1. Task 029 approved (3 Dec): docs/tasks/029-monthly-saving-goal.md (engine: goal as "₹X a month", no target or deadline, failing tests first; engine only). Decided (Shahid, 3 Dec): monthly goals after dated goals (cut first when short), sentence "(₹5,000 a month)". After it: engine "flexible goals in a tight month" suggestion task (Shahid, 3 Dec, PLAN section 6), then saved data task, then paid flow (order picked by Claude, Shahid 3 Dec: "you decide"). Phone check of task 028 (₹200 row) still to do.
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).

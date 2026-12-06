@@ -32,9 +32,13 @@ export interface CleanIncome {
 export interface CleanGoal {
   id: string;
   name: string;
+  /** Set (more than 0) for a monthly saving goal; null for a target goal. */
+  monthlyAmount: number | null;
+  /** 0 for a monthly saving goal. */
   targetAmount: number;
   savedAmount: number;
-  deadline: ISODate;
+  /** null for a monthly saving goal. */
+  deadline: ISODate | null;
 }
 
 export interface CleanEvent {
@@ -219,6 +223,20 @@ export function cleanInput(raw: unknown): CleanInput {
   list(input.goals, "Goals", warnings).forEach((g, i) => {
     if (!isObj(g)) return warnings.push(`Goal ${i + 1} was not readable and was skipped.`);
     const name = text(g.name, `Goal ${i + 1}`);
+    if (g.monthlyAmount !== undefined && g.monthlyAmount !== null) {
+      // Monthly saving goal: no target and no deadline needed; if given they are ignored.
+      const monthlyAmount = money(g.monthlyAmount, `The monthly amount for "${name}"`, warnings);
+      if (monthlyAmount === 0) warnings.push(`The monthly amount for "${name}" must be more than ₹0.`);
+      if (monthlyAmount === null || monthlyAmount === 0) return warnings.push(`"${name}" was skipped.`);
+      return goals.push({
+        id: text(g.id, `goal-${i + 1}`),
+        name,
+        monthlyAmount,
+        targetAmount: 0,
+        savedAmount: money(g.savedAmount, `The saved amount for "${name}"`, warnings) ?? 0,
+        deadline: null,
+      });
+    }
     const targetAmount = money(g.targetAmount, `The target for "${name}"`, warnings);
     const deadline = date(g.deadline);
     if (targetAmount === null) return warnings.push(`"${name}" was skipped.`);
@@ -226,6 +244,7 @@ export function cleanInput(raw: unknown): CleanInput {
     goals.push({
       id: text(g.id, `goal-${i + 1}`),
       name,
+      monthlyAmount: null,
       targetAmount,
       savedAmount: money(g.savedAmount, `The saved amount for "${name}"`, warnings) ?? 0,
       deadline,

@@ -50,12 +50,18 @@ export interface EngineIncome {
   isReliable: boolean;
 }
 
+/**
+ * Two kinds. Target goal: targetAmount by deadline (both needed). Monthly saving goal:
+ * monthlyAmount every cycle, no end date; targetAmount and deadline are not needed and are ignored.
+ */
 export interface EngineGoal {
   id: string;
   name: string;
-  targetAmount: number;
+  /** Save this much every cycle, with no end date. Makes this a monthly saving goal. */
+  monthlyAmount?: number | null;
+  targetAmount?: number;
   savedAmount: number;
-  deadline: Date | ISODate;
+  deadline?: Date | ISODate | null;
 }
 
 export type EventType = "salary_received" | "card_spend" | "expense" | "income_received" | "bill_paid";
@@ -126,6 +132,7 @@ export interface UpcomingBill {
 
 export interface GoalStatus {
   goalId: string;
+  kind: "monthly" | "target";
   name: string;
   remaining: number;
   monthsLeft: number;

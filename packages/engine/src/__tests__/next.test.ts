@@ -144,6 +144,16 @@ describe("Next salary plan", () => {
     expect(n2028.plan.upcomingBills).toEqual([expect.objectContaining({ name: "Gym", dueDate: "2028-02-29" })]);
   });
 
+  it("a monthly saving goal still asks for ₹5,000 next month, whatever was saved this month", () => {
+    const input = arjun();
+    input.goals = [{ id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 }];
+    const now = buildPlan(input, "2026-11-10");
+    expect(bucket(now, "Savings").left).toBe(500000); // carried into next month's savedAmount
+    const n = next(input, "2026-11-10");
+    expect(bucket(n.plan, "Savings")).toMatchObject({ target: 500000, planned: 500000 });
+    expect(n.plan.goalStatus[0]).toMatchObject({ kind: "monthly", neededPerMonth: 500000, onTrack: true });
+  });
+
   it("bad leave days or salary dates never crash", () => {
     for (const extra of [{ unpaidLeaveDays: -2 }, { unpaidLeaveDays: 40 }, { unpaidLeaveDays: NaN }, { nextSalaryDate: "soon" }]) {
       const n = next(withProfile(extra as Partial<EngineProfile>), "2026-11-10");
