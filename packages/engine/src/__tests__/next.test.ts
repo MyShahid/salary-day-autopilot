@@ -167,6 +167,16 @@ describe("Next salary plan", () => {
     expect(n.plan.decisions.some((d) => d.sentence.includes("as you chose"))).toBe(false);
   });
 
+  it("a pause for this cycle does not carry into the next cycle", () => {
+    const input = withProfile({ goalPauses: [{ goalId: "s1", cycleStart: "2026-11-06" }] });
+    input.goals = [{ id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 }];
+    expect(bucket(buildPlan(input, "2026-11-10"), "Savings").planned).toBe(0);
+    const n = next(input, "2026-11-10");
+    expect(bucket(n.plan, "Savings")).toMatchObject({ target: 500000, planned: 500000 });
+    expect(n.plan.goalStatus[0]).toMatchObject({ onTrack: true, text: "on track" });
+    expect(n.plan.decisions.some((d) => d.sentence.includes("Paused"))).toBe(false);
+  });
+
   it("bad leave days or salary dates never crash", () => {
     for (const extra of [{ unpaidLeaveDays: -2 }, { unpaidLeaveDays: 40 }, { unpaidLeaveDays: NaN }, { nextSalaryDate: "soon" }]) {
       const n = next(withProfile(extra as Partial<EngineProfile>), "2026-11-10");

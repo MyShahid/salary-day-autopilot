@@ -824,3 +824,85 @@ describe("Goal too big", () => {
     });
   });
 });
+
+describe("Pause a monthly goal", () => {
+  // Same setup as "Goal too big": Arjun on 10 Nov, cycle 6 Nov to 7 Dec (6 Dec is a Sunday).
+  const savings = { id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 };
+  const laptop = () => arjun().goals[0];
+  const withGoals = (goals: PlanInput["goals"], salaryAmount: number, events: PlanInput["events"] = []): PlanInput => {
+    const input = arjun(events);
+    input.goals = goals;
+    input.profile = { ...input.profile, salaryAmount };
+    return input;
+  };
+  const withPauses = (input: PlanInput, goalPauses: unknown): PlanInput =>
+    ({ ...input, profile: { ...input.profile, goalPauses } }) as PlanInput;
+  const NOV_CYCLE = "2026-11-06";
+
+  it("a. Savings ₹5,000 too big, paused this cycle: nothing into it, its money stays in spending money", () => {
+    const base = withGoals([savings], 4040000);
+    const before = plan(base, NOV_10);
+    const p = plan(withPauses(base, [{ goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
+    expect(bucket(p, "Savings")).toMatchObject({ target: 0, planned: 0, left: 0 });
+    expect(bucket(p, "Spending money").planned).toBe(
+      bucket(before, "Spending money").planned + bucket(before, "Savings").planned,
+    );
+    expect(p.goalTooBig).toBeUndefined();
+    expect(p.decisions.filter((d) => d.from === "goal:s1" || d.to === "goal:s1")).toEqual([
+      {
+        kind: "cut",
+        amount: 500000,
+        from: "goal:s1",
+        to: "spending",
+        sentence: "Paused your Savings goal this month, so its ₹5,000 stays in spending money. It starts again on 7 Dec.",
+      },
+    ]);
+    expect(p.goalStatus).toEqual([
+      expect.objectContaining({ goalId: "s1", kind: "monthly", neededPerMonth: 500000, canSpare: 0, onTrack: true, text: "paused this month" }),
+    ]);
+    expect(p.warnings).toEqual(before.warnings);
+  });
+
+  it("b. a pause for another cycle changes nothing", () => {
+    const base = withGoals([savings], 4040000);
+    const p = plan(withPauses(base, [{ goalId: "s1", cycleStart: "2026-10-06" }]), NOV_10);
+    expect(p).toEqual(plan(base, NOV_10));
+    expect(p.goalTooBig!.goals.map((g) => g.name)).toEqual(["Savings"]);
+  });
+
+  it("c. a pause on a dated goal, an unknown goal or a bad date is skipped with a warning; twice is once", () => {
+    const base = withGoals([savings, laptop()], 4500000);
+    const clean = plan(base, NOV_10);
+    const skipped: [unknown, string][] = [
+      [{ goalId: "g1", cycleStart: NOV_CYCLE }, "Pause for Laptop was skipped because only a monthly saving goal can be paused."],
+      [{ goalId: "nope", cycleStart: NOV_CYCLE }, "Pause 1 was skipped because that goal wasn't found."],
+      ["s1", "Pause 1 was skipped because that goal wasn't found."],
+      [{ goalId: "s1", cycleStart: "soon" }, "Pause for Savings was skipped because its month isn't a valid date."],
+    ];
+    for (const [pause, warning] of skipped) {
+      const p = plan(withPauses(base, [pause]), NOV_10);
+      expect(p.buckets).toEqual(clean.buckets);
+      expect(p.decisions).toEqual(clean.decisions);
+      expect(p.warnings).toEqual([...clean.warnings, warning]);
+    }
+    const once = plan(withPauses(base, [{ goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
+    const twice = plan(withPauses(base, [{ goalId: "s1", cycleStart: NOV_CYCLE }, { goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
+    expect(twice).toEqual(once);
+  });
+
+  it("d. Laptop and Savings, Savings paused: Laptop funded as if Savings weren't there, only Laptop in the messages", () => {
+    const paused = (input: PlanInput) => withPauses(input, [{ goalId: "s1", cycleStart: NOV_CYCLE }]);
+    // Too big: only Laptop is listed.
+    const big = plan(paused(withGoals([savings, laptop()], 4500000)), NOV_10);
+    const laptopOnly = plan(withGoals([laptop()], 4500000), NOV_10);
+    expect(bucket(big, "Laptop")).toEqual(bucket(laptopOnly, "Laptop"));
+    expect(big.goalTooBig).toEqual(laptopOnly.goalTooBig);
+    expect(big.goalTooBig!.goals.map((g) => g.name)).toEqual(["Laptop"]);
+    // Tight: the suggestion takes only from Laptop.
+    const events = [ev("expense", 1720000, "2026-11-09")];
+    const tight = plan(paused(withGoals([savings, laptop()], 7000000, events)), NOV_10);
+    expect(bucket(tight, "Laptop")).toEqual(bucket(plan(withGoals([laptop()], 7000000, events), NOV_10), "Laptop"));
+    expect(tight.status).toBe("tight");
+    expect(tight.goalSuggestion!.cuts.map((c) => c.name)).toEqual(["Laptop"]);
+  });
+});

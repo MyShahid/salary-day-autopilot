@@ -65,6 +65,8 @@ export interface CleanInput {
     lateSalaryKeepGoals: boolean;
     /** Yes to putting less into a goal, one entry per goal and cycle (amounts for the same pair added). */
     goalCuts: { goalId: string; amount: number; cycleStart: ISODate }[];
+    /** Monthly goals paused for one cycle, one entry per goal and cycle. */
+    goalPauses: { goalId: string; cycleStart: ISODate }[];
   };
   bills: CleanBill[];
   incomes: CleanIncome[];
@@ -303,6 +305,21 @@ export function cleanInput(raw: unknown): CleanInput {
     else goalCuts.push({ goalId: goal.id, amount, cycleStart });
   });
 
+  // Pause a monthly goal for one cycle. Same goal and cycle twice: kept once, no warning.
+  const goalPauses: CleanInput["profile"]["goalPauses"] = [];
+  list(p.goalPauses, "Your goal pauses", warnings).forEach((x, i) => {
+    const goal = isObj(x) ? goals.find((g) => g.id === x.goalId) : undefined;
+    if (!isObj(x) || !goal) return warnings.push(`Pause ${i + 1} was skipped because that goal wasn't found.`);
+    if (goal.monthlyAmount === null) {
+      return warnings.push(`Pause for ${goal.name} was skipped because only a monthly saving goal can be paused.`);
+    }
+    const cycleStart = date(x.cycleStart);
+    if (!cycleStart) return warnings.push(`Pause for ${goal.name} was skipped because its month isn't a valid date.`);
+    if (!goalPauses.some((y) => y.goalId === goal.id && y.cycleStart === cycleStart)) {
+      goalPauses.push({ goalId: goal.id, cycleStart });
+    }
+  });
+
   const s: Obj = isObj(input.settings) ? input.settings : {};
   const emergencyBuffer =
     s.emergencyBuffer === undefined ? DEFAULT_EMERGENCY_BUFFER : money(s.emergencyBuffer, "Emergency money", warnings) ?? DEFAULT_EMERGENCY_BUFFER;
@@ -315,7 +332,7 @@ export function cleanInput(raw: unknown): CleanInput {
     : DEFAULT_HOLIDAYS;
 
   return {
-    profile: { salaryAmount, payDay, currentBalance, balanceAsOf, unpaidLeaveDays, nextSalaryDate, lateSalaryKeepGoals, goalCuts },
+    profile: { salaryAmount, payDay, currentBalance, balanceAsOf, unpaidLeaveDays, nextSalaryDate, lateSalaryKeepGoals, goalCuts, goalPauses },
     bills,
     incomes,
     goals,

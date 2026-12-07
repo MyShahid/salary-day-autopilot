@@ -434,9 +434,13 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
       return b;
     });
   // A monthly saving goal asks for the same amount every cycle, whatever is already saved.
+  // Paused for this cycle: it asks for nothing, so its money stays in spending money. Other cycles' pauses are ignored.
+  const paused = new Set<Work>();
   const monthlyGoals: Work[] = clean.goals.flatMap((g) => {
     if (g.monthlyAmount === null) return [];
-    const b = newBucket(`goal:${g.id}`, g.name, "goal", g.monthlyAmount, userOrder(g));
+    const isPaused = profile.goalPauses.some((x) => x.goalId === g.id && x.cycleStart === cycle.start);
+    const b = newBucket(`goal:${g.id}`, g.name, "goal", isPaused ? 0 : g.monthlyAmount, userOrder(g));
+    if (isPaused) paused.add(b);
     b.goal = { kind: "monthly", remaining: g.monthlyAmount, monthsLeft: 1, neededPerMonth: g.monthlyAmount };
     return [b];
   });
@@ -593,6 +597,17 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     }
     else if (b.kind === "spending") sentence = `Left ${rs(b.planned)} as spending money until payday on ${fmt(cycle.end)}.`;
     else if (b.kind === "buffer") sentence = `Kept ${rs(b.planned)} as your Emergency money.`;
+    else if (b.kind === "goal" && paused.has(b)) {
+      // Planned is 0, so the decision carries the monthly amount the pause keeps in spending money.
+      reserveDecisions.push({
+        kind: "cut",
+        amount: b.goal!.neededPerMonth,
+        from: b.id,
+        to: "spending",
+        sentence: `Paused your ${b.name} goal this month, so its ${rs(b.goal!.neededPerMonth)} stays in spending money. It starts again on ${fmt(cycle.end)}.`,
+      });
+      continue;
+    }
     else if (b.kind === "goal") {
       const given = goalTakes.get(b) ?? 0;
       sentence =
@@ -818,7 +833,8 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   const goalStatus: GoalStatus[] = goalBuckets.map((b) => {
     const g = b.goal!;
     const canSpare = b.left;
-    const onTrack = g.remaining === 0 || canSpare >= g.neededPerMonth;
+    const isPaused = paused.has(b);
+    const onTrack = isPaused || g.remaining === 0 || canSpare >= g.neededPerMonth;
     return {
       goalId: b.id.slice("goal:".length),
       kind: g.kind,
@@ -828,7 +844,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
       neededPerMonth: g.neededPerMonth,
       canSpare,
       onTrack,
-      text: onTrack ? "on track" : `needs ${rs(g.neededPerMonth)}/month, you can spare ${rs(canSpare)}`,
+      text: isPaused ? "paused this month" : onTrack ? "on track" : `needs ${rs(g.neededPerMonth)}/month, you can spare ${rs(canSpare)}`,
     };
   });
 
