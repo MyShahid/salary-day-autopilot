@@ -722,6 +722,24 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   const normalDay = Math.floor(
     Math.max(0, profile.salaryAmount - billsPerMonth - goalMoney - settings.emergencyBuffer) / daysBetween(cycle.start, cycle.end),
   );
+  // ---- Goals bigger than what is left (message only, nothing moves) ----------------
+  // Same numbers as the normal day, so the two always agree. Equal is not too big.
+  let goalTooBig: Plan["goalTooBig"];
+  const leftForGoals = Math.max(0, profile.salaryAmount - billsPerMonth - settings.emergencyBuffer);
+  if (goalMoney > leftForGoals) {
+    const listed = goalBuckets.filter((b) => b.target > 0);
+    const goals = listed.map((b) => ({ goalId: b.id.slice("goal:".length), name: b.name, kind: b.goal!.kind, perMonth: b.target }));
+    const leftWords = `only ${rs(leftForGoals)} is left after bills and Emergency money`;
+    goalTooBig = {
+      needed: goalMoney,
+      left: leftForGoals,
+      goals,
+      text:
+        goals.length === 1
+          ? `Your ${goals[0].name} goal needs ${rs(goalMoney)} a month, but ${leftWords}. Lower the goal or move its date.`
+          : `Your goals need ${rs(goalMoney)} a month (${goals.map((g) => `${g.name} ${rs(g.perMonth)}`).join(", ")}), but ${leftWords}. Lower a goal or move a date.`,
+    };
+  }
   const status: Plan["status"] =
     shortfall > 0 ? "short" : safeToSpendToday === 0 || safeToSpendToday * 2 < normalDay ? "tight" : "okay";
   const headline =
@@ -841,6 +859,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     warnings,
     ...(lateHold ? { lateHold } : {}),
     ...(goalSuggestion ? { goalSuggestion } : {}),
+    ...(goalTooBig ? { goalTooBig } : {}),
   };
 }
 

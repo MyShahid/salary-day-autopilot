@@ -201,6 +201,16 @@ export interface Plan {
     safeToSpendAfter: number;
     text: string;
   };
+  /**
+   * Set only when goals need more a month than the salary leaves after bills and Emergency money
+   * (left is never below 0). A message only: no bucket is changed.
+   */
+  goalTooBig?: {
+    needed: number;
+    left: number;
+    goals: { goalId: string; name: string; kind: "monthly" | "target"; perMonth: number }[];
+    text: string;
+  };
 }
 
 export interface NextSalaryPlan {

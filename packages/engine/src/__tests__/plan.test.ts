@@ -658,3 +658,66 @@ describe("Applying the goal suggestion", () => {
     expect(bucket(p, "Savings").planned).toBe(482100);
   });
 });
+
+describe("Goal too big", () => {
+  // Arjun on 10 Nov: bills a month ₹35,400, Emergency money ₹2,000.
+  // Left = salary - ₹35,400 - ₹2,000. Laptop needs ₹9,600 a month.
+  const savings = { id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 };
+  const laptop = () => arjun().goals[0];
+  const withGoals = (goals: PlanInput["goals"], salaryAmount: number): PlanInput => {
+    const input = arjun();
+    input.goals = goals;
+    input.profile = { ...input.profile, salaryAmount };
+    return input;
+  };
+
+  it("a. Arjun's plain month: Laptop needs ₹9,600, only ₹7,600 left", () => {
+    const p = plan(arjun(), NOV_10);
+    expect(p.goalTooBig).toEqual({
+      needed: 960000,
+      left: 760000,
+      goals: [{ goalId: "g1", name: "Laptop", kind: "target", perMonth: 960000 }],
+      text: "Your Laptop goal needs ₹9,600 a month, but only ₹7,600 is left after bills and Emergency money. Lower the goal or move its date.",
+    });
+    expect(p.goalSuggestion).toBeUndefined();
+  });
+
+  it("b. two goals: one message for both, in plan order (dated goals first)", () => {
+    const p = plan(withGoals([savings, laptop()], 4500000), NOV_10);
+    expect(p.goalTooBig).toEqual({
+      needed: 1460000,
+      left: 760000,
+      goals: [
+        { goalId: "g1", name: "Laptop", kind: "target", perMonth: 960000 },
+        { goalId: "s1", name: "Savings", kind: "monthly", perMonth: 500000 },
+      ],
+      text: "Your goals need ₹14,600 a month (Laptop ₹9,600, Savings ₹5,000), but only ₹7,600 is left after bills and Emergency money. Lower a goal or move a date.",
+    });
+    expect(p.goalSuggestion).toBeUndefined();
+  });
+
+  it("c. goals that fit: no message", () => {
+    const p = plan(withGoals([savings, laptop()], 7000000), NOV_10);
+    expect(p.goalTooBig).toBeUndefined();
+  });
+
+  it("d. bills alone above the salary: says ₹0 is left, no minus sign", () => {
+    const p = plan(withGoals([laptop()], 3000000), NOV_10);
+    expect(p.goalTooBig).toMatchObject({ needed: 960000, left: 0 });
+    expect(p.goalTooBig!.text).toBe(
+      "Your Laptop goal needs ₹9,600 a month, but only ₹0 is left after bills and Emergency money. Lower the goal or move its date.",
+    );
+    expect(p.goalTooBig!.text).not.toMatch(/-/);
+  });
+
+  it("e. no goals: no message", () => {
+    const p = plan(withGoals([], 3000000), NOV_10);
+    expect(p.goalTooBig).toBeUndefined();
+  });
+
+  it("f. equal is not too big", () => {
+    // Left ₹9,600 exactly: salary ₹47,000.
+    const p = plan(withGoals([laptop()], 4700000), NOV_10);
+    expect(p.goalTooBig).toBeUndefined();
+  });
+});
