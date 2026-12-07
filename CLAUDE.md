@@ -16,7 +16,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Shows what is
 ## Commands
 - `npx vitest run <path>`: run one test file (the default way to test). Tests live in packages/engine/src/__tests__/.
 - `npm run typecheck`: `tsc --noEmit`.
-- `npm test`: `vitest run`, full suite (134 tests, 7 files). Ask first.
+- `npm test`: `vitest run`, full suite (138 tests, 7 files). Ask first.
 - `npm run db:migrate`: `prisma migrate dev`. Ask first.
 - `npm run db:deploy`: `prisma migrate deploy`. Ask first.
 - `postinstall` runs `prisma generate` on every install.

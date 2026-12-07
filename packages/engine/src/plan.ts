@@ -743,9 +743,13 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     Math.max(0, profile.salaryAmount - billsPerMonth - goalMoney - settings.emergencyBuffer) / daysBetween(cycle.start, cycle.end),
   );
   // ---- Goals bigger than what is left (message only, nothing moves) ----------------
-  // Same numbers as the normal day, so the two always agree. Equal is not too big.
+  // Left is what the plan really has for goals at full salary: all its money minus each bill's real
+  // set-aside this payday (e.g. a yearly bill catching up), last month's shortfall and Emergency money,
+  // so it matches the goal buckets. The normal day uses a steady yearly share instead, as a typical
+  // month for Tight, so the two can differ. Equal is not too big.
   let goalTooBig: Plan["goalTooBig"];
-  const leftForGoals = Math.max(0, profile.salaryAmount - billsPerMonth - settings.emergencyBuffer);
+  const aboveGoals = order.filter((b) => isNeed(b) || b.kind === "buffer").reduce((t, b) => t + b.target, 0);
+  const leftForGoals = Math.max(0, baseline - aboveGoals);
   if (goalMoney > leftForGoals) {
     const listed = goalBuckets.filter((b) => b.target > 0);
     // One line per goal, in the user's goal order: dated goals can move their date, monthly goals can pause.

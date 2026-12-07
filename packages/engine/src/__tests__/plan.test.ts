@@ -685,8 +685,8 @@ describe("Applying the goal suggestion", () => {
 });
 
 describe("Goal too big", () => {
-  // Arjun on 10 Nov: bills a month ₹35,400, Emergency money ₹2,000.
-  // Left = salary - ₹35,400 - ₹2,000. Laptop needs ₹9,600 a month.
+  // Arjun on 10 Nov: bills set aside this cycle ₹36,200 (Bike insurance catches up at ₹1,200), Emergency money ₹2,000.
+  // Left = salary - ₹36,200 - ₹2,000 (no balance, no counted income), the same as the goal buckets get. Laptop needs ₹9,600 a month.
   const savings = { id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 };
   const laptop = () => arjun().goals[0];
   const withGoals = (goals: PlanInput["goals"], salaryAmount: number): PlanInput => {
@@ -696,13 +696,13 @@ describe("Goal too big", () => {
     return input;
   };
 
-  it("a. Arjun's plain month: Laptop needs ₹9,600, only ₹7,600 left", () => {
+  it("a. Arjun's plain month: Laptop needs ₹9,600, only ₹6,800 left", () => {
     const p = plan(arjun(), NOV_10);
     expect(p.goalTooBig).toEqual({
       needed: 960000,
-      left: 760000,
+      left: 680000,
       goals: [{ goalId: "g1", name: "Laptop", kind: "target", perMonth: 960000, text: "Laptop ₹9,600: lower it or move its date." }],
-      text: "Your Laptop goal needs ₹9,600 a month, but only ₹7,600 is left after bills and Emergency money. Lower the goal or move its date.",
+      text: "Your Laptop goal needs ₹9,600 a month, but only ₹6,800 is left after bills and Emergency money. Lower the goal or move its date.",
     });
     expect(p.goalSuggestion).toBeUndefined();
   });
@@ -711,12 +711,12 @@ describe("Goal too big", () => {
     const p = plan(withGoals([savings, laptop()], 4500000), NOV_10);
     expect(p.goalTooBig).toEqual({
       needed: 1460000,
-      left: 760000,
+      left: 680000,
       goals: [
         { goalId: "g1", name: "Laptop", kind: "target", perMonth: 960000, text: "Laptop ₹9,600: lower it or move its date." },
         { goalId: "s1", name: "Savings", kind: "monthly", perMonth: 500000, text: "Savings ₹5,000: lower it or pause it this month." },
       ],
-      text: "Your goals need ₹14,600 a month, but only ₹7,600 is left after bills and Emergency money. Laptop ₹9,600: lower it or move its date. Savings ₹5,000: lower it or pause it this month.",
+      text: "Your goals need ₹14,600 a month, but only ₹6,800 is left after bills and Emergency money. Laptop ₹9,600: lower it or move its date. Savings ₹5,000: lower it or pause it this month.",
     });
     expect(p.goalSuggestion).toBeUndefined();
   });
@@ -741,8 +741,8 @@ describe("Goal too big", () => {
   });
 
   it("f. equal is not too big", () => {
-    // Left ₹9,600 exactly: salary ₹47,000.
-    const p = plan(withGoals([laptop()], 4700000), NOV_10);
+    // Left ₹9,600 exactly: salary ₹47,800.
+    const p = plan(withGoals([laptop()], 4780000), NOV_10);
     expect(p.goalTooBig).toBeUndefined();
   });
 
@@ -750,12 +750,12 @@ describe("Goal too big", () => {
     const p = plan(withGoals([{ ...savings, priority: 1 }, { ...laptop(), priority: 2 }], 4500000), NOV_10);
     expect(p.goalTooBig).toEqual({
       needed: 1460000,
-      left: 760000,
+      left: 680000,
       goals: [
         { goalId: "s1", name: "Savings", kind: "monthly", perMonth: 500000, text: "Savings ₹5,000: lower it or pause it this month." },
         { goalId: "g1", name: "Laptop", kind: "target", perMonth: 960000, text: "Laptop ₹9,600: lower it or move its date." },
       ],
-      text: "Your goals need ₹14,600 a month, but only ₹7,600 is left after bills and Emergency money. Savings ₹5,000: lower it or pause it this month. Laptop ₹9,600: lower it or move its date.",
+      text: "Your goals need ₹14,600 a month, but only ₹6,800 is left after bills and Emergency money. Savings ₹5,000: lower it or pause it this month. Laptop ₹9,600: lower it or move its date.",
     });
     expect(p.goalStatus.map((g) => g.name)).toEqual(["Savings", "Laptop"]);
     expect(p.buckets.filter((b) => b.kind === "goal").map((b) => b.name)).toEqual(["Savings", "Laptop"]);
@@ -791,13 +791,13 @@ describe("Goal too big", () => {
   });
 
   it("k. one monthly goal too big: lower the goal or pause it this month", () => {
-    // Left ₹3,000: salary ₹40,400 - ₹37,400.
+    // Left ₹2,200: salary ₹40,400 - ₹38,200.
     const p = plan(withGoals([savings], 4040000), NOV_10);
     expect(p.goalTooBig).toEqual({
       needed: 500000,
-      left: 300000,
+      left: 220000,
       goals: [{ goalId: "s1", name: "Savings", kind: "monthly", perMonth: 500000, text: "Savings ₹5,000: lower it or pause it this month." }],
-      text: "Your Savings goal needs ₹5,000 a month, but only ₹3,000 is left after bills and Emergency money. Lower the goal or pause it this month.",
+      text: "Your Savings goal needs ₹5,000 a month, but only ₹2,200 is left after bills and Emergency money. Lower the goal or pause it this month.",
     });
   });
 
@@ -814,14 +814,46 @@ describe("Goal too big", () => {
     ];
     expect(p.goalTooBig).toEqual({
       needed: 1560000,
-      left: 760000,
+      left: 680000,
       goals: [
         { goalId: "t1", name: "Trip", kind: "monthly", perMonth: 100000, text: lines[0] },
         { goalId: "g1", name: "Laptop", kind: "target", perMonth: 960000, text: lines[1] },
         { goalId: "s1", name: "Savings", kind: "monthly", perMonth: 500000, text: lines[2] },
       ],
-      text: `Your goals need ₹15,600 a month, but only ₹7,600 is left after bills and Emergency money. ${lines.join(" ")}`,
+      text: `Your goals need ₹15,600 a month, but only ₹6,800 is left after bills and Emergency money. ${lines.join(" ")}`,
     });
+  });
+
+  it("m. ₹40,400 salary, Savings only: left is ₹2,200, the same as the Savings bucket", () => {
+    const p = plan(withGoals([savings], 4040000), NOV_10);
+    expect(p.goalTooBig!.left).toBe(220000);
+    expect(p.goalTooBig!.left).toBe(bucket(p, "Savings").planned);
+  });
+
+  it("n. Arjun's plain month: left is the same as the Laptop bucket", () => {
+    const p = plan(arjun(), NOV_10);
+    expect(p.goalTooBig!.left).toBe(680000);
+    expect(p.goalTooBig!.left).toBe(bucket(p, "Laptop").planned);
+  });
+
+  it("o. ₹45,000 salary, a ₹7,600 monthly goal: too big (only ₹6,800 is really left)", () => {
+    const trip = { id: "t1", name: "Trip", monthlyAmount: 760000, savedAmount: 0 };
+    const p = plan(withGoals([trip], 4500000), NOV_10);
+    expect(p.goalTooBig).toEqual({
+      needed: 760000,
+      left: 680000,
+      goals: [{ goalId: "t1", name: "Trip", kind: "monthly", perMonth: 760000, text: "Trip ₹7,600: lower it or pause it this month." }],
+      text: "Your Trip goal needs ₹7,600 a month, but only ₹6,800 is left after bills and Emergency money. Lower the goal or pause it this month.",
+    });
+  });
+
+  it("p. counted income counts: ₹40,400 salary plus a reliable ₹3,000, Savings fits", () => {
+    const input = withGoals([savings], 4040000);
+    input.incomes = input.incomes.map((x) => ({ ...x, isReliable: true }));
+    const p = plan(input, NOV_10);
+    expect(p.money.income).toBe(300000);
+    expect(p.goalTooBig).toBeUndefined();
+    expect(bucket(p, "Savings").planned).toBe(500000);
   });
 });
 
