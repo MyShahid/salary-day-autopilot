@@ -154,6 +154,19 @@ describe("Next salary plan", () => {
     expect(n.plan.goalStatus[0]).toMatchObject({ kind: "monthly", neededPerMonth: 500000, onTrack: true });
   });
 
+  it("after a Yes to ₹2,000 less into Laptop this month, next month's Laptop needs more", () => {
+    // This cycle (6 Nov): Laptop gets ₹4,800 instead of ₹6,800. Saved ₹12,000 + ₹4,800 = ₹16,800,
+    // so ₹43,200 to go over 4 paydays: ₹10,800 a month (₹10,300 without the Yes).
+    const input = withProfile({ goalCuts: [{ goalId: "g1", amount: 200000, cycleStart: "2026-11-06" }] });
+    expect(bucket(buildPlan(input, "2026-11-10"), "Laptop").planned).toBe(480000);
+    const n = next(input, "2026-11-10");
+    expect(n.plan.goalStatus[0]).toMatchObject({ remaining: 4320000, monthsLeft: 4, neededPerMonth: 1080000 });
+    expect(bucket(n.plan, "Laptop")).toMatchObject({ target: 1080000, planned: 880000 });
+    expect(n.plan.goalStatus[0].text).toBe("needs ₹10,800/month, you can spare ₹8,800");
+    // The Yes was for this cycle only: the next plan has no "as you chose" sentence.
+    expect(n.plan.decisions.some((d) => d.sentence.includes("as you chose"))).toBe(false);
+  });
+
   it("bad leave days or salary dates never crash", () => {
     for (const extra of [{ unpaidLeaveDays: -2 }, { unpaidLeaveDays: 40 }, { unpaidLeaveDays: NaN }, { nextSalaryDate: "soon" }]) {
       const n = next(withProfile(extra as Partial<EngineProfile>), "2026-11-10");

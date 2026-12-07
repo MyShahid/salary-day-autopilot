@@ -61,6 +61,8 @@ export interface CleanInput {
     unpaidLeaveDays: number;
     nextSalaryDate: ISODate | null;
     lateSalaryKeepGoals: boolean;
+    /** Yes to putting less into a goal, one entry per goal and cycle (amounts for the same pair added). */
+    goalCuts: { goalId: string; amount: number; cycleStart: ISODate }[];
   };
   bills: CleanBill[];
   incomes: CleanIncome[];
@@ -271,6 +273,26 @@ export function cleanInput(raw: unknown): CleanInput {
     });
   });
 
+  // After goals, so each Yes can be checked against a real goal.
+  const goalCuts: CleanInput["profile"]["goalCuts"] = [];
+  list(p.goalCuts, "Your choices to put less into goals", warnings).forEach((c, i) => {
+    const goal = isObj(c) ? goals.find((g) => g.id === c.goalId) : undefined;
+    if (!isObj(c) || !goal) {
+      return warnings.push(`Choice ${i + 1} to put less into a goal was skipped because that goal wasn't found.`);
+    }
+    const amount = c.amount;
+    if (typeof amount !== "number" || !Number.isInteger(amount) || amount <= 0) {
+      return warnings.push(`Your choice to put less into ${goal.name} was skipped because the amount isn't valid.`);
+    }
+    const cycleStart = date(c.cycleStart);
+    if (!cycleStart) {
+      return warnings.push(`Your choice to put less into ${goal.name} was skipped because its month isn't a valid date.`);
+    }
+    const same = goalCuts.find((x) => x.goalId === goal.id && x.cycleStart === cycleStart);
+    if (same) same.amount += amount;
+    else goalCuts.push({ goalId: goal.id, amount, cycleStart });
+  });
+
   const s: Obj = isObj(input.settings) ? input.settings : {};
   const emergencyBuffer =
     s.emergencyBuffer === undefined ? DEFAULT_EMERGENCY_BUFFER : money(s.emergencyBuffer, "Emergency money", warnings) ?? DEFAULT_EMERGENCY_BUFFER;
@@ -283,7 +305,7 @@ export function cleanInput(raw: unknown): CleanInput {
     : DEFAULT_HOLIDAYS;
 
   return {
-    profile: { salaryAmount, payDay, currentBalance, balanceAsOf, unpaidLeaveDays, nextSalaryDate, lateSalaryKeepGoals },
+    profile: { salaryAmount, payDay, currentBalance, balanceAsOf, unpaidLeaveDays, nextSalaryDate, lateSalaryKeepGoals, goalCuts },
     bills,
     incomes,
     goals,

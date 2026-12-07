@@ -545,6 +545,22 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   }
   const lateDate = hold ? fmt(hold.salaryDate) : "";
 
+  // ---- The user said Yes to putting less into a goal this cycle -----------------
+  // Only a Yes for this cycle counts; an older one is ignored. The money goes to spending money.
+  const userCuts = new Map<Work, number>();
+  for (const c of profile.goalCuts) {
+    if (c.cycleStart !== cycle.start) continue;
+    const b = goalBuckets.find((g) => g.id === `goal:${c.goalId}`);
+    if (!b) continue;
+    const take = Math.min(c.amount, b.planned);
+    b.planned -= take;
+    spending.planned += take;
+    if (take > 0) userCuts.set(b, take);
+    if (take < c.amount) {
+      warnings.push(`You chose to put ${rs(c.amount)} less into ${b.name}, but only ${rs(take)} was set aside for it, so ${rs(take)} was moved.`);
+    }
+  }
+
   // ---- What was set aside ----------------------------------------------------------
   for (const b of order) {
     let sentence: string;
@@ -578,13 +594,16 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
         b.goal?.kind === "monthly"
           ? `Put ${rs(b.planned)} towards your ${b.name} goal (${rs(b.goal.neededPerMonth)} a month).`
           : `Put ${rs(b.planned)} towards your ${b.name} goal.`;
-      if (given > 0) {
-        sentence += ` ${rs(given)} less than planned, kept for bills before your late salary on ${lateDate}.`;
-        // Decisions need a positive amount, so a goal left with nothing is explained by the amount it gave.
-        if (b.planned === 0) {
-          reserveDecisions.push({ kind: "cut", amount: given, from: b.id, to: "hold", sentence });
-          continue;
-        }
+      const chosen = userCuts.get(b) ?? 0;
+      if (given > 0) sentence += ` ${rs(given)} less than planned, kept for bills before your late salary on ${lateDate}.`;
+      if (chosen > 0) {
+        sentence += ` ${rs(chosen)} less than planned this month, as you chose.`;
+        if (b.goal?.kind === "target") sentence += " It is spread over the months left.";
+      }
+      // Decisions need a positive amount, so a goal left with nothing is explained by the amount it gave.
+      if (b.planned === 0 && given + chosen > 0) {
+        reserveDecisions.push({ kind: "cut", amount: given + chosen, from: b.id, to: chosen > 0 ? "spending" : "hold", sentence });
+        continue;
       }
     }
     else if (b.kind === "living") {

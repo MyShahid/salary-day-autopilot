@@ -24,6 +24,11 @@ export interface EngineProfile {
    * before the salary ("Keep goal money"). Default false: the hold takes goal money after spending money.
    */
   lateSalaryKeepGoals?: boolean;
+  /**
+   * The user said Yes to putting less into a goal (amount in paise). Each entry applies only in the
+   * pay cycle that starts on cycleStart; the money goes to spending money for that cycle.
+   */
+  goalCuts?: { goalId: string; amount: number; cycleStart: Date | ISODate }[] | null;
 }
 
 export interface EngineBill {

@@ -550,3 +550,111 @@ describe("Tight month goal suggestion", () => {
     expect(p.goalSuggestion!.amount % 100).toBe(0);
   });
 });
+
+describe("Applying the goal suggestion", () => {
+  // Same setups as "Tight month goal suggestion". Arjun's cycle on 10 Nov starts 6 Nov, 27 days left.
+  const savings = { id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 };
+  const laptop = () => arjun().goals[0];
+  const withGoals = (goals: PlanInput["goals"], salaryAmount: number, events: PlanInput["events"] = []): PlanInput => {
+    const input = arjun(events);
+    input.goals = goals;
+    input.profile = { ...input.profile, salaryAmount };
+    return input;
+  };
+  const withCuts = (input: PlanInput, goalCuts: unknown): PlanInput =>
+    ({ ...input, profile: { ...input.profile, goalCuts } }) as PlanInput;
+  const NOV_CYCLE = "2026-11-06";
+  const tightB = () => withGoals([savings, laptop()], 7000000, [ev("expense", 1720000, "2026-11-09")]);
+
+  it("a. Yes to ₹179 less into Savings: spending money goes up, plan is okay, no suggestion left", () => {
+    const p = plan(withCuts(withGoals([savings], 4350000), [{ goalId: "s1", amount: 17900, cycleStart: NOV_CYCLE }]), NOV_10);
+    expect(bucket(p, "Savings")).toMatchObject({ planned: 482100, left: 482100 });
+    expect(bucket(p, "Spending money")).toMatchObject({ planned: 47900, left: 47900 });
+    expect(p.safeToSpendToday).toBe(1774); // floor(₹479 / 27), at the ₹17.74 line
+    expect(p.status).toBe("okay");
+    expect(p.goalSuggestion).toBeUndefined();
+    expect(p.decisions.find((d) => d.to === "goal:s1")?.sentence).toBe(
+      "Put ₹4,821 towards your Savings goal (₹5,000 a month). ₹179 less than planned this month, as you chose.",
+    );
+  });
+
+  it("b. Yes to the full ₹7,839: Savings to ₹0 with a cut decision, Laptop ₹2,839 less, not Tight", () => {
+    const p = plan(
+      withCuts(tightB(), [
+        { goalId: "s1", amount: 500000, cycleStart: NOV_CYCLE },
+        { goalId: "g1", amount: 283900, cycleStart: NOV_CYCLE },
+      ]),
+      NOV_10,
+    );
+    expect(bucket(p, "Savings")).toMatchObject({ planned: 0, left: 0 });
+    expect(bucket(p, "Laptop")).toMatchObject({ planned: 676100, left: 676100 });
+    // ₹17,200 + ₹7,839 spending money, ₹17,200 spent on 9 Nov, ₹7,839 left.
+    expect(bucket(p, "Spending money")).toMatchObject({ planned: 2503900, spent: 1720000, left: 783900 });
+    expect(p.safeToSpendToday).toBe(29033);
+    expect(p.status).not.toBe("tight");
+    expect(p.goalSuggestion).toBeUndefined();
+    expect(p.decisions.find((d) => d.from === "goal:s1" && d.to === "spending")).toEqual({
+      kind: "cut",
+      amount: 500000,
+      from: "goal:s1",
+      to: "spending",
+      sentence: "Put ₹0 towards your Savings goal (₹5,000 a month). ₹5,000 less than planned this month, as you chose.",
+    });
+    expect(p.decisions.find((d) => d.to === "goal:g1")?.sentence).toBe(
+      "Put ₹6,761 towards your Laptop goal. ₹2,839 less than planned this month, as you chose. It is spread over the months left.",
+    );
+  });
+
+  it("c. partial Yes (Savings ₹5,000 only): still Tight, the suggestion offers only the Laptop part", () => {
+    const p = plan(withCuts(tightB(), [{ goalId: "s1", amount: 500000, cycleStart: NOV_CYCLE }]), NOV_10);
+    expect(bucket(p, "Spending money")).toMatchObject({ planned: 2220000, left: 500000 });
+    expect(p.status).toBe("tight");
+    expect(p.goalSuggestion).toEqual({
+      amount: 283900,
+      cuts: [{ goalId: "g1", name: "Laptop", kind: "target", amount: 283900 }],
+      safeToSpendAfter: 29033,
+      text: "Tight this month. Put ₹2,839 less into Laptop? The ₹2,839 is spread over the months left.",
+    });
+  });
+
+  it("d. a Yes from a past cycle changes nothing", () => {
+    const base = withGoals([savings], 4350000);
+    const p = plan(withCuts(base, [{ goalId: "s1", amount: 17900, cycleStart: "2026-10-06" }]), NOV_10);
+    expect(p).toEqual(plan(base, NOV_10));
+  });
+
+  it("e. a cut above what the goal has is capped, with a warning", () => {
+    const p = plan(withCuts(withGoals([savings], 4350000), [{ goalId: "s1", amount: 600000, cycleStart: NOV_CYCLE }]), NOV_10);
+    expect(bucket(p, "Savings")).toMatchObject({ planned: 0 });
+    expect(bucket(p, "Spending money")).toMatchObject({ planned: 530000 });
+    expect(p.warnings).toContain("You chose to put ₹6,000 less into Savings, but only ₹5,000 was set aside for it, so ₹5,000 was moved.");
+    expect(p.decisions.find((d) => d.from === "goal:s1")).toMatchObject({ kind: "cut", amount: 500000, to: "spending" });
+  });
+
+  it("f. unknown goal, ₹0, part-paisa or a bad date: skipped with a warning", () => {
+    const base = withGoals([savings], 4350000);
+    const clean = plan(base, NOV_10);
+    const bad = [
+      { goalId: "nope", amount: 17900, cycleStart: NOV_CYCLE },
+      { goalId: "s1", amount: 0, cycleStart: NOV_CYCLE },
+      { goalId: "s1", amount: 100.5, cycleStart: NOV_CYCLE },
+      { goalId: "s1", amount: 17900, cycleStart: "soon" },
+    ];
+    for (const cut of bad) {
+      const p = plan(withCuts(base, [cut]), NOV_10);
+      expect(p.buckets).toEqual(clean.buckets);
+      expect(p.warnings.length).toBe(clean.warnings.length + 1);
+    }
+  });
+
+  it("g. two entries for the same goal are added together", () => {
+    const p = plan(
+      withCuts(withGoals([savings], 4350000), [
+        { goalId: "s1", amount: 10000, cycleStart: NOV_CYCLE },
+        { goalId: "s1", amount: 7900, cycleStart: NOV_CYCLE },
+      ]),
+      NOV_10,
+    );
+    expect(bucket(p, "Savings").planned).toBe(482100);
+  });
+});

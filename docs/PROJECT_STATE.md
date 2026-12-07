@@ -1,6 +1,6 @@
 # PROJECT_STATE: Spendura
 
-Last updated: 7 Dec 2026 (task 030 accepted, 031 planned)
+Last updated: 7 Dec 2026 (task 031 accepted)
 Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
@@ -74,9 +74,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 3 Dec: task 028 accepted (Short case: Set aside rows and kept line show a bill's full amount, engine `target`, so Airtel ₹350.90 not ₹200; Engine check card shows kept line and rows from homeFromEngine; mobile tsc clean; engine untouched). Audit: looks good with quick fixes, applied (PLAN.md order line marked Decided). Phone check of the ₹200 row not done yet.
 - 6 Dec: task 029 accepted (engine: monthly saving goal "₹X a month" with no target or deadline, set aside every cycle after dated goals, sentence "(₹X a month)", goalStatus `kind`; failing tests first; 98 engine tests pass, typecheck clean). Audit: looks good. No test yet for a monthly goal in the late-salary hold.
 - 7 Dec: task 030 accepted (engine: when Tight, `Plan.goalSuggestion` suggests putting less into goals, Savings first then dated goals, to bring safe to spend back to half a normal day; rounded up to whole rupees; last-month dated goal gets the "short on [date]" warning; no bucket changes; monthly goal late-hold test added; failing tests first; 105 engine tests, typecheck clean). Audit: looks good.
+- 7 Dec: task 031 accepted (engine: `goalCuts` profile input applies the user's Yes for this cycle only, money moves from the goal to spending money with an "as you chose" sentence, next month a dated goal spreads the gap; failing tests first; 113 engine tests, typecheck clean). Audit: looks good with quick fixes, applied (Next step order).
 
 ## Next step
-1. Task 030 approved (6 Dec): docs/tasks/030-tight-month-goal-suggestion.md (engine: when Tight, suggest putting less into goals, Savings first then dated goal, to bring safe to spend back to half a normal day; suggest only, no bucket changes; failing tests first; also the audit 029 late-hold monthly goal test). Order after it (decided 6 Dec, PLAN section 6): engine apply the Yes, then engine "goal too big" message and Move date, then saved data task, then paid flow. Phone check of task 028 (₹200 row) still to do.
+1. Task 031 approved (7 Dec): docs/tasks/031-apply-goal-suggestion-yes.md (engine: apply the user's Yes to the tight-month suggestion; `goalCuts` profile input with cycle start date, money moves from the goal to spending money, sentence says "as you chose", next month a dated goal spreads the gap; failing tests first). Input shape A (profile field) decided by Shahid, 7 Dec. Order after it (decided 6 and 7 Dec, PLAN section 6): engine split decision when a goal ends at ₹0 from both the late hold and a Yes (own small task), then engine "goal too big" message and Move date, then saved data task, then paid flow. Phone check of task 028 (₹200 row) still to do.
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
