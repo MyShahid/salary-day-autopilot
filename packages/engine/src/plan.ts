@@ -22,7 +22,9 @@ import type {
   PlanInput,
   UpcomingBill,
 } from "./types";
-import { cleanInput, type CleanBill, type CleanEvent } from "./validate";
+import { cleanInput, type CleanBill, type CleanEvent, type CleanInput } from "./validate";
+
+type CleanPause = CleanInput["profile"]["goalPauses"][number];
 
 /** Thrown only when there is nothing to plan from (no usable "today"). Message is plain English. */
 export class EngineInputError extends Error {
@@ -434,13 +436,14 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
       return b;
     });
   // A monthly saving goal asks for the same amount every cycle, whatever is already saved.
-  // Paused for this cycle: it asks for nothing, so its money stays in spending money. Other cycles' pauses are ignored.
-  const paused = new Set<Work>();
+  // Paused for this cycle: it is funded as normal first, then gives up what it really had (see "Paused goals").
+  // Other cycles' pauses are ignored.
+  const paused = new Map<Work, CleanPause>();
   const monthlyGoals: Work[] = clean.goals.flatMap((g) => {
     if (g.monthlyAmount === null) return [];
-    const isPaused = profile.goalPauses.some((x) => x.goalId === g.id && x.cycleStart === cycle.start);
-    const b = newBucket(`goal:${g.id}`, g.name, "goal", isPaused ? 0 : g.monthlyAmount, userOrder(g));
-    if (isPaused) paused.add(b);
+    const pause = profile.goalPauses.find((x) => x.goalId === g.id && x.cycleStart === cycle.start);
+    const b = newBucket(`goal:${g.id}`, g.name, "goal", g.monthlyAmount, userOrder(g));
+    if (pause) paused.set(b, pause);
     b.goal = { kind: "monthly", remaining: g.monthlyAmount, monthsLeft: 1, neededPerMonth: g.monthlyAmount };
     return [b];
   });
@@ -554,6 +557,65 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   }
   const lateDate = hold ? fmt(hold.salaryDate) : "";
 
+  // ---- Paused goals: free what each really had, then split it --------------------
+  // After the baseline, salary-short cuts and late hold, so the freed money is what really moves.
+  // Without a split it all goes to spending money. A split's goal parts are capped at each goal's gap;
+  // if they add up to more than was freed, the bottom goal gives back first. Spending gets the rest.
+  const pausedGoals = goalBuckets.filter((b) => paused.has(b));
+  const freedBy = new Map<Work, number>();
+  for (const b of pausedGoals) {
+    freedBy.set(b, b.planned);
+    b.planned = 0;
+    b.target = 0;
+  }
+  const pauseDecisions = new Map<Work, Decision[]>();
+  for (const b of pausedGoals) {
+    const freed = freedBy.get(b)!;
+    const split = paused.get(b)!.split;
+    const parts = new Map<Work, number>();
+    if (split) {
+      for (const g of goalBuckets) {
+        const asked = split.goals.find((x) => `goal:${x.goalId}` === g.id)?.amount ?? 0;
+        if (asked === 0) continue;
+        const part = Math.min(asked, g.target - g.planned);
+        if (part < asked) {
+          warnings.push(`Your split for ${b.name} gave ${g.name} more than it still needs, so ${rs(asked - part)} of it stays in spending money.`);
+        }
+        if (part > 0) parts.set(g, part);
+      }
+      let over = [...parts.values()].reduce((t, n) => t + n, 0) - freed;
+      for (const g of [...goalBuckets].reverse()) {
+        if (over <= 0) break;
+        const back = Math.min(parts.get(g) ?? 0, over);
+        if (back === 0) continue;
+        parts.set(g, parts.get(g)! - back);
+        over -= back;
+      }
+    }
+    const toGoals = [...parts.values()].reduce((t, n) => t + n, 0);
+    const toSpending = freed - toGoals;
+    if (split) {
+      const total = split.spending + split.goals.reduce((t, x) => t + x.amount, 0);
+      if (total !== freed) {
+        warnings.push(`Your split for ${b.name} was for ${rs(total)}, but it had ${rs(freed)} this month, so spending money got ${rs(toSpending)}.`);
+      }
+    }
+    for (const [g, part] of parts) g.planned += part;
+    spending.planned += toSpending;
+    const restarts = `It starts again on ${fmt(cycle.end)}.`;
+    const lines: Decision[] = [];
+    decide(lines, "cut", toSpending, b.id, "spending",
+      `Paused your ${b.name} goal this month, so ${rs(toSpending)} stays in spending money. ${restarts}`);
+    for (const g of goalBuckets) {
+      const part = parts.get(g) ?? 0;
+      decide(lines, "cut", part, b.id, g.id,
+        lines.length === 0
+          ? `Paused your ${b.name} goal this month, so ${rs(part)} goes to your ${g.name} goal. ${restarts}`
+          : `${rs(part)} of it went to your ${g.name} goal.`);
+    }
+    pauseDecisions.set(b, lines);
+  }
+
   // ---- The user said Yes to putting less into a goal this cycle -----------------
   // Only a Yes for this cycle counts; an older one is ignored. The money goes to spending money.
   const userCuts = new Map<Work, number>();
@@ -598,14 +660,8 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     else if (b.kind === "spending") sentence = `Left ${rs(b.planned)} as spending money until payday on ${fmt(cycle.end)}.`;
     else if (b.kind === "buffer") sentence = `Kept ${rs(b.planned)} as your Emergency money.`;
     else if (b.kind === "goal" && paused.has(b)) {
-      // Planned is 0, so the decision carries the monthly amount the pause keeps in spending money.
-      reserveDecisions.push({
-        kind: "cut",
-        amount: b.goal!.neededPerMonth,
-        from: b.id,
-        to: "spending",
-        sentence: `Paused your ${b.name} goal this month, so its ${rs(b.goal!.neededPerMonth)} stays in spending money. It starts again on ${fmt(cycle.end)}.`,
-      });
+      // Planned is 0, so the decisions carry the money the pause really freed, one per place it went.
+      reserveDecisions.push(...(pauseDecisions.get(b) ?? []));
       continue;
     }
     else if (b.kind === "goal") {

@@ -871,9 +871,10 @@ describe("Pause a monthly goal", () => {
     ({ ...input, profile: { ...input.profile, goalPauses } }) as PlanInput;
   const NOV_CYCLE = "2026-11-06";
 
-  it("a. Savings ₹5,000 too big, paused this cycle: nothing into it, its money stays in spending money", () => {
-    const base = withGoals([savings], 4040000);
+  it("a. Savings has only ₹3,000 this month, paused: nothing into it, the real ₹3,000 stays in spending money", () => {
+    const base = withGoals([savings], 4120000);
     const before = plan(base, NOV_10);
+    expect(bucket(before, "Savings").planned).toBe(300000);
     const p = plan(withPauses(base, [{ goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
     expect(bucket(p, "Savings")).toMatchObject({ target: 0, planned: 0, left: 0 });
     expect(bucket(p, "Spending money").planned).toBe(
@@ -883,10 +884,10 @@ describe("Pause a monthly goal", () => {
     expect(p.decisions.filter((d) => d.from === "goal:s1" || d.to === "goal:s1")).toEqual([
       {
         kind: "cut",
-        amount: 500000,
+        amount: 300000,
         from: "goal:s1",
         to: "spending",
-        sentence: "Paused your Savings goal this month, so its ₹5,000 stays in spending money. It starts again on 7 Dec.",
+        sentence: "Paused your Savings goal this month, so ₹3,000 stays in spending money. It starts again on 7 Dec.",
       },
     ]);
     expect(p.goalStatus).toEqual([
@@ -936,5 +937,122 @@ describe("Pause a monthly goal", () => {
     expect(bucket(tight, "Laptop")).toEqual(bucket(plan(withGoals([laptop()], 7000000, events), NOV_10), "Laptop"));
     expect(tight.status).toBe("tight");
     expect(tight.goalSuggestion!.cuts.map((c) => c.name)).toEqual(["Laptop"]);
+  });
+  // Savings 1, Laptop 2 (user order); Trip 3 when used.
+  const s1l2 = () => [{ ...savings, priority: 1 }, { ...laptop(), priority: 2 }];
+  const trip = { id: "t1", name: "Trip", monthlyAmount: 200000, savedAmount: 0, priority: 3 };
+  const pauseWith = (input: PlanInput, split: unknown) => withPauses(input, [{ goalId: "s1", cycleStart: NOV_CYCLE, split }]);
+  const fromSavings = (p: ReturnType<typeof plan>) => p.decisions.filter((d) => d.from === "goal:s1");
+
+  it("e. Savings gets the full ₹5,000, paused: the decision says ₹5,000", () => {
+    const p = plan(withPauses(withGoals([savings], 4500000), [{ goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
+    expect(fromSavings(p)).toEqual([
+      {
+        kind: "cut",
+        amount: 500000,
+        from: "goal:s1",
+        to: "spending",
+        sentence: "Paused your Savings goal this month, so ₹5,000 stays in spending money. It starts again on 7 Dec.",
+      },
+    ]);
+  });
+
+  it("f. Savings 1, Laptop 2, Laptop short: pausing Savings does not feed Laptop, all ₹5,000 to spending money", () => {
+    const base = withGoals(s1l2(), 4500000);
+    const before = plan(base, NOV_10);
+    expect(bucket(before, "Laptop").planned).toBe(180000);
+    const p = plan(withPauses(base, [{ goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
+    expect(bucket(p, "Laptop").planned).toBe(180000);
+    expect(bucket(p, "Spending money").planned).toBe(bucket(before, "Spending money").planned + 500000);
+  });
+
+  it("g. a Custom split of the real ₹3,000: spending money and Laptop", () => {
+    const base = withGoals(s1l2(), 4120000);
+    const plain = plan(withPauses(base, [{ goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
+    const spendBefore = bucket(plan(base, NOV_10), "Spending money").planned;
+
+    const p = plan(pauseWith(base, { spending: 200000, goals: [{ goalId: "g1", amount: 100000 }] }), NOV_10);
+    expect(bucket(p, "Laptop").planned).toBe(100000);
+    expect(bucket(p, "Spending money").planned).toBe(spendBefore + 200000);
+    expect(fromSavings(p)).toEqual([
+      { kind: "cut", amount: 200000, from: "goal:s1", to: "spending",
+        sentence: "Paused your Savings goal this month, so ₹2,000 stays in spending money. It starts again on 7 Dec." },
+      { kind: "cut", amount: 100000, from: "goal:s1", to: "goal:g1", sentence: "₹1,000 of it went to your Laptop goal." },
+    ]);
+    expect(p.warnings).toEqual(plain.warnings);
+
+    const all = plan(pauseWith(base, { spending: 0, goals: [{ goalId: "g1", amount: 300000 }] }), NOV_10);
+    expect(bucket(all, "Laptop").planned).toBe(300000);
+    expect(bucket(all, "Spending money").planned).toBe(spendBefore);
+    expect(fromSavings(all)).toEqual([
+      { kind: "cut", amount: 300000, from: "goal:s1", to: "goal:g1",
+        sentence: "Paused your Savings goal this month, so ₹3,000 goes to your Laptop goal. It starts again on 7 Dec." },
+    ]);
+    expect(all.warnings).toEqual(plain.warnings);
+  });
+
+  it("h. split changes: less freed, more freed, more than a goal needs, bad splits", () => {
+    // Less freed: ₹2,500, split for ₹3,000.
+    const less = withGoals(s1l2(), 4070000);
+    const lessSpend = bucket(plan(less, NOV_10), "Spending money").planned;
+    const p1 = plan(pauseWith(less, { spending: 200000, goals: [{ goalId: "g1", amount: 100000 }] }), NOV_10);
+    expect(bucket(p1, "Laptop").planned).toBe(100000);
+    expect(bucket(p1, "Spending money").planned).toBe(lessSpend + 150000);
+    expect(p1.warnings).toContain("Your split for Savings was for ₹3,000, but it had ₹2,500 this month, so spending money got ₹1,500.");
+
+    // Freed less than the goal parts: Trip (bottom) gives back first.
+    const withTrip = withGoals([...s1l2(), trip], 4070000);
+    const tripSpend = bucket(plan(withTrip, NOV_10), "Spending money").planned;
+    const p2 = plan(
+      pauseWith(withTrip, { spending: 0, goals: [{ goalId: "g1", amount: 200000 }, { goalId: "t1", amount: 100000 }] }),
+      NOV_10,
+    );
+    expect(bucket(p2, "Laptop").planned).toBe(200000);
+    expect(bucket(p2, "Trip").planned).toBe(50000);
+    expect(bucket(p2, "Spending money").planned).toBe(tripSpend);
+    expect(fromSavings(p2)).toEqual([
+      { kind: "cut", amount: 200000, from: "goal:s1", to: "goal:g1",
+        sentence: "Paused your Savings goal this month, so ₹2,000 goes to your Laptop goal. It starts again on 7 Dec." },
+      { kind: "cut", amount: 50000, from: "goal:s1", to: "goal:t1", sentence: "₹500 of it went to your Trip goal." },
+    ]);
+    expect(p2.warnings).toContain("Your split for Savings was for ₹3,000, but it had ₹2,500 this month, so spending money got ₹0.");
+
+    // More freed: ₹3,000, split for ₹2,500.
+    const more = withGoals(s1l2(), 4120000);
+    const moreSpend = bucket(plan(more, NOV_10), "Spending money").planned;
+    const p3 = plan(pauseWith(more, { spending: 200000, goals: [{ goalId: "g1", amount: 50000 }] }), NOV_10);
+    expect(bucket(p3, "Laptop").planned).toBe(50000);
+    expect(bucket(p3, "Spending money").planned).toBe(moreSpend + 250000);
+    expect(p3.warnings).toContain("Your split for Savings was for ₹2,500, but it had ₹3,000 this month, so spending money got ₹2,500.");
+
+    // More than Laptop still needs (gap ₹1,000).
+    const gap = withGoals(s1l2(), 5180000);
+    const gapBefore = plan(gap, NOV_10);
+    expect(bucket(gapBefore, "Laptop").planned).toBe(860000);
+    const p4 = plan(pauseWith(gap, { spending: 200000, goals: [{ goalId: "g1", amount: 300000 }] }), NOV_10);
+    expect(bucket(p4, "Laptop").planned).toBe(960000);
+    expect(bucket(p4, "Spending money").planned).toBe(bucket(gapBefore, "Spending money").planned + 400000);
+    expect(p4.warnings).toContain("Your split for Savings gave Laptop more than it still needs, so ₹2,000 of it stays in spending money.");
+    expect(p4.warnings.some((w) => w.includes("was for"))).toBe(false);
+
+    // Bad splits: the pause stays, all ₹3,000 to spending money.
+    const plain = plan(withPauses(more, [{ goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
+    const bad = [
+      { spending: 0, goals: [{ goalId: "nope", amount: 300000 }] },
+      { spending: 0, goals: [{ goalId: "s1", amount: 300000 }] },
+      { spending: -100, goals: [] },
+    ];
+    for (const split of bad) {
+      const p = plan(pauseWith(more, split), NOV_10);
+      expect(p.buckets).toEqual(plain.buckets);
+      expect(p.decisions).toEqual(plain.decisions);
+      expect(p.warnings).toEqual([...plain.warnings, "Your split for Savings was skipped, so its money stays in spending money."]);
+    }
+  });
+
+  it("i. Savings has nothing this month, paused: no pause decision, still paused this month", () => {
+    const p = plan(withPauses(withGoals([savings], 3820000), [{ goalId: "s1", cycleStart: NOV_CYCLE }]), NOV_10);
+    expect(p.decisions.filter((d) => d.from === "goal:s1" || d.to === "goal:s1")).toEqual([]);
+    expect(p.goalStatus).toEqual([expect.objectContaining({ goalId: "s1", onTrack: true, text: "paused this month" })]);
   });
 });

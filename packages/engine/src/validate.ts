@@ -65,8 +65,8 @@ export interface CleanInput {
     lateSalaryKeepGoals: boolean;
     /** Yes to putting less into a goal, one entry per goal and cycle (amounts for the same pair added). */
     goalCuts: { goalId: string; amount: number; cycleStart: ISODate }[];
-    /** Monthly goals paused for one cycle, one entry per goal and cycle. */
-    goalPauses: { goalId: string; cycleStart: ISODate }[];
+    /** Monthly goals paused for one cycle, one entry per goal and cycle. split null: all to spending money. */
+    goalPauses: { goalId: string; cycleStart: ISODate; split: { spending: number; goals: { goalId: string; amount: number }[] } | null }[];
   };
   bills: CleanBill[];
   incomes: CleanIncome[];
@@ -305,7 +305,23 @@ export function cleanInput(raw: unknown): CleanInput {
     else goalCuts.push({ goalId: goal.id, amount, cycleStart });
   });
 
-  // Pause a monthly goal for one cycle. Same goal and cycle twice: kept once, no warning.
+  // Pause a monthly goal for one cycle. Same goal and cycle twice: the first is kept (with its split), no warning.
+  // A bad split keeps the pause and drops the split. Same goal twice in one split: amounts added.
+  const isPaise = (n: unknown, min: number): n is number => typeof n === "number" && Number.isInteger(n) && n >= min;
+  const cleanSplit = (raw: unknown, pausedId: string): CleanInput["profile"]["goalPauses"][number]["split"] | false => {
+    if (raw === undefined || raw === null) return null;
+    if (!isObj(raw) || !isPaise(raw.spending, 0)) return false;
+    const entries = raw.goals === undefined || raw.goals === null ? [] : raw.goals;
+    if (!Array.isArray(entries)) return false;
+    const out: { goalId: string; amount: number }[] = [];
+    for (const e of entries as unknown[]) {
+      if (!isObj(e) || e.goalId === pausedId || !goals.some((g) => g.id === e.goalId) || !isPaise(e.amount, 1)) return false;
+      const same = out.find((o) => o.goalId === e.goalId);
+      if (same) same.amount += e.amount;
+      else out.push({ goalId: e.goalId as string, amount: e.amount });
+    }
+    return { spending: raw.spending, goals: out };
+  };
   const goalPauses: CleanInput["profile"]["goalPauses"] = [];
   list(p.goalPauses, "Your goal pauses", warnings).forEach((x, i) => {
     const goal = isObj(x) ? goals.find((g) => g.id === x.goalId) : undefined;
@@ -315,9 +331,13 @@ export function cleanInput(raw: unknown): CleanInput {
     }
     const cycleStart = date(x.cycleStart);
     if (!cycleStart) return warnings.push(`Pause for ${goal.name} was skipped because its month isn't a valid date.`);
-    if (!goalPauses.some((y) => y.goalId === goal.id && y.cycleStart === cycleStart)) {
-      goalPauses.push({ goalId: goal.id, cycleStart });
+    if (goalPauses.some((y) => y.goalId === goal.id && y.cycleStart === cycleStart)) return;
+    let split = cleanSplit(x.split, goal.id);
+    if (split === false) {
+      warnings.push(`Your split for ${goal.name} was skipped, so its money stays in spending money.`);
+      split = null;
     }
+    goalPauses.push({ goalId: goal.id, cycleStart, split });
   });
 
   const s: Obj = isObj(input.settings) ? input.settings : {};

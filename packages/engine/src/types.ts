@@ -33,7 +33,15 @@ export interface EngineProfile {
    * Pause this monthly goal for the pay cycle that starts on cycleStart; its money stays in spending money.
    * Monthly saving goals only. The goal starts again the next cycle on its own.
    */
-  goalPauses?: { goalId: string; cycleStart: Date | ISODate }[] | null;
+  goalPauses?: {
+    goalId: string;
+    cycleStart: Date | ISODate;
+    /**
+     * Where the freed money goes. Leave out for all to spending money. Must add up exactly to the
+     * money the goal really had this cycle.
+     */
+    split?: { spending: number; goals: { goalId: string; amount: number }[] } | null;
+  }[] | null;
 }
 
 export interface EngineBill {

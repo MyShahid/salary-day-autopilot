@@ -1,6 +1,6 @@
 # PROJECT_STATE: Spendura
 
-Last updated: 7 Dec 2026 (task 036 accepted)
+Last updated: 7 Dec 2026 (task 037 accepted)
 Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
@@ -82,8 +82,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 7 Dec: task 036 accepted (engine: `goalPauses` input pauses a monthly goal for one cycle; money stays in spending money; goal drops out of "goal too big"; one "cut" decision "Paused your Savings goal this month..."; goalStatus "paused this month"; comes back next cycle; failing tests first; 134 engine tests, typecheck clean). Audit: looks good with quick fixes, applied (6 Dec to 7 Dec in PLAN and the task file). Audit Watch resolved by Shahid (7 Dec, option A): the pause message names the money that really moves (₹3,000, not ₹5,000), and the Custom split adds up to that amount; both built in task 037.
 - 7 Dec: task 038 accepted (engine: "goal too big" `left` uses the plan's real set-aside this payday, from all money the plan has, so the message matches the goal bucket, e.g. ₹2,200 not ₹3,000; normalDay keeps the yearly share; failing tests first; 138 engine tests, typecheck clean). Audit: looks good with quick fixes, applied (task 037 test a now uses salary ₹41,200 so Savings really has ₹3,000).
 
+- 7 Dec: task 037 accepted (engine: a pause frees only the money the goal really had, e.g. ₹3,000 not ₹5,000, and the sentence says that amount; optional Custom `split` must add up exactly, bad split keeps the pause with a warning; spending line full, goal lines short; failing tests first; 143 engine tests, typecheck clean). Audit: looks good. Late hold still runs before the pause until task 039.
+
 ## Next step
-1. Task 037 approved (7 Dec), next to run: docs/tasks/037-pause-real-amount-custom-split.md (engine: a pause frees only the money the goal really had, sentence says that amount; Custom split must add up exactly; step 3d part 2; failing tests first). Test a uses salary ₹41,200 after the task 038 audit. Then 3d part 3 (to short goals), 3e Move date and date passed, 3f goal reached and day before, then saved data task, then screens, then paid flow. Phone check of task 028 (₹200 row) still to do.
+1. Task 039 proposed (7 Dec), waiting for Shahid's "approved": docs/tasks/039-pause-with-late-salary.md (engine: pause frees its money before the late hold, the hold never takes from a paused goal, pause line says when its money went to bills; failing tests first). Approving it also confirms the 4 Claude suggestions listed under "Open" in PLAN section 6 "Pause message decided". Then 3d part 3 (to short goals), 3e Move date and date passed, 3f goal reached and day before, then saved data task, then screens, then paid flow. Phone check of task 028 (₹200 row) still to do.
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).
