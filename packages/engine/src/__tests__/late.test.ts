@@ -255,3 +255,129 @@ describe("Late salary hold with a monthly saving goal", () => {
     checkInvariant(buildNextSalaryPlan(withProfile({ nextSalaryDate: LATE }, base), OCT_31).plan);
   });
 });
+
+describe("Paused goal with a late salary", () => {
+  // Cycle 7 Oct to 6 Nov. Savings ₹5,000 a month is paused this cycle; the salary is late until 12 Nov.
+  const CYCLE = "2026-10-07";
+  type Split = { spending: number; goals: { goalId: string; amount: number }[] };
+  function pausedLate(salary: number, opts: { laptop: boolean; keep?: boolean; split?: Split }): PlanInput {
+    const base = arjun();
+    base.goals = opts.laptop
+      ? [
+          { id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0, priority: 1 },
+          { ...base.goals[0], priority: 2 },
+        ]
+      : [{ id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 }];
+    base.profile = { ...base.profile, salaryAmount: salary };
+    return withProfile(
+      {
+        nextSalaryDate: LATE,
+        ...(opts.keep ? { lateSalaryKeepGoals: true } : {}),
+        goalPauses: [{ goalId: "s1", cycleStart: CYCLE, ...(opts.split ? { split: opts.split } : {}) }],
+      },
+      base,
+    );
+  }
+  /** Savings' money is counted once, never taken by the hold and never named in the hold sentence. */
+  function countedOnce(p: ReturnType<typeof plan>) {
+    const holdSentences = p.decisions.filter((d) => d.kind === "reserve" && d.to === "hold").map((d) => d.sentence);
+    expect(holdSentences.length).toBe(1);
+    for (const s of holdSentences) expect(s).not.toContain("Savings");
+    expect(p.lateHold?.fromGoals.some((g) => g.goalId === "s1") ?? false).toBe(false);
+    expect(p.decisions.filter((d) => d.from === "goal:s1").reduce((t, d) => t + d.amount, 0)).toBe(500000);
+  }
+
+  it("j. S1, L2, ₹50,000: Savings' ₹5,000 goes to the bills, Laptop keeps ₹7,040", () => {
+    const input = pausedLate(5000000, { laptop: true });
+    const p = plan(input, OCT_31);
+
+    expect(bucket(p, "Laptop").planned).toBe(704000);
+    expect(bucket(p, "Savings")).toMatchObject({ target: 0, planned: 0 });
+    expect(bucket(p, "Kept for bills before late salary")).toMatchObject({ target: 600000, planned: 500000 });
+    expect(bucket(p, "Spending money").planned).toBe(0);
+    expect(p.lateHold).toEqual({ fromSpending: 500000, fromGoals: [] });
+    expect(p.decisions.filter((d) => d.from === "goal:s1")).toEqual([
+      {
+        kind: "cut",
+        amount: 500000,
+        from: "goal:s1",
+        to: "hold",
+        sentence: "Savings is paused. Its ₹5,000 went to bills due 10 Nov because your salary is late. It starts again on 6 Nov.",
+      },
+    ]);
+    expect(p.decisions.find((d) => d.to === "goal:g1")?.sentence).toBe("Put ₹7,040 towards your Laptop goal.");
+    expect(p.decisions.find((d) => d.kind === "reserve" && d.to === "hold")?.sentence).toBe(
+      "Kept ₹5,000 of this month's spending money towards the ₹6,000 for Money sent home and Phone and internet (due 10 Nov), because your salary comes on 12 Nov.",
+    );
+    countedOnce(p);
+    checkInvariant(buildNextSalaryPlan(input, OCT_31).plan);
+  });
+
+  const kAndL = (keep: boolean) => {
+    const p = plan(pausedLate(4500000, { laptop: false, keep }), OCT_31);
+    expect(bucket(p, "Kept for bills before late salary")).toMatchObject({ target: 600000, planned: 600000 });
+    expect(bucket(p, "Spending money").planned).toBe(104000);
+    expect(p.lateHold).toEqual({ fromSpending: 600000, fromGoals: [] });
+    expect(p.decisions.find((d) => d.kind === "reserve" && d.to === "hold")?.sentence).toBe(
+      "Kept ₹6,000 of this month's spending money for Money sent home and Phone and internet (due 10 Nov), because your salary comes on 12 Nov.",
+    );
+    expect(p.decisions.filter((d) => d.from === "goal:s1")).toEqual([
+      {
+        kind: "cut",
+        amount: 396000,
+        from: "goal:s1",
+        to: "hold",
+        sentence: "Savings is paused. ₹3,960 of its ₹5,000 went to bills due 10 Nov because your salary is late. It starts again on 6 Nov.",
+      },
+      { kind: "cut", amount: 104000, from: "goal:s1", to: "spending", sentence: "₹1,040 of it stays in spending money." },
+    ]);
+    countedOnce(p);
+  };
+  it("k. Savings only, ₹45,000, Keep goal money: old spending pays first, then ₹3,960 of Savings' money", () => kAndL(true));
+  it("l. Savings only, ₹45,000, default: same as k", () => kAndL(false));
+
+  it("m. S1, L2, ₹45,000, split all to Laptop: the hold takes ₹4,000 from Laptop, today's Laptop line", () => {
+    const p = plan(pausedLate(4500000, { laptop: true, split: { spending: 0, goals: [{ goalId: "g1", amount: 500000 }] } }), OCT_31);
+
+    expect(bucket(p, "Laptop").planned).toBe(304000);
+    expect(bucket(p, "Kept for bills before late salary")).toMatchObject({ target: 600000, planned: 400000 });
+    expect(p.lateHold?.fromGoals).toEqual([{ goalId: "g1", name: "Laptop", amount: 400000 }]);
+    expect(bucket(p, "Spending money").planned).toBe(0);
+    expect(p.decisions.filter((d) => d.from === "goal:s1")).toEqual([
+      {
+        kind: "cut",
+        amount: 500000,
+        from: "goal:s1",
+        to: "goal:g1",
+        sentence: "Paused your Savings goal this month, so ₹5,000 goes to your Laptop goal. It starts again on 6 Nov.",
+      },
+    ]);
+    expect(p.decisions.find((d) => d.kind === "reserve" && d.to === "goal:g1")?.sentence).toBe(
+      "Put ₹3,040 towards your Laptop goal. ₹4,000 less than planned, kept for bills before your late salary on 12 Nov.",
+    );
+    expect(p.decisions.find((d) => d.kind === "reserve" && d.to === "hold")?.sentence).toBe(
+      "Kept ₹4,000 for Money sent home and Phone and internet (due 10 Nov), because your salary comes on 12 Nov: ₹4,000 from your Laptop goal. Your Emergency money pays the other ₹2,000.",
+    );
+    expect(p.warnings.some((w) => w.includes("Your split for"))).toBe(false);
+    countedOnce(p);
+  });
+
+  it("n. S1, L2, ₹60,000: old spending money covers the hold, so Savings' ₹5,000 stays in spending money", () => {
+    const p = plan(pausedLate(6000000, { laptop: true }), OCT_31);
+
+    expect(bucket(p, "Laptop").planned).toBe(800000);
+    expect(bucket(p, "Kept for bills before late salary")).toMatchObject({ target: 600000, planned: 600000 });
+    expect(p.lateHold).toEqual({ fromSpending: 600000, fromGoals: [] });
+    expect(bucket(p, "Spending money").planned).toBe(804000);
+    expect(p.decisions.filter((d) => d.from === "goal:s1")).toEqual([
+      {
+        kind: "cut",
+        amount: 500000,
+        from: "goal:s1",
+        to: "spending",
+        sentence: "Paused your Savings goal this month, so ₹5,000 stays in spending money. It starts again on 6 Nov.",
+      },
+    ]);
+    countedOnce(p);
+  });
+});

@@ -526,41 +526,11 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     }
   }
 
-  // ---- Late next salary: keep money back for bills due before it lands -----------
-  // Spending money first. Emergency money stays where it is and pays next (next.ts). Goal money
-  // gives only what those two can't cover, bottom goal first, unless the user kept it.
-  // Taken before expenses are drawn, so a logged expense can't use money promised to those bills.
-  const fromSpending = hold ? Math.min(spending.planned, hold.amount) : 0;
-  const goalTakes = new Map<Work, number>();
-  let lateHold: Plan["lateHold"];
-  if (hold) {
-    let need = profile.lateSalaryKeepGoals ? 0 : hold.amount - fromSpending - buffer.planned;
-    for (const g of [...goalBuckets].reverse()) {
-      const take = Math.min(g.planned, need);
-      if (take > 0) {
-        g.planned -= take;
-        need -= take;
-        goalTakes.set(g, take);
-      }
-    }
-    const fromGoals = [...goalTakes.values()].reduce((t, n) => t + n, 0);
-    if (fromSpending + fromGoals > 0) {
-      const held = newBucket("hold", "Kept for bills before late salary", "hold", hold.amount);
-      held.planned = fromSpending + fromGoals;
-      spending.planned -= fromSpending;
-      order.splice(order.indexOf(spending), 0, held);
-      lateHold = {
-        fromSpending,
-        fromGoals: [...goalTakes].map(([g, amount]) => ({ goalId: g.id.slice("goal:".length), name: g.name, amount })),
-      };
-    }
-  }
-  const lateDate = hold ? fmt(hold.salaryDate) : "";
-
   // ---- Paused goals: free what each really had, then split it --------------------
-  // After the baseline, salary-short cuts and late hold, so the freed money is what really moves.
-  // Without a split it all goes to spending money. A split's goal parts are capped at each goal's gap;
-  // if they add up to more than was freed, the bottom goal gives back first. Spending gets the rest.
+  // After the baseline and salary-short cuts, and BEFORE the late hold (Shahid, 7 Dec, task 039), so the
+  // hold never takes from a paused goal. Without a split it all goes to spending money. A split's goal
+  // parts are capped at each goal's gap; if they add up to more than was freed, the bottom goal gives
+  // back first. Spending gets the rest.
   const pausedGoals = goalBuckets.filter((b) => paused.has(b));
   const freedBy = new Map<Work, number>();
   for (const b of pausedGoals) {
@@ -568,7 +538,9 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     b.planned = 0;
     b.target = 0;
   }
-  const pauseDecisions = new Map<Work, Decision[]>();
+  // Spending money that was there before the pauses; it pays a late hold first.
+  const spendingBeforePauses = spending.planned;
+  const pauseMoves = new Map<Work, { freed: number; toSpending: number; parts: Map<Work, number> }>();
   for (const b of pausedGoals) {
     const freed = freedBy.get(b)!;
     const split = paused.get(b)!.split;
@@ -602,10 +574,69 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     }
     for (const [g, part] of parts) g.planned += part;
     spending.planned += toSpending;
+    pauseMoves.set(b, { freed, toSpending, parts });
+  }
+
+  // ---- Late next salary: keep money back for bills due before it lands -----------
+  // Spending money first. Emergency money stays where it is and pays next (next.ts). Goal money
+  // gives only what those two can't cover, bottom goal first, unless the user kept it.
+  // Taken before expenses are drawn, so a logged expense can't use money promised to those bills.
+  const fromSpending = hold ? Math.min(spending.planned, hold.amount) : 0;
+  const goalTakes = new Map<Work, number>();
+  let lateHold: Plan["lateHold"];
+  if (hold) {
+    let need = profile.lateSalaryKeepGoals ? 0 : hold.amount - fromSpending - buffer.planned;
+    for (const g of [...goalBuckets].reverse()) {
+      const take = Math.min(g.planned, need);
+      if (take > 0) {
+        g.planned -= take;
+        need -= take;
+        goalTakes.set(g, take);
+      }
+    }
+    const fromGoals = [...goalTakes.values()].reduce((t, n) => t + n, 0);
+    if (fromSpending + fromGoals > 0) {
+      const held = newBucket("hold", "Kept for bills before late salary", "hold", hold.amount);
+      held.planned = fromSpending + fromGoals;
+      spending.planned -= fromSpending;
+      order.splice(order.indexOf(spending), 0, held);
+      lateHold = {
+        fromSpending,
+        fromGoals: [...goalTakes].map(([g, amount]) => ({ goalId: g.id.slice("goal:".length), name: g.name, amount })),
+      };
+    }
+  }
+  const lateDate = hold ? fmt(hold.salaryDate) : "";
+
+  // ---- Pause lines, after the hold so they can say what went to the bills ----------
+  // The spending money from before the pauses pays the hold first, then each paused goal's spending
+  // part, bottom paused goal first. One line per place the money went: bills, spending money, then
+  // goals in goal order. The first line is full, the rest short.
+  let holdFromPaused = Math.max(0, fromSpending - spendingBeforePauses);
+  const toBillsBy = new Map<Work, number>();
+  for (const b of [...pausedGoals].reverse()) {
+    const used = Math.min(pauseMoves.get(b)!.toSpending, holdFromPaused);
+    toBillsBy.set(b, used);
+    holdFromPaused -= used;
+  }
+  const pauseDecisions = new Map<Work, Decision[]>();
+  for (const b of pausedGoals) {
+    const { freed, toSpending, parts } = pauseMoves.get(b)!;
+    const toBills = toBillsBy.get(b) ?? 0;
+    const stays = toSpending - toBills;
     const restarts = `It starts again on ${fmt(cycle.end)}.`;
     const lines: Decision[] = [];
-    decide(lines, "cut", toSpending, b.id, "spending",
-      `Paused your ${b.name} goal this month, so ${rs(toSpending)} stays in spending money. ${restarts}`);
+    if (hold && toBills > 0) {
+      const due = joinWords([...new Set(hold.bills.map((x) => fmt(x.dueDate)))]);
+      decide(lines, "cut", toBills, b.id, "hold",
+        toBills === freed
+          ? `${b.name} is paused. Its ${rs(freed)} went to bills due ${due} because your salary is late. ${restarts}`
+          : `${b.name} is paused. ${rs(toBills)} of its ${rs(freed)} went to bills due ${due} because your salary is late. ${restarts}`);
+    }
+    decide(lines, "cut", stays, b.id, "spending",
+      lines.length === 0
+        ? `Paused your ${b.name} goal this month, so ${rs(stays)} stays in spending money. ${restarts}`
+        : `${rs(stays)} of it stays in spending money.`);
     for (const g of goalBuckets) {
       const part = parts.get(g) ?? 0;
       decide(lines, "cut", part, b.id, g.id,
