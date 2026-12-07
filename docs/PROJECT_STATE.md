@@ -1,6 +1,6 @@
 # PROJECT_STATE: Spendura
 
-Last updated: 7 Dec 2026 (task 033 accepted)
+Last updated: 7 Dec 2026 (task 034 accepted)
 Current phase: Phase 2: Design
 Source of truth: this file in the repo. The claude.ai Project copy is a mirror for phase-gate chats.
 
@@ -77,9 +77,10 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 - 7 Dec: task 031 accepted (engine: `goalCuts` profile input applies the user's Yes for this cycle only, money moves from the goal to spending money with an "as you chose" sentence, next month a dated goal spreads the gap; failing tests first; 113 engine tests, typecheck clean). Audit: looks good with quick fixes, applied (Next step order).
 - 7 Dec: task 032 accepted (engine: when the late hold and a Yes together empty a goal, two "cut" decisions, one to the hold and one to spending money, each with its own short sentence; failing test first; 114 engine tests, typecheck clean). Audit: looks good.
 - 7 Dec: task 033 accepted (engine: `Plan.goalTooBig` message when goals need more than the salary leaves after bills and Emergency money; one message for several goals; ₹0 left shown, no minus; message only, no bucket changes; failing tests first; 120 engine tests, typecheck clean). Audit: looks good. Several-goals order (Laptop first) and the monthly goal "move its date" text are fixed in 3b and 3c.
+- 7 Dec: task 034 accepted (engine: optional goal `priority`, 1 is the top; the user's order rules goal listing, funding, salary-short cuts, late hold, tight suggestion and goalTooBig, bottom goal gives first; unset keeps today's order; bad value ignored with a warning; failing tests first; 127 engine tests, typecheck clean). Audit: looks good. Goals now come out in the user's order, so the app must use the engine's order.
 
 ## Next step
-1. Task 033 approved (7 Dec): docs/tasks/033-goal-too-big-message.md (engine: `goalTooBig` message when goals need more than the salary leaves after bills and Emergency money; part 1 of step 3; failing tests first). Several goals: one message for all (Shahid, 7 Dec, option A). Order after it (decided 7 Dec, PLAN section 6 "Step 3 split into tasks"): 3b user goal order, 3c goal too big one line per goal, 3d Pause, 3e Move date and date passed, 3f goal reached and day before, then saved data task, then screens, then paid flow. Phone check of task 028 (₹200 row) still to do.
+1. Task 034 approved (7 Dec, input shape A: `priority` on each goal): docs/tasks/034-user-goal-order.md (engine: goal `priority` input; the user's order rules the list and who gives first, bottom goal gives first; default today's order; step 3b; failing tests first). Then 3c goal too big one line per goal, 3d Pause, 3e Move date and date passed, 3f goal reached and day before, then saved data task, then screens, then paid flow. Phone check of task 028 (₹200 row) still to do.
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.
 3. Later, before Development: paise tasks (engine to whole paise with tests first, display rules), leftover money wireframes.
 4. Then design steps 5 and 6 (high-fi Home and Onboarding, clickable prototype) built in that app, with the one motion moment (Reanimated/Moti, no 3D).

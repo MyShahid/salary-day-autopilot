@@ -418,8 +418,10 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
 
   const buffer = newBucket("buffer", "Emergency money", "buffer", settings.emergencyBuffer);
 
-  // Dated goals first, nearest deadline first; then monthly saving goals in the order given.
-  // So when money is short a monthly goal is cut first (Shahid, 3 Dec).
+  // The user's goal order rules (Shahid, 7 Dec): goals with an order number first, 1 at the top;
+  // then the rest in the default order: dated goals by nearest deadline, then monthly saving goals
+  // in the order given. Goals are funded top down and the bottom goal gives money first.
+  const userOrder = (g: { priority: number | null }) => g.priority ?? Number.POSITIVE_INFINITY;
   const datedGoals: Work[] = clean.goals
     .flatMap((g) => (g.monthlyAmount === null && g.deadline !== null ? [{ ...g, deadline: g.deadline }] : []))
     .sort((a, b) => (a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0))
@@ -427,18 +429,21 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
       const remaining = Math.max(0, g.targetAmount - g.savedAmount);
       const monthsLeft = paydaysUntil(g.deadline, false);
       const neededPerMonth = remaining === 0 ? 0 : Math.ceil(remaining / Math.max(1, monthsLeft));
-      const b = newBucket(`goal:${g.id}`, g.name, "goal", neededPerMonth);
+      const b = newBucket(`goal:${g.id}`, g.name, "goal", neededPerMonth, userOrder(g));
       b.goal = { kind: "target", remaining, monthsLeft, neededPerMonth, deadline: g.deadline };
       return b;
     });
   // A monthly saving goal asks for the same amount every cycle, whatever is already saved.
   const monthlyGoals: Work[] = clean.goals.flatMap((g) => {
     if (g.monthlyAmount === null) return [];
-    const b = newBucket(`goal:${g.id}`, g.name, "goal", g.monthlyAmount);
+    const b = newBucket(`goal:${g.id}`, g.name, "goal", g.monthlyAmount, userOrder(g));
     b.goal = { kind: "monthly", remaining: g.monthlyAmount, monthsLeft: 1, neededPerMonth: g.monthlyAmount };
     return [b];
   });
-  const goalBuckets: Work[] = [...datedGoals, ...monthlyGoals];
+  // Stable sort: the same order number, or none, keeps the default order between them.
+  const goalBuckets: Work[] = [...datedGoals, ...monthlyGoals].sort((a, b) =>
+    a.priority === b.priority ? 0 : a.priority < b.priority ? -1 : 1,
+  );
 
   // No spending floor: spending money is whatever is left after bills, Emergency money and goals.
   const spending = newBucket("spending", "Spending money", "spending", 0);
@@ -516,7 +521,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
 
   // ---- Late next salary: keep money back for bills due before it lands -----------
   // Spending money first. Emergency money stays where it is and pays next (next.ts). Goal money
-  // gives only what those two can't cover, latest deadline first, unless the user kept it.
+  // gives only what those two can't cover, bottom goal first, unless the user kept it.
   // Taken before expenses are drawn, so a logged expense can't use money promised to those bills.
   const fromSpending = hold ? Math.min(spending.planned, hold.amount) : 0;
   const goalTakes = new Map<Work, number>();
@@ -751,7 +756,8 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
 
   // ---- Tight month: suggest putting less into goals (suggest only, nothing moves) --------
   // Enough to bring spending back up to half a normal day (the Tight line), rounded up to whole
-  // rupees, from Savings (monthly goals) first, then dated goals, latest deadline first.
+  // rupees, from the bottom goal first, in the user's goal order (default: monthly goals, then
+  // dated goals, latest deadline first).
   let goalSuggestion: Plan["goalSuggestion"];
   const line = Math.ceil(normalDay / 2);
   const tightNeed = status === "tight" && line > 0 ? line * daysLeft - spending.left : 0;

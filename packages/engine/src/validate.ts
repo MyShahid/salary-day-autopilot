@@ -39,6 +39,8 @@ export interface CleanGoal {
   savedAmount: number;
   /** null for a monthly saving goal. */
   deadline: ISODate | null;
+  /** The user's goal order, 1 is the top; null when unset or not valid. */
+  priority: number | null;
 }
 
 export interface CleanEvent {
@@ -225,6 +227,12 @@ export function cleanInput(raw: unknown): CleanInput {
   list(input.goals, "Goals", warnings).forEach((g, i) => {
     if (!isObj(g)) return warnings.push(`Goal ${i + 1} was not readable and was skipped.`);
     const name = text(g.name, `Goal ${i + 1}`);
+    // Unset (missing or null) is no warning; anything but a whole number 1 or more is ignored with one.
+    let priority: number | null = null;
+    if (g.priority !== undefined && g.priority !== null) {
+      if (typeof g.priority === "number" && Number.isInteger(g.priority) && g.priority >= 1) priority = g.priority;
+      else warnings.push(`The order for "${name}" was not a whole number from 1 up, so it was ignored.`);
+    }
     if (g.monthlyAmount !== undefined && g.monthlyAmount !== null) {
       // Monthly saving goal: no target and no deadline needed; if given they are ignored.
       const monthlyAmount = money(g.monthlyAmount, `The monthly amount for "${name}"`, warnings);
@@ -237,6 +245,7 @@ export function cleanInput(raw: unknown): CleanInput {
         targetAmount: 0,
         savedAmount: money(g.savedAmount, `The saved amount for "${name}"`, warnings) ?? 0,
         deadline: null,
+        priority,
       });
     }
     const targetAmount = money(g.targetAmount, `The target for "${name}"`, warnings);
@@ -250,6 +259,7 @@ export function cleanInput(raw: unknown): CleanInput {
       targetAmount,
       savedAmount: money(g.savedAmount, `The saved amount for "${name}"`, warnings) ?? 0,
       deadline,
+      priority,
     });
   });
 

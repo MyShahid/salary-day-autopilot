@@ -67,6 +67,12 @@ export interface EngineGoal {
   targetAmount?: number;
   savedAmount: number;
   deadline?: Date | ISODate | null;
+  /**
+   * The user's goal order, like EngineBill.priority: 1 is the top. Goals are listed and funded top
+   * down, and the bottom goal gives money first. Unset goals come after set ones, in the default order
+   * (dated goals by nearest deadline, then monthly goals in input order). Not a whole number 1 or more: ignored, with a warning.
+   */
+  priority?: number | null;
 }
 
 export type EventType = "salary_received" | "card_spend" | "expense" | "income_received" | "bill_paid";
@@ -192,7 +198,7 @@ export interface Plan {
   lateHold?: { fromSpending: number; fromGoals: { goalId: string; name: string; amount: number }[] };
   /**
    * Set only when the plan is Tight and a normal day is above ₹0: how much less to put into goals
-   * (monthly goals first, then dated goals) to bring spending back up to half a normal day.
+   * (bottom goal first, in the user's goal order) to bring spending back up to half a normal day.
    * A suggestion only: no bucket is changed until the user says Yes.
    */
   goalSuggestion?: {

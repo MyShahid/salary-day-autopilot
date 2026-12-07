@@ -549,6 +549,31 @@ describe("Tight month goal suggestion", () => {
     expect(p.goalSuggestion?.amount).toBe(17900);
     expect(p.goalSuggestion!.amount % 100).toBe(0);
   });
+
+  it("g. user order Savings 1, Laptop 2: the bottom goal (Laptop) gives first, Savings is protected", () => {
+    // Test b setup. Need ₹7,839; Laptop has ₹9,600, so all of it comes from Laptop.
+    const p = plan(
+      withGoals([{ ...savings, priority: 1 }, { ...laptop(), priority: 2 }], 7000000, [ev("expense", 1720000, "2026-11-09")]),
+      NOV_10,
+    );
+    expect(p.status).toBe("tight");
+    expect(p.goalSuggestion).toEqual({
+      amount: 783900,
+      cuts: [{ goalId: "g1", name: "Laptop", kind: "target", amount: 783900 }],
+      safeToSpendAfter: 29033,
+      text: "Tight this month. Put ₹7,839 less into Laptop? The ₹7,839 is spread over the months left.",
+    });
+    expect(bucket(p, "Laptop")).toMatchObject({ planned: 960000, left: 960000 });
+    expect(bucket(p, "Savings")).toMatchObject({ planned: 500000, left: 500000 });
+  });
+
+  it("h. user order Laptop 1, Savings 2: same as today (Savings ₹5,000, then Laptop ₹2,839)", () => {
+    const events = [ev("expense", 1720000, "2026-11-09")];
+    const p = plan(withGoals([{ ...savings, priority: 2 }, { ...laptop(), priority: 1 }], 7000000, events), NOV_10);
+    const today = plan(withGoals([savings, laptop()], 7000000, events), NOV_10);
+    expect(p.goalSuggestion).toEqual(today.goalSuggestion);
+    expect(p.goalSuggestion!.cuts.map((c) => [c.name, c.amount])).toEqual([["Savings", 500000], ["Laptop", 283900]]);
+  });
 });
 
 describe("Applying the goal suggestion", () => {
@@ -719,5 +744,49 @@ describe("Goal too big", () => {
     // Left ₹9,600 exactly: salary ₹47,000.
     const p = plan(withGoals([laptop()], 4700000), NOV_10);
     expect(p.goalTooBig).toBeUndefined();
+  });
+
+  it("g. user order Savings 1, Laptop 2: listed Savings then Laptop", () => {
+    const p = plan(withGoals([{ ...savings, priority: 1 }, { ...laptop(), priority: 2 }], 4500000), NOV_10);
+    expect(p.goalTooBig).toEqual({
+      needed: 1460000,
+      left: 760000,
+      goals: [
+        { goalId: "s1", name: "Savings", kind: "monthly", perMonth: 500000 },
+        { goalId: "g1", name: "Laptop", kind: "target", perMonth: 960000 },
+      ],
+      text: "Your goals need ₹14,600 a month (Savings ₹5,000, Laptop ₹9,600), but only ₹7,600 is left after bills and Emergency money. Lower a goal or move a date.",
+    });
+    expect(p.goalStatus.map((g) => g.name)).toEqual(["Savings", "Laptop"]);
+    expect(p.buckets.filter((b) => b.kind === "goal").map((b) => b.name)).toEqual(["Savings", "Laptop"]);
+  });
+
+  it("h. only one goal has an order: it goes first, the others follow in today's order", () => {
+    // Today's order: Laptop (dated), then Savings and Trip (monthly, input order).
+    const trip = { id: "t1", name: "Trip", monthlyAmount: 100000, savedAmount: 0 };
+    const p = plan(withGoals([savings, laptop(), { ...trip, priority: 2 }], 4500000), NOV_10);
+    expect(p.goalTooBig!.goals.map((g) => g.name)).toEqual(["Trip", "Laptop", "Savings"]);
+    expect(p.warnings.some((w) => w.includes("order"))).toBe(false);
+  });
+
+  it("i. the same order number keeps today's order between them", () => {
+    const p = plan(withGoals([{ ...savings, priority: 1 }, { ...laptop(), priority: 1 }], 4500000), NOV_10);
+    expect(p.goalTooBig!.goals.map((g) => g.name)).toEqual(["Laptop", "Savings"]);
+  });
+
+  it("j. a bad order number (0, -1, 1.5, \"x\") is ignored with a warning, today's order", () => {
+    const today = plan(withGoals([savings, laptop()], 4500000), NOV_10);
+    for (const priority of [0, -1, 1.5, "x", Number.NaN]) {
+      const p = plan(withGoals([{ ...savings, priority } as PlanInput["goals"][number], laptop()], 4500000), NOV_10);
+      expect(p.goalTooBig!.goals.map((g) => g.name)).toEqual(["Laptop", "Savings"]);
+      expect(p.buckets).toEqual(today.buckets);
+      expect(p.warnings).toEqual([
+        ...today.warnings,
+        'The order for "Savings" was not a whole number from 1 up, so it was ignored.',
+      ]);
+    }
+    // Not set at all (null or missing) is no warning.
+    const unset = plan(withGoals([{ ...savings, priority: null }, laptop()], 4500000), NOV_10);
+    expect(unset.warnings).toEqual(today.warnings);
   });
 });

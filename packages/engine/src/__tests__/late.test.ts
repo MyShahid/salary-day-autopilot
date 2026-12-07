@@ -231,4 +231,27 @@ describe("Late salary hold with a monthly saving goal", () => {
       "Kept ₹4,000 for Money sent home and Phone and internet (due 10 Nov), because your salary comes on 12 Nov: ₹4,000 from your Savings goal. Your Emergency money pays the other ₹2,000.",
     );
   });
+
+  it("user order Savings 1, Laptop 2: Savings is funded in full, the hold comes from Laptop", () => {
+    // Same ₹12,040 for goals: Savings ₹5,000 first, Laptop the other ₹7,040. The ₹4,000 kept back comes from Laptop.
+    const base = arjun();
+    base.goals = [
+      { id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0, priority: 1 },
+      { ...base.goals[0], priority: 2 },
+    ];
+    base.profile = { ...base.profile, salaryAmount: 5000000 };
+    const onTime = plan(base, OCT_31);
+    const late = plan(withProfile({ nextSalaryDate: LATE }, base), OCT_31);
+
+    expect(bucket(onTime, "Savings").planned).toBe(500000);
+    expect(bucket(onTime, "Laptop").planned).toBe(704000);
+    expect(bucket(late, "Kept for bills before late salary")).toMatchObject({ target: 600000, planned: 400000 });
+    expect(bucket(late, "Savings").planned).toBe(500000);
+    expect(bucket(late, "Laptop").planned).toBe(304000);
+    expect(late.lateHold).toEqual({ fromSpending: 0, fromGoals: [{ goalId: "g1", name: "Laptop", amount: 400000 }] });
+    expect(late.decisions.find((d) => d.to === "hold")?.sentence).toBe(
+      "Kept ₹4,000 for Money sent home and Phone and internet (due 10 Nov), because your salary comes on 12 Nov: ₹4,000 from your Laptop goal. Your Emergency money pays the other ₹2,000.",
+    );
+    checkInvariant(buildNextSalaryPlan(withProfile({ nextSalaryDate: LATE }, base), OCT_31).plan);
+  });
 });
