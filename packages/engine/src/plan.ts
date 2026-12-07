@@ -733,7 +733,12 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
   const leftForGoals = Math.max(0, profile.salaryAmount - billsPerMonth - settings.emergencyBuffer);
   if (goalMoney > leftForGoals) {
     const listed = goalBuckets.filter((b) => b.target > 0);
-    const goals = listed.map((b) => ({ goalId: b.id.slice("goal:".length), name: b.name, kind: b.goal!.kind, perMonth: b.target }));
+    // One line per goal, in the user's goal order: dated goals can move their date, monthly goals can pause.
+    const goals = listed.map((b) => {
+      const kind = b.goal!.kind;
+      const fix = kind === "monthly" ? "pause it this month" : "move its date";
+      return { goalId: b.id.slice("goal:".length), name: b.name, kind, perMonth: b.target, text: `${b.name} ${rs(b.target)}: lower it or ${fix}.` };
+    });
     const leftWords = `only ${rs(leftForGoals)} is left after bills and Emergency money`;
     goalTooBig = {
       needed: goalMoney,
@@ -741,8 +746,8 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
       goals,
       text:
         goals.length === 1
-          ? `Your ${goals[0].name} goal needs ${rs(goalMoney)} a month, but ${leftWords}. Lower the goal or move its date.`
-          : `Your goals need ${rs(goalMoney)} a month (${goals.map((g) => `${g.name} ${rs(g.perMonth)}`).join(", ")}), but ${leftWords}. Lower a goal or move a date.`,
+          ? `Your ${goals[0].name} goal needs ${rs(goalMoney)} a month, but ${leftWords}. ${goals[0].kind === "monthly" ? "Lower the goal or pause it this month." : "Lower the goal or move its date."}`
+          : `Your goals need ${rs(goalMoney)} a month, but ${leftWords}. ${goals.map((g) => g.text).join(" ")}`,
     };
   }
   const status: Plan["status"] =

@@ -214,7 +214,14 @@ export interface Plan {
   goalTooBig?: {
     needed: number;
     left: number;
-    goals: { goalId: string; name: string; kind: "monthly" | "target"; perMonth: number }[];
+    goals: {
+      goalId: string;
+      name: string;
+      kind: "monthly" | "target";
+      perMonth: number;
+      /** This goal's own line, e.g. "Laptop ₹9,600: lower it or move its date." (monthly: "pause it this month"). */
+      text: string;
+    }[];
     text: string;
   };
 }
