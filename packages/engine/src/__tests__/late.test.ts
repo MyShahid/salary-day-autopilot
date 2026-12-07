@@ -175,6 +175,33 @@ describe("Late salary takes this month's money for bills due before it", () => {
     expect(bucket(p, "Emergency money").spent).toBe(0);
   });
 
+  it("hold and a Yes together empty the Laptop goal: two decisions, each says where its money went", () => {
+    const cycleStart = plan(arjun(), OCT_31).cycle.start;
+    const input = withProfile({ nextSalaryDate: LATE, goalCuts: [{ goalId: "g1", amount: 304000, cycleStart }] });
+    const p = plan(input, OCT_31);
+
+    // Laptop ₹7,040 on time: the hold takes ₹4,000, the Yes takes the other ₹3,040.
+    expect(bucket(p, "Laptop").planned).toBe(0);
+    expect(bucket(p, "Kept for bills before late salary")).toMatchObject({ target: 600000, planned: 400000 });
+    expect(bucket(p, "Spending money").planned).toBe(304000);
+    expect(p.decisions.filter((d) => d.from === "goal:g1")).toEqual([
+      {
+        kind: "cut",
+        amount: 400000,
+        from: "goal:g1",
+        to: "hold",
+        sentence: "₹4,000 from your Laptop goal kept for bills before your late salary on 12 Nov.",
+      },
+      {
+        kind: "cut",
+        amount: 304000,
+        from: "goal:g1",
+        to: "spending",
+        sentence: "₹3,040 from your Laptop goal moved to spending money, as you chose.",
+      },
+    ]);
+  });
+
   it("on-time salary: no hold bucket, nothing changes", () => {
     const p = plan(withProfile({ nextSalaryDate: "2026-11-06" }), OCT_31);
     expect(p.buckets.some((b) => b.kind === "hold")).toBe(false);

@@ -601,6 +601,16 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
         if (b.goal?.kind === "target") sentence += " It is spread over the months left.";
       }
       // Decisions need a positive amount, so a goal left with nothing is explained by the amount it gave.
+      if (b.planned === 0 && given > 0 && chosen > 0) {
+        // Both emptied it: one row each, saying where its money went.
+        reserveDecisions.push(
+          { kind: "cut", amount: given, from: b.id, to: "hold",
+            sentence: `${rs(given)} from your ${b.name} goal kept for bills before your late salary on ${lateDate}.` },
+          { kind: "cut", amount: chosen, from: b.id, to: "spending",
+            sentence: `${rs(chosen)} from your ${b.name} goal moved to spending money, as you chose.` },
+        );
+        continue;
+      }
       if (b.planned === 0 && given + chosen > 0) {
         reserveDecisions.push({ kind: "cut", amount: given + chosen, from: b.id, to: chosen > 0 ? "spending" : "hold", sentence });
         continue;
