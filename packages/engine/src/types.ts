@@ -185,6 +185,17 @@ export interface Plan {
   warnings: string[];
   /** Set only when money is kept back for bills before a late salary: where that money came from. */
   lateHold?: { fromSpending: number; fromGoals: { goalId: string; name: string; amount: number }[] };
+  /**
+   * Set only when the plan is Tight and a normal day is above ₹0: how much less to put into goals
+   * (monthly goals first, then dated goals) to bring spending back up to half a normal day.
+   * A suggestion only: no bucket is changed until the user says Yes.
+   */
+  goalSuggestion?: {
+    amount: number;
+    cuts: { goalId: string; name: string; kind: "monthly" | "target"; amount: number }[];
+    safeToSpendAfter: number;
+    text: string;
+  };
 }
 
 export interface NextSalaryPlan {

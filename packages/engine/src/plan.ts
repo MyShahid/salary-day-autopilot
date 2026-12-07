@@ -38,7 +38,7 @@ interface Work extends Bucket {
   unitAmount: number; // one payment of the bill
   paid: number; // bill_paid this cycle
   yearly?: { nextDue: ISODate; monthsLeft: number; remaining: number; dueThisCycle: boolean };
-  goal?: { kind: "monthly" | "target"; remaining: number; monthsLeft: number; neededPerMonth: number };
+  goal?: { kind: "monthly" | "target"; remaining: number; monthsLeft: number; neededPerMonth: number; deadline?: ISODate };
   livingDays?: number; // set when a budget only covers the days after a mid-cycle balance
   prepaid: number; // paid from the previous cycle before a late salary
 }
@@ -428,7 +428,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
       const monthsLeft = paydaysUntil(g.deadline, false);
       const neededPerMonth = remaining === 0 ? 0 : Math.ceil(remaining / Math.max(1, monthsLeft));
       const b = newBucket(`goal:${g.id}`, g.name, "goal", neededPerMonth);
-      b.goal = { kind: "target", remaining, monthsLeft, neededPerMonth };
+      b.goal = { kind: "target", remaining, monthsLeft, neededPerMonth, deadline: g.deadline };
       return b;
     });
   // A monthly saving goal asks for the same amount every cycle, whatever is already saved.
@@ -702,6 +702,42 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
         ? `Tight this month: ${rs(spending.left)} to spend until payday`
         : "You're okay this month";
 
+  // ---- Tight month: suggest putting less into goals (suggest only, nothing moves) --------
+  // Enough to bring spending back up to half a normal day (the Tight line), rounded up to whole
+  // rupees, from Savings (monthly goals) first, then dated goals, latest deadline first.
+  let goalSuggestion: Plan["goalSuggestion"];
+  const line = Math.ceil(normalDay / 2);
+  const tightNeed = status === "tight" && line > 0 ? line * daysLeft - spending.left : 0;
+  if (tightNeed > 0) {
+    let rest = Math.ceil(tightNeed / 100) * 100;
+    const cuts: NonNullable<Plan["goalSuggestion"]>["cuts"] = [];
+    const parts: string[] = [];
+    for (const b of [...goalBuckets].reverse()) {
+      const take = Math.min(b.left, rest);
+      if (take <= 0) continue;
+      rest -= take;
+      const g = b.goal!;
+      cuts.push({ goalId: b.id.slice("goal:".length), name: b.name, kind: g.kind, amount: take });
+      parts.push(
+        g.kind === "monthly"
+          ? `Put ${rs(take)} less into ${b.name} this month?`
+          : g.monthsLeft <= 1 && g.deadline
+            ? `Put ${rs(take)} less into ${b.name}? You'll be ${rs(take)} short on ${fmt(g.deadline)}.`
+            : `Put ${rs(take)} less into ${b.name}? The ${rs(take)} is spread over the months left.`,
+      );
+      if (rest === 0) break;
+    }
+    const amount = cuts.reduce((t, c) => t + c.amount, 0);
+    if (amount > 0) {
+      goalSuggestion = {
+        amount,
+        cuts,
+        safeToSpendAfter: Math.floor((spending.left + amount) / daysLeft),
+        text: `Tight this month. ${parts.join(" ")}`,
+      };
+    }
+  }
+
   let nextAction: string;
   if (shortfall > 0) {
     const unreserved = upcomingBills.find((u) => !u.reserved);
@@ -775,6 +811,7 @@ export function planCycle(input: PlanInput, today: Date | ISODate, next?: NextCy
     outflows: { total: outflowsTotal, uncovered, paidBeyondPlan },
     warnings,
     ...(lateHold ? { lateHold } : {}),
+    ...(goalSuggestion ? { goalSuggestion } : {}),
   };
 }
 

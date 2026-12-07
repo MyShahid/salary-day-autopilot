@@ -455,3 +455,98 @@ describe("checkInvariant", () => {
     }
   });
 });
+
+describe("Tight month goal suggestion", () => {
+  // Arjun on 10 Nov: cycle 6 Nov to 7 Dec (31 days), 27 days left. Bills this cycle ₹36,200,
+  // bills a month for the normal day ₹35,400 (Bike insurance counts as ₹400), Emergency money ₹2,000.
+  const savings = { id: "s1", name: "Savings", monthlyAmount: 500000, savedAmount: 0 };
+  const laptop = () => arjun().goals[0]; // ₹48,000 left by 1 Apr 2027: ₹9,600 a month over 5 paydays
+  const withGoals = (goals: PlanInput["goals"], salaryAmount: number, events: PlanInput["events"] = []): PlanInput => {
+    const input = arjun(events);
+    input.goals = goals;
+    input.profile = { ...input.profile, salaryAmount };
+    return input;
+  };
+
+  it("a. Tight with one monthly goal: suggests less into Savings, changes nothing else", () => {
+    // ₹43,500 salary: Savings ₹5,000 in full, ₹300 spending money, ₹11.11 a day.
+    // Normal day floor((₹43,500 - ₹35,400 - ₹5,000 - ₹2,000) / 31) = ₹35.48, so the line is ₹17.74.
+    // Need ₹17.74 x 27 - ₹300 = ₹178.98, rounded up to ₹179.
+    const p = plan(withGoals([savings], 4350000), NOV_10);
+    expect(p.status).toBe("tight");
+    expect(p.safeToSpendToday).toBe(1111);
+    expect(p.goalSuggestion).toEqual({
+      amount: 17900,
+      cuts: [{ goalId: "s1", name: "Savings", kind: "monthly", amount: 17900 }],
+      safeToSpendAfter: 1774, // floor((₹300 + ₹179) / 27), at or above the ₹17.74 line
+      text: "Tight this month. Put ₹179 less into Savings this month?",
+    });
+    // Suggest only: goal money and spending money stay as planned.
+    expect(bucket(p, "Savings")).toMatchObject({ planned: 500000, left: 500000 });
+    expect(bucket(p, "Spending money")).toMatchObject({ planned: 30000, left: 30000 });
+    expect(p.headline).toBe("Tight this month: ₹300 to spend until payday");
+    expect(p.goalStatus[0]).toMatchObject({ canSpare: 500000, onTrack: true });
+    expect(p.decisions.find((d) => d.to === "goal:s1")?.sentence).toBe("Put ₹5,000 towards your Savings goal (₹5,000 a month).");
+  });
+
+  it("b. Savings is not enough: all of Savings first, then the dated goal", () => {
+    // ₹70,000 salary: Laptop ₹9,600, Savings ₹5,000, ₹17,200 spending money, all spent on 9 Nov.
+    // Normal day floor((₹70,000 - ₹35,400 - ₹14,600 - ₹2,000) / 31) = ₹580.64, line ₹290.32.
+    // Need ₹290.32 x 27 - ₹0 = ₹7,838.64, rounded up to ₹7,839: ₹5,000 from Savings, ₹2,839 from Laptop.
+    const p = plan(withGoals([savings, laptop()], 7000000, [ev("expense", 1720000, "2026-11-09")]), NOV_10);
+    expect(p.status).toBe("tight");
+    expect(p.safeToSpendToday).toBe(0);
+    expect(p.goalSuggestion).toEqual({
+      amount: 783900,
+      cuts: [
+        { goalId: "s1", name: "Savings", kind: "monthly", amount: 500000 },
+        { goalId: "g1", name: "Laptop", kind: "target", amount: 283900 },
+      ],
+      safeToSpendAfter: 29033,
+      text: "Tight this month. Put ₹5,000 less into Savings this month? Put ₹2,839 less into Laptop? The ₹2,839 is spread over the months left.",
+    });
+    expect(bucket(p, "Laptop")).toMatchObject({ planned: 960000, left: 960000 });
+    expect(bucket(p, "Savings")).toMatchObject({ planned: 500000, left: 500000 });
+  });
+
+  it("c. no suggestion when the plan is okay or short", () => {
+    // ₹50,000 salary: ₹6,800 spending money, ₹251.85 a day against a ₹245.16 normal day.
+    const okay = plan(withGoals([savings], 5000000), NOV_10);
+    expect(okay.status).toBe("okay");
+    expect(okay.goalSuggestion).toBeUndefined();
+    const short = plan(withGoals([savings], 3000000), NOV_10);
+    expect(short.status).toBe("short");
+    expect(short.goalSuggestion).toBeUndefined();
+  });
+
+  it("d. no suggestion when Tight but a normal day is ₹0 (Arjun's plain month)", () => {
+    const p = plan(arjun(), NOV_10);
+    expect(p.status).toBe("tight");
+    expect(p.goalSuggestion).toBeUndefined();
+  });
+
+  it("e. a dated goal due by the next payday is still offered, with a short-on-date warning", () => {
+    // iPhone ₹8,000 by 7 Dec: 1 payday left. ₹60,000 salary, ₹13,800 spending money, all spent on 9 Nov.
+    // Normal day floor((₹60,000 - ₹35,400 - ₹8,000 - ₹2,000) / 31) = ₹470.96, line ₹235.48.
+    // Need ₹235.48 x 27 = ₹6,357.96, rounded up to ₹6,358.
+    const iphone = { id: "p1", name: "iPhone", targetAmount: 800000, savedAmount: 0, deadline: "2026-12-07" };
+    const p = plan(withGoals([iphone], 6000000, [ev("expense", 1380000, "2026-11-09")]), NOV_10);
+    expect(p.goalStatus[0]).toMatchObject({ kind: "target", monthsLeft: 1 });
+    expect(p.status).toBe("tight");
+    expect(p.goalSuggestion).toEqual({
+      amount: 635800,
+      cuts: [{ goalId: "p1", name: "iPhone", kind: "target", amount: 635800 }],
+      safeToSpendAfter: 23548,
+      text: "Tight this month. Put ₹6,358 less into iPhone? You'll be ₹6,358 short on 7 Dec.",
+    });
+  });
+
+  it("f. the amount is rounded up to a whole rupee, never down", () => {
+    const p = plan(withGoals([savings], 4350000), NOV_10);
+    const line = 1774; // ceil(₹35.48 / 2)
+    const raw = line * p.cycle.daysLeft - bucket(p, "Spending money").left; // 17898 paise, ₹178.98
+    expect(raw).toBe(17898);
+    expect(p.goalSuggestion?.amount).toBe(17900);
+    expect(p.goalSuggestion!.amount % 100).toBe(0);
+  });
+});
