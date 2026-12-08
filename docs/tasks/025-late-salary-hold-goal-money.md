@@ -77,4 +77,4 @@ Out of scope:
 - apps/mobile, apps/api, DB, prisma. Running `npm test`.
 
 Safety notes: Engine logic change, so failing tests first (CLAUDE.md). Whole paise Int only, no floats. No DB, no migration, no secrets. checkInvariant runs via fixtures `plan()`; hold planned must stay <= target.
-Status: accepted
+Status: shipped

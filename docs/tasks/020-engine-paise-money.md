@@ -57,4 +57,4 @@ Out of scope:
 - Full test suite run (`npm test`).
 
 Safety notes: Engine change with tests first (CLAUDE.md). No DB, no migration, no seed, no secrets. The old web app will show amounts 100x too big after this (it passes rupee DB rows into the engine); accepted by Shahid 29 Nov.
-Status: accepted
+Status: shipped

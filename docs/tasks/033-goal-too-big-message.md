@@ -42,4 +42,4 @@ Out of scope: Move date (new date picked by the user, new amount a month), goal 
 
 Safety notes: engine logic change, so failing tests first (CLAUDE.md rule). No DB, no migrations, no secrets. Money stays whole paise Int.
 
-Status: accepted
+Status: shipped

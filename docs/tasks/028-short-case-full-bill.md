@@ -40,4 +40,4 @@ Out of scope:
 - Paid flow, Set aside sheets, saved data.
 
 Safety notes: No DB, no migrations, no secrets, no installs. Engine files read only. Do not run the full test suite.
-Status: accepted
+Status: shipped

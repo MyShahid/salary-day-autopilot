@@ -63,4 +63,4 @@ Out of scope:
 - The two-warnings finding from task 034 (skipped goal with a bad priority).
 
 Safety notes: engine change, failing tests first. No DB, no migrations, no Prisma. No secrets. Do not run the full suite.
-Status: accepted
+Status: shipped

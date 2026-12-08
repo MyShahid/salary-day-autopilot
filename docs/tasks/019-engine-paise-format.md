@@ -59,4 +59,4 @@ Out of scope:
 - Full test suite.
 
 Safety notes: Engine file change, but additive only, tests first. No DB, no migration, no seed, no secrets.
-Status: accepted
+Status: shipped

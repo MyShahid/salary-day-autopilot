@@ -49,4 +49,4 @@ Out of scope: goalTooBig one line per goal and its wording (3c), Pause (3d), Mov
 
 Safety notes: engine logic change, so failing tests first (CLAUDE.md rule). No DB, no migrations, no secrets. Money stays whole paise Int.
 
-Status: accepted
+Status: shipped

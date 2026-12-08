@@ -54,4 +54,4 @@ Out of scope:
 - npm workspaces, packages/shared, apps/api.
 
 Safety notes: No DB, no migrations, no secrets. Engine files read only (CLAUDE.md: engine changes need a test). The kept line total ("₹X is spread across...") has no single engine field: if a sum of bucket planned values is needed, state it in the report as a display total of engine numbers, not new money logic, so audit can check it. Shahid's real balance goes into app code in a private repo (docs already hold his real amounts, PLAN 29 Nov). Use `npx expo install` for any Expo package; none expected. Do not run the full test suite.
-Status: accepted
+Status: shipped

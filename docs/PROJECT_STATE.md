@@ -84,7 +84,7 @@ Mobile app (Android first, then iOS) for salaried people in India. Tells them wh
 
 - 7 Dec: task 037 accepted (engine: a pause frees only the money the goal really had, e.g. ₹3,000 not ₹5,000, and the sentence says that amount; optional Custom `split` must add up exactly, bad split keeps the pause with a warning; spending line full, goal lines short; failing tests first; 143 engine tests, typecheck clean). Audit: looks good. Late hold still runs before the pause until task 039.
 - 7 Dec: task 039 accepted (engine: a paused goal frees its money before the late hold, so the hold never takes from it or names it; the pause line says how much went to bills, e.g. "Savings is paused. Its ₹5,000 went to bills due 10 Nov because your salary is late.", and any rest "stays in spending money"; failing tests first; 148 engine tests, typecheck clean). Audit: looks good. No test yet for two paused goals with a late salary.
-
+- 8 Dec: Shipped tasks 019 to 039 (local commit; push and PR commands given to Shahid).
 ## Next step
 1. Task 040 approved (8 Dec), next to run: docs/tasks/040-pause-to-short-goals.md (engine: pause choice "to goals that are short, then spending money", 3d part 3; failing tests first). Its 3 suggestions are decided (PLAN section 6 "To goals that are short, decided"). Later test logged: two goals paused together, with and without a late salary. Then 3e Move date and date passed, 3f goal reached and day before, then saved data task, then screens, then paid flow. Phone check of task 028 (₹200 row) still to do.
 2. After the engine work: engine runs in the app, Salary late and Unpaid leave calendar sheets (PLAN called these 018 and 019; they get later numbers), then 014 API half with the Bills dev task.

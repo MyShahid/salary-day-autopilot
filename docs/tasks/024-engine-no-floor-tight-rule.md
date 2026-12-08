@@ -112,4 +112,4 @@ Out of scope:
 - Running `npm test` (full suite).
 
 Safety notes: These are engine logic changes, so the failing tests come first (CLAUDE.md). Money stays whole paise Int with no floats (Math.floor and Math.ceil only). No DB, no migration, no secrets. Stop and report if an old test changes for a reason outside Rules A to D.
-Status: accepted
+Status: shipped

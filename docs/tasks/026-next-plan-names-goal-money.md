@@ -61,4 +61,4 @@ Out of scope:
 - apps/mobile, apps/api, DB, prisma. Running `npm test`. CLAUDE.md test count (update only if the count changes: then note it under Found, not fixed for the audit).
 
 Safety notes: Engine sentence change, so failing tests first (CLAUDE.md). Whole paise Int only, no floats. No DB, no migration, no secrets. checkInvariant runs via fixtures `plan()` and in late.test.ts.
-Status: accepted
+Status: shipped

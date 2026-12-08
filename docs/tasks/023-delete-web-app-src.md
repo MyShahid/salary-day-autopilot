@@ -61,4 +61,4 @@ Out of scope:
 - Running `npm test` (full suite).
 
 Safety notes: No DB write, no migration, no seed. `npx prisma validate` reads the schema only; if it needs DATABASE_URL and fails for that, record it and move on, never open .env. No secrets. No engine logic change, so no new test. Deleting src/ is undone only by git, so check `git status` is clean except the listed files before `git rm`.
-Status: accepted
+Status: shipped

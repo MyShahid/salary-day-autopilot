@@ -59,4 +59,4 @@ Out of scope:
 - "Paused" wording for cut goals in the short case (PLAN.md:266, Open).
 
 Safety notes: No DB, no migrations, no installs, no secrets. Engine logic changes only with the failing tests above. Do not run the full suite (`npm test`); run the engine test files one by one.
-Status: accepted
+Status: shipped

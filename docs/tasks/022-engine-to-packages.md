@@ -59,4 +59,4 @@ Out of scope:
 - Running `npm test` (full suite).
 
 Safety notes: Engine logic unchanged, so no new test is needed; the existing 79 tests prove it. No DB, no migration, no seed, no secrets. If typecheck fails because of the paths alias, stop and report; do not edit the 9 web files.
-Status: accepted
+Status: shipped

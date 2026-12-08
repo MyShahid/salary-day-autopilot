@@ -64,4 +64,4 @@ Safety notes: engine logic change, so failing tests first (CLAUDE.md). No DB, no
 
 Open: none. Input shape decided (Shahid, 7 Dec, option A): profile field `goalCuts` with the cycle start date, not a new event type (docs/PLAN.md section 6).
 
-Status: accepted
+Status: shipped

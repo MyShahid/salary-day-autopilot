@@ -66,4 +66,4 @@ Safety notes: engine logic change, so failing tests first (CLAUDE.md). No DB, no
 
 Open: none. All 3 questions answered by Shahid on 6 Dec (docs/PLAN.md section 6).
 
-Status: accepted
+Status: shipped

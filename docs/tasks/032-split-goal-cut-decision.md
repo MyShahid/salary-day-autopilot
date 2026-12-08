@@ -47,4 +47,4 @@ Out of scope:
 
 Safety notes: engine logic change, so the failing test comes first. No DB, no migrations, no installs, no secrets. Do not run the full suite; run single test files.
 
-Status: accepted
+Status: shipped

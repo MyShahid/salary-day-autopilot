@@ -61,4 +61,4 @@ Safety notes:
 - No DB, Prisma, migrations, seeds or .env.
 - Single test files only; do not run the full suite.
 
-Status: accepted
+Status: shipped

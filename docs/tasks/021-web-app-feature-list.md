@@ -48,4 +48,4 @@ Out of scope:
 - Running the dev server, tests beyond typecheck, or any DB command.
 
 Safety notes: Read only. No DB connection, no Prisma commands, no seeds. Do not open .env (names of env vars only, from code). No engine change.
-Status: accepted
+Status: shipped
